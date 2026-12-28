@@ -8,6 +8,11 @@ import { ButtonPage } from './pages/button/ButtonPage';
 import { TextareaPage } from './pages/textarea/TextareaPage';
 import { CheckboxPage } from './pages/checkbox/CheckboxPage';
 import { SwitchPage } from './pages/switch/SwitchPage';
+import { DropdownMenuPage } from './pages/dropdown-menu/DropdownMenuPage';
+import { ConfirmDialogPage } from './pages/confirm-dialog/ConfirmDialogPage';
+import { DrawerPage } from './pages/drawer/DrawerPage';
+import { ToastPage } from './pages/toast/ToastPage';
+import { TooltipPage } from './pages/tooltip/TooltipPage';
 
 export interface CatalogEntry {
   name: string;
@@ -30,7 +35,14 @@ export const catalog: CatalogGroup[] = [
         summary: 'Starts an action, such as saving or deleting.',
         page: { path: '/components/button', component: ButtonPage },
       },
-      { name: 'Dropdown menu', summary: 'A list of actions behind a trigger.' },
+      {
+        name: 'Dropdown menu',
+        summary: 'A list of actions behind a button.',
+        page: {
+          path: '/components/dropdown-menu',
+          component: DropdownMenuPage,
+        },
+      },
     ],
   },
   {
@@ -90,10 +102,29 @@ export const catalog: CatalogGroup[] = [
         summary: 'A focused task above the page.',
         page: { path: '/components/modal', component: ModalPage },
       },
-      { name: 'Confirm dialog', summary: 'Guards a destructive action.' },
-      { name: 'Drawer', summary: 'Record detail beside the list.' },
-      { name: 'Toast', summary: 'Reports the result of an action.' },
-      { name: 'Tooltip', summary: 'Names a control on hover or focus.' },
+      {
+        name: 'Confirm dialog',
+        summary: 'Guards a destructive action.',
+        page: {
+          path: '/components/confirm-dialog',
+          component: ConfirmDialogPage,
+        },
+      },
+      {
+        name: 'Drawer',
+        summary: 'Record detail beside the list.',
+        page: { path: '/components/drawer', component: DrawerPage },
+      },
+      {
+        name: 'Toast',
+        summary: 'Reports the result of an action.',
+        page: { path: '/components/toast', component: ToastPage },
+      },
+      {
+        name: 'Tooltip',
+        summary: 'Explains a control on hover or focus.',
+        page: { path: '/components/tooltip', component: TooltipPage },
+      },
     ],
   },
   {

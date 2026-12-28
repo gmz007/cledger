@@ -30,18 +30,23 @@
   --cl-danger: #a4573c;
   --cl-danger-tint: #fbf7f5;
   --cl-danger-border: #e6d3cc;
+  // For text on the danger tint.
+  --cl-danger-ink: #7a4a36;
+  --cl-danger-secondary: #8a5c48;
   --cl-destructive-border: #d9b6ab;
   --cl-destructive-hover: #fdf6f4;
   --cl-destructive-hover-border: #c48f80;
 
   // Surfaces
   --cl-chrome: #2a2d33;
+  --cl-on-chrome-link: #a9bdd8;
   --cl-page: #fbfbfc;
   --cl-surface: #ffffff;
   --cl-subdued: #f7f8fa;
   --cl-row-hover: #f7f9fc;
   --cl-row-selected: #eef2fa;
   --cl-scrim: rgb(26 31 38 / 42%);
+  --cl-scrim-drawer: rgb(26 31 38 / 30%);
 
   // Lines
   --cl-panel-border: #e3e5e9;
@@ -72,12 +77,16 @@
   // Only things that float cast a shadow.
   --cl-shadow-floating:
     0 1px 2px rgb(31 39 51 / 10%), 0 12px 28px -6px rgb(31 39 51 / 28%);
+  --cl-shadow-drawer: -18px 0 48px -18px rgb(31 39 51 / 40%);
   --cl-shadow-modal:
     0 2px 4px rgb(31 39 51 / 12%), 0 24px 56px -12px rgb(31 39 51 / 42%);
 
-  // A modal covers the page, but a dropdown opened inside it sits above it.
+  // Modals and drawers cover the page and its toasts, but a dropdown or tooltip
+  // opened inside one sits above it.
+  --cl-layer-toast: 10;
   --cl-layer-modal: 25;
   --cl-layer-dropdown: 30;
+  --cl-layer-tooltip: 40;
 }
 
 @media (prefers-reduced-motion: reduce) {

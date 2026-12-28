@@ -24,6 +24,9 @@ export default defineConfig({
       output: { banner: "'use client';" },
     },
   },
+  // Finds every dependency before the tests start. Finding one midway reloads
+  // the page and fails the test that is running.
+  optimizeDeps: { entries: ['src/**/*.{ts,tsx}'] },
   test: {
     // Tests import from "cledger", as an app would, but run the source.
     alias: { cledger: fileURLToPath(new URL('src/entry.ts', import.meta.url)) },

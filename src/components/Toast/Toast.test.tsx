@@ -1,0 +1,136 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { render, type RenderResult } from 'vitest-browser-react';
+import { Button, ToastProvider, useToast, type ToastOptions } from 'cledger';
+import { expectAccessible } from '../../test/accessibility.js';
+
+function ShowButtons({ toasts }: { toasts: ToastOptions[] }) {
+  const toast = useToast();
+  return toasts.map((options, index) => (
+    <Button key={index} onClick={() => toast.show(options)}>
+      Show {index + 1}
+    </Button>
+  ));
+}
+
+const renderToasts = (...toasts: ToastOptions[]) =>
+  render(
+    <ToastProvider>
+      <ShowButtons toasts={toasts} />
+    </ToastProvider>,
+  );
+
+// Base UI reads errors out through a separate alert, and hides the toast from
+// screen readers until it has focus, so that it isn't read twice.
+const getError = (screen: RenderResult, name?: string) =>
+  screen.getByRole('alertdialog', { name, includeHidden: true });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+test('shows a message whose action runs and closes it', async () => {
+  const onClick = vi.fn();
+  const screen = await renderToasts({
+    status: 'success',
+    title: 'Billing run completed',
+    description: '476 invoices issued.',
+    meta: '09:04',
+    actions: [{ label: 'View statements', onClick }],
+  });
+  await screen.getByRole('button', { name: 'Show 1' }).click();
+  const toast = screen.getByRole('dialog', { name: 'Billing run completed' });
+  await expect
+    .element(toast)
+    .toHaveAccessibleDescription('476 invoices issued.');
+  await expectAccessible();
+
+  // F6 is the way to reach toasts by keyboard.
+  await userEvent.keyboard('{F6}');
+  await userEvent.tab();
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole('button', { name: 'View statements' }))
+    .toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+
+  expect(onClick).toHaveBeenCalledOnce();
+  await expect.element(toast).not.toBeInTheDocument();
+});
+
+test('messages leave after 6 seconds but errors stay', async () => {
+  const screen = await renderToasts(
+    { status: 'error', title: 'Payment retry failed' },
+    { status: 'info', title: 'Export queued' },
+  );
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  for (const name of ['Show 1', 'Show 2']) {
+    (
+      screen.getByRole('button', { name }).element() as HTMLButtonElement
+    ).click();
+  }
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(document.body.textContent).toContain('Export queued');
+
+  await vi.advanceTimersByTimeAsync(2000);
+  vi.useRealTimers();
+
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Export queued' }))
+    .not.toBeInTheDocument();
+  const error = getError(screen, 'Payment retry failed');
+  await expect.element(error).toBeVisible();
+  await error
+    .getByRole('button', { name: 'Close', includeHidden: true })
+    .click();
+  await expect.element(error).not.toBeInTheDocument();
+});
+
+test('shows the latest three, newest on top', async () => {
+  const screen = await renderToasts(
+    ...['One', 'Two', 'Three', 'Four'].map((title): ToastOptions => ({
+      status: 'error',
+      title,
+    })),
+  );
+  for (const number of [1, 2, 3, 4]) {
+    await screen.getByRole('button', { name: `Show ${number}` }).click();
+  }
+  const titles = () =>
+    getError(screen)
+      .elements()
+      .filter((toast) => toast.checkVisibility())
+      .map((toast) => toast.querySelector('h2')!.textContent);
+  await expect.poll(titles).toEqual(['Four', 'Three', 'Two']);
+
+  await getError(screen, 'Three')
+    .getByRole('button', { name: 'Close', includeHidden: true })
+    .click();
+
+  await expect.poll(titles).toEqual(['Four', 'Two', 'One']);
+});
+
+test('replaces a toast shown with the same ID', async () => {
+  const screen = await renderToasts(
+    {
+      id: 'seats',
+      title: 'Provisioning 40 seats',
+      description: 'About 20 seconds left.',
+      meta: '28 of 40',
+    },
+    { id: 'seats', title: '40 seats ready', status: 'success' },
+  );
+
+  await screen.getByRole('button', { name: 'Show 1' }).click();
+  await expect.element(screen.getByText('28 of 40')).toBeVisible();
+  await screen.getByRole('button', { name: 'Show 2' }).click();
+
+  await expect
+    .element(screen.getByRole('dialog', { name: '40 seats ready' }))
+    .toBeVisible();
+  expect(screen.getByRole('dialog').elements()).toHaveLength(1);
+  await expect.element(screen.getByText('28 of 40')).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByText('About 20 seconds left.'))
+    .not.toBeInTheDocument();
+});

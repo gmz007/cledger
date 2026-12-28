@@ -1,6 +1,6 @@
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
-import styles from './Modal.module.scss';
+import { DialogFrame } from '../DialogFrame/DialogFrame.js';
 
 export interface ModalProps {
   open: boolean;
@@ -14,58 +14,10 @@ export interface ModalProps {
   children?: ReactNode;
 }
 
-const firstField = [
-  'input:not([disabled], [type="hidden"], [tabindex="-1"])',
-  'textarea:not([disabled])',
-  'select:not([disabled])',
-  '[role="combobox"]:not([disabled], [tabindex="-1"])',
-].join(',');
-
-export function Modal({
-  open,
-  onClose,
-  title,
-  description,
-  footer,
-  children,
-}: ModalProps) {
-  const popup = useRef<HTMLDivElement>(null);
-  const body = useRef<HTMLDivElement>(null);
-
+export function Modal({ open, onClose, ...frame }: ModalProps) {
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className={styles.scrim} />
-        <Dialog.Viewport className={styles.viewport}>
-          <Dialog.Popup
-            ref={popup}
-            className={styles.modal}
-            // The first field, not the close button, which comes first in the page.
-            initialFocus={() =>
-              body.current?.querySelector<HTMLElement>(firstField) ??
-              popup.current
-            }
-          >
-            <div className={styles.header}>
-              <div>
-                <Dialog.Title className={styles.title}>{title}</Dialog.Title>
-                {description && (
-                  <Dialog.Description className={styles.description}>
-                    {description}
-                  </Dialog.Description>
-                )}
-              </div>
-              <Dialog.Close className={styles.close} aria-label="Close">
-                ✕
-              </Dialog.Close>
-            </div>
-            <div ref={body} className={styles.body}>
-              {children}
-            </div>
-            {footer && <div className={styles.footer}>{footer}</div>}
-          </Dialog.Popup>
-        </Dialog.Viewport>
-      </Dialog.Portal>
+      <DialogFrame kind="modal" {...frame} />
     </Dialog.Root>
   );
 }
