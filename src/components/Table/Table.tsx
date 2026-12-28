@@ -7,7 +7,7 @@ import {
 } from 'react';
 import { Checkbox } from '../Checkbox/Checkbox.js';
 import { classNames } from '../classNames.js';
-import { minTableWidth } from './minWidth.js';
+import { minTableWidth } from './minTableWidth.js';
 import styles from './Table.module.scss';
 import { nextSort, selectRange, sortRows, type Sort } from './rows.js';
 import { useScrolls } from './useScrolls.js';
