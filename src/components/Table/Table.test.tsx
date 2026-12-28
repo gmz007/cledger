@@ -238,7 +238,7 @@ test('leaves room for a column without a width', async () => {
         label="Accounts"
         columns={[
           { key: 'name', title: 'Account', width: 200 },
-          { key: 'owner', title: 'Owner', width: '50%' },
+          { key: 'owner', title: 'Owner', width: 160 },
           { key: 'seats', title: 'Seats' },
         ]}
         data={accounts}
