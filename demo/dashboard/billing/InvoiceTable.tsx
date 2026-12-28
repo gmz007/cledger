@@ -47,14 +47,8 @@ export function InvoiceTable(props: {
       title: 'Invoice',
       mono: true,
       width: 124,
-      render: ({ id }) =>
-        canOpen(user, 'billing') ? (
-          <a className="record-link" href={hrefOf('billing', id)}>
-            {id}
-          </a>
-        ) : (
-          id
-        ),
+      href: ({ id }) =>
+        canOpen(user, 'billing') ? hrefOf('billing', id) : undefined,
     },
     ...(showAccount ? [accountColumn] : []),
     {

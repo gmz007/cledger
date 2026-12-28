@@ -1,14 +1,10 @@
-import {
-  useRef,
-  useState,
-  type ChangeEvent,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Checkbox } from '../Checkbox/Checkbox.js';
 import { Pagination } from '../Pagination/Pagination.js';
 import { lastPage } from '../Pagination/pages.js';
 import { classNames } from '../classNames.js';
+import { followLink } from '../followLink.js';
+import { showFullText } from '../showFullText.js';
 import { LoadingRows } from './LoadingRows.js';
 import { minTableWidth } from './minTableWidth.js';
 import styles from './Table.module.scss';
@@ -19,7 +15,12 @@ interface ColumnBase<Row> {
   title: string;
   /** Leaves the title to screen readers, for a column of buttons. */
   hideTitle?: boolean;
-  /** Makes the value a button, such as one that opens the record. */
+  /**
+   * Makes the value a link to this address, such as the page of the record.
+   * Return undefined for a row without one.
+   */
+  href?: (row: Row) => string | undefined;
+  /** Makes the value a button. Use `href` for what has an address. */
   onClick?: (row: Row) => void;
   /** A second, smaller line under the value, such as a record ID. */
   secondary?: (row: Row) => ReactNode;
@@ -56,6 +57,8 @@ export interface TableProps<Row> {
   columns: readonly TableColumn<Row>[];
   data: readonly Row[];
   rowKey: (row: Row) => string;
+  /** Opens the `href` of a column with the app's router, in place of a page load. */
+  onNavigate?: (href: string) => void;
   density?: 'default' | 'compact';
   /** Limits the height. The rows scroll and the header stays in view. */
   maxHeight?: number | string;
@@ -83,6 +86,7 @@ export function Table<Row>({
   columns,
   data,
   rowKey,
+  onNavigate,
   density = 'default',
   maxHeight,
   empty = 'No records',
@@ -227,7 +231,12 @@ export function Table<Row>({
                       </td>
                     )}
                     {columns.map((column) => (
-                      <BodyCell key={column.key} row={row} column={column} />
+                      <BodyCell
+                        key={column.key}
+                        row={row}
+                        column={column}
+                        onNavigate={onNavigate}
+                      />
                     ))}
                   </tr>
                 );
@@ -299,15 +308,21 @@ function HeaderCell(props: {
 function BodyCell<Row>({
   row,
   column,
+  onNavigate,
 }: {
   row: Row;
   column: TableColumn<Row>;
+  onNavigate?: (href: string) => void;
 }) {
   const value = column.render
     ? column.render(row)
     : (row[column.key as keyof Row] as ReactNode);
-  const isEmpty = value === null || value === undefined || value === '';
-  const { onClick } = column;
+  // What React shows nothing for, such as the false of `count > 0 && …`.
+  const isEmpty =
+    value === null ||
+    value === undefined ||
+    value === '' ||
+    typeof value === 'boolean';
 
   return (
     <td>
@@ -316,17 +331,11 @@ function BodyCell<Row>({
         onMouseEnter={showFullText}
       >
         {isEmpty && <span className={styles.none}>—</span>}
-        {!isEmpty && onClick && (
-          <button
-            type="button"
-            className={styles.open}
-            onClick={() => onClick(row)}
-            onMouseEnter={showFullText}
-          >
+        {!isEmpty && (
+          <CellValue row={row} column={column} onNavigate={onNavigate}>
             {value}
-          </button>
+          </CellValue>
         )}
-        {!isEmpty && !onClick && value}
       </div>
       {column.secondary && (
         <div className={styles.secondary} onMouseEnter={showFullText}>
@@ -337,8 +346,44 @@ function BodyCell<Row>({
   );
 }
 
-/** Gives a line that is cut off a tooltip with its full text. */
-function showFullText({ currentTarget: line }: MouseEvent<HTMLElement>) {
-  const isCutOff = line.scrollWidth > line.clientWidth;
-  line.title = isCutOff ? (line.textContent ?? '') : '';
+/** The value of a cell: a link, a button or as it is. */
+function CellValue<Row>({
+  row,
+  column,
+  onNavigate,
+  children,
+}: {
+  row: Row;
+  column: TableColumn<Row>;
+  onNavigate?: (href: string) => void;
+  children: ReactNode;
+}) {
+  const href = column.href?.(row);
+  const { onClick } = column;
+
+  if (href !== undefined) {
+    return (
+      <a
+        className={styles.link}
+        href={href}
+        onClick={(event) => followLink(event, href, onNavigate)}
+        onMouseEnter={showFullText}
+      >
+        {children}
+      </a>
+    );
+  }
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className={styles.link}
+        onClick={() => onClick(row)}
+        onMouseEnter={showFullText}
+      >
+        {children}
+      </button>
+    );
+  }
+  return children;
 }

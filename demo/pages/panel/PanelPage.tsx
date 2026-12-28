@@ -5,8 +5,8 @@ import { Basic } from './demos/Basic';
 import basicCode from './demos/Basic.tsx?raw';
 import { WithTable } from './demos/WithTable';
 import withTableCode from './demos/WithTable.tsx?raw';
-import { Danger } from './demos/Danger';
-import dangerCode from './demos/Danger.tsx?raw';
+import { Destructive } from './demos/Destructive';
+import destructiveCode from './demos/Destructive.tsx?raw';
 
 export function PanelPage() {
   return (
@@ -47,11 +47,11 @@ export function PanelPage() {
           </Example>
           <Example
             layout="full"
-            title="Danger"
+            title="Destructive"
             description="For actions that remove something."
-            code={dangerCode}
+            code={destructiveCode}
           >
-            <Danger />
+            <Destructive />
           </Example>
         </div>
       </section>
@@ -79,13 +79,15 @@ export function PanelPage() {
                 'Takes the content to the edges, with a line between its parts.',
             },
             {
-              name: 'danger',
+              name: 'destructive',
               type: 'boolean',
               defaultValue: 'false',
-              description: 'Turns the title red.',
+              description:
+                'Turns the title red, for actions that remove something.',
             },
             {
               name: 'children',
+              required: true,
               type: 'ReactNode',
               description: 'The content.',
             },

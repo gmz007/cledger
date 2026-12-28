@@ -32,10 +32,9 @@ export function NoResults() {
           <EmptyState
             kind="no-results"
             title="No accounts match this search"
+            description={`Nothing contains “${query}”.`}
             actions={<Button onClick={() => setQuery('')}>Clear search</Button>}
-          >
-            Nothing contains “{query}”.
-          </EmptyState>
+          />
         }
       />
     </>

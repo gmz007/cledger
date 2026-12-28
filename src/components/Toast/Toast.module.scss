@@ -74,6 +74,7 @@
 }
 
 .action {
+  position: relative;
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--cl-radius-control);
@@ -81,6 +82,13 @@
   color: var(--cl-muted);
   font: 400 11.5px var(--cl-font-sans);
   cursor: pointer;
+
+  // Grows the clickable area to 28px.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -7px 0;
+  }
 
   &:first-child {
     color: var(--cl-accent);
@@ -98,23 +106,21 @@
 
 .close {
   grid-area: close;
-  position: relative;
-  padding: 0 2px;
+  width: 28px;
+  height: 28px;
+  // Lines the mark up with the padding while keeping a full-size target.
+  margin: -6px;
+  padding: 0;
   border: 1px solid transparent;
   border-radius: var(--cl-radius-control);
   background: none;
   color: var(--cl-muted);
   font: 400 12px/1.2 var(--cl-font-sans);
   cursor: pointer;
+  transition: background-color var(--cl-transition);
 
-  // Grows the clickable area to 28px.
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: 28px;
-    height: 28px;
-    transform: translate(-50%, -50%);
+  &:hover {
+    background: var(--cl-control-hover);
   }
 
   &:focus-visible {
@@ -153,5 +159,9 @@
 
   .action:first-child {
     color: var(--cl-on-chrome-link);
+  }
+
+  .close:hover {
+    background: rgb(255 255 255 / 12%);
   }
 }

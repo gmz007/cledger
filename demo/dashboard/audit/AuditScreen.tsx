@@ -124,14 +124,13 @@ export function AuditScreen({ workspace }: { workspace: Workspace }) {
             <EmptyState
               kind="no-results"
               title="No events match these filters"
+              description="Try a different search term, actor or result."
               actions={
                 <Button onClick={() => filterBy(noFilters)}>
                   Clear all filters
                 </Button>
               }
-            >
-              Try a different search term, actor or result.
-            </EmptyState>
+            />
           }
         />
       </Panel>

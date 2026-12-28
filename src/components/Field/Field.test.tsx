@@ -88,3 +88,29 @@ test('says in the label that a field is required', async () => {
     .element(screen.getByRole('textbox'))
     .toHaveAccessibleName('Metadata URL Required');
 });
+
+test('a disabled fieldset greys out the controls and their labels', async () => {
+  const screen = await render(
+    <fieldset disabled>
+      <Field label="Name">
+        <Input />
+      </Field>
+      <Field label="Plan">
+        <Select options={[{ value: 'growth', label: 'Growth' }]} />
+      </Field>
+    </fieldset>,
+  );
+  const colorOf = (element: Element) => getComputedStyle(element).color;
+  const disabled = 'rgb(169, 176, 186)';
+
+  const input = screen.getByRole('textbox', { name: 'Name' });
+  const select = screen.getByRole('combobox', { name: 'Plan' });
+  for (const part of [
+    input,
+    select,
+    screen.getByText('Name'),
+    screen.getByText('Plan'),
+  ]) {
+    await expect.poll(() => colorOf(part.element())).toBe(disabled);
+  }
+});

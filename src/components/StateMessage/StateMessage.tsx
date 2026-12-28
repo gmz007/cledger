@@ -5,7 +5,7 @@ import styles from './StateMessage.module.scss';
 interface StateMessageProps {
   kind: 'empty' | 'no-results' | 'error';
   title: ReactNode;
-  children?: ReactNode;
+  description?: ReactNode;
   actions?: ReactNode;
   footnote?: ReactNode;
 }
@@ -14,7 +14,7 @@ interface StateMessageProps {
 export function StateMessage({
   kind,
   title,
-  children,
+  description,
   actions,
   footnote,
 }: StateMessageProps) {
@@ -30,7 +30,7 @@ export function StateMessage({
       )}
       <div>
         <div className={styles.title}>{title}</div>
-        {children && <div className={styles.description}>{children}</div>}
+        {description && <div className={styles.description}>{description}</div>}
       </div>
       {actions && <div className={styles.actions}>{actions}</div>}
       {footnote && <div className={styles.footnote}>{footnote}</div>}

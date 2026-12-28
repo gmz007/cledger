@@ -6,3 +6,11 @@
   // Invisible normally. High-contrast mode drops shadows but shows outlines.
   outline: 2px solid transparent;
 }
+
+// The same look for a control without a border of its own, such as a link.
+@mixin focus-ring-borderless {
+  border-radius: var(--cl-radius-control);
+  outline: 1px solid var(--cl-accent);
+  outline-offset: -1px;
+  box-shadow: var(--cl-focus-ring);
+}

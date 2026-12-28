@@ -9,7 +9,7 @@ export function DangerZonePanel(props: {
   const [deleting, setDeleting] = useState(false);
 
   return (
-    <Panel title="Danger zone" danger>
+    <Panel title="Danger zone" destructive>
       <div className="danger-row">
         <p>Permanently removes all accounts, tickets and settings.</p>
         <Button variant="destructive" onClick={() => setDeleting(true)}>

@@ -58,9 +58,10 @@ export function Basic() {
         actions={<Button variant="primary">New record</Button>}
       />
       <Panel>
-        <EmptyState title={`Nothing in ${page.label} yet`}>
-          The content of the page goes here.
-        </EmptyState>
+        <EmptyState
+          title={`Nothing in ${page.label} yet`}
+          description="The content of the page goes here."
+        />
       </Panel>
     </AppShell>
   );

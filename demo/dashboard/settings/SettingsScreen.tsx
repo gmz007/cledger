@@ -80,11 +80,11 @@ export function SettingsScreen(props: {
         currentHref={hrefOf('settings', section)}
       >
         {saveFailed && !isValid && (
-          <Banner status="error" title="The settings weren’t saved">
-            Correct the marked fields in{' '}
-            {sectionsWithErrors.map(({ label }) => label).join(' and ')}, then
-            save again.
-          </Banner>
+          <Banner
+            status="error"
+            title="The settings weren’t saved"
+            description={`Correct the marked fields in ${sectionsWithErrors.map(({ label }) => label).join(' and ')}, then save again.`}
+          />
         )}
         {section === 'api-keys' && (
           <ApiKeysPanel

@@ -21,7 +21,7 @@
     @include focus-ring;
   }
 
-  &[data-disabled] {
+  &:disabled {
     @include control-disabled;
   }
 }
@@ -62,16 +62,15 @@
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  min-height: 28px;
-  box-sizing: border-box;
-  padding: 6px 12px;
+  padding: 8px 14px;
   outline: none;
   color: var(--cl-body);
-  font: 400 12px var(--cl-font-sans);
+  font: 400 12.5px/1.3 var(--cl-font-sans);
   cursor: pointer;
 
   &[data-highlighted] {
     background: var(--cl-control-hover);
+    color: var(--cl-ink);
   }
 
   &[data-disabled] {

@@ -30,7 +30,7 @@ function focusInput(event: MouseEvent<HTMLSpanElement>) {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { mono, success, className, ...props },
+  { mono, success, className, style, ...props },
   ref,
 ) {
   return (
@@ -40,6 +40,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         Boolean(success) && styles.success,
         className,
       )}
+      style={style}
       onMouseDown={focusInput}
     >
       <BaseInput

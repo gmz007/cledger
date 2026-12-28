@@ -32,6 +32,8 @@ export interface SelectProps<Value extends string = string> extends Omit<
   placeholder?: string;
   /** Sends the value under this name when a surrounding form is submitted. */
   name?: string;
+  /** Stops a surrounding form from being submitted without a choice. */
+  required?: boolean;
 }
 
 function SelectWithRef<Value extends string>(
@@ -46,6 +48,7 @@ function SelectWithRef<Value extends string>(
     disabled,
     name,
     form,
+    required,
     className,
     ...props
   }: SelectProps<Value>,
@@ -84,6 +87,7 @@ function SelectWithRef<Value extends string>(
       disabled={disabled}
       name={name}
       form={form}
+      required={required}
       inputRef={formInput}
     >
       <BaseSelect.Trigger

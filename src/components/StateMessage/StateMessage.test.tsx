@@ -5,9 +5,11 @@ import { expectAccessible } from '../../test/accessibility.js';
 
 test('says what belongs in an empty list', async () => {
   const screen = await render(
-    <EmptyState title="No accounts yet" actions={<Button>Add account</Button>}>
-      Add your first account, or import a CSV.
-    </EmptyState>,
+    <EmptyState
+      title="No accounts yet"
+      description="Add your first account, or import a CSV."
+      actions={<Button>Add account</Button>}
+    />,
   );
 
   await expect.element(screen.getByText('No accounts yet')).toBeVisible();
@@ -19,9 +21,11 @@ test('says what belongs in an empty list', async () => {
 
 test('reads out an error, with its trace ID', async () => {
   const screen = await render(
-    <ErrorState title="Couldn’t load accounts" trace="4f19c8ba">
-      The request timed out after 30 seconds.
-    </ErrorState>,
+    <ErrorState
+      title="Couldn’t load accounts"
+      description="The request timed out after 30 seconds."
+      trace="4f19c8ba"
+    />,
   );
 
   const alert = screen.getByRole('alert');

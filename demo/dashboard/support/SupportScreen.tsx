@@ -114,17 +114,9 @@ export function SupportScreen(props: {
       key: 'account',
       title: 'Account',
       width: '15%',
-      render: (ticket) =>
-        canOpen(user, 'accounts') ? (
-          <a
-            className="record-link"
-            href={hrefOf('accounts', ticket.accountId)}
-          >
-            {nameOf(ticket)}
-          </a>
-        ) : (
-          nameOf(ticket)
-        ),
+      render: nameOf,
+      href: ({ accountId }) =>
+        canOpen(user, 'accounts') ? hrefOf('accounts', accountId) : undefined,
     },
     {
       key: 'priority',
@@ -255,14 +247,13 @@ export function SupportScreen(props: {
             <EmptyState
               kind="no-results"
               title="No tickets match these filters"
+              description="Try a different search term, or another status."
               actions={
                 <Button onClick={() => filterBy(defaultFilters)}>
                   Show all open tickets
                 </Button>
               }
-            >
-              Try a different search term, or another status.
-            </EmptyState>
+            />
           }
         />
       </Panel>

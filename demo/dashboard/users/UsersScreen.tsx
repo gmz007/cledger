@@ -207,14 +207,13 @@ export function UsersScreen({ workspace }: { workspace: Workspace }) {
             <EmptyState
               kind="no-results"
               title="No members match these filters"
+              description="Try a different search term, role or status."
               actions={
                 <Button onClick={() => filterBy(noFilters)}>
                   Clear all filters
                 </Button>
               }
-            >
-              Try a different search term, role or status.
-            </EmptyState>
+            />
           }
         />
       </Panel>

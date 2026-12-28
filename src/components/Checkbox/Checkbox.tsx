@@ -21,7 +21,7 @@ export interface CheckboxProps extends Omit<
 
 export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
   function Checkbox(
-    { indeterminate = false, className, children, ...props },
+    { indeterminate = false, className, style, children, ...props },
     ref,
   ) {
     const input = useRef<HTMLInputElement>(null);
@@ -34,7 +34,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     });
 
     return (
-      <label className={classNames(styles.root, className)}>
+      <label className={classNames(styles.root, className)} style={style}>
         <input
           ref={input}
           type="checkbox"

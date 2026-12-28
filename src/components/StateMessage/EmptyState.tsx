@@ -9,7 +9,7 @@ export interface EmptyStateProps {
   kind?: 'empty' | 'no-results';
   title: ReactNode;
   /** What belongs here, or which filters are on. */
-  children?: ReactNode;
+  description?: ReactNode;
   /** Buttons, such as one that adds the first record or clears the filters. */
   actions?: ReactNode;
 }

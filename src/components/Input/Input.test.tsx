@@ -64,3 +64,10 @@ test('takes focus from a click near its edge or on the note', async () => {
   await userEvent.keyboard('0');
   await expect.element(input).toHaveValue('ACC-44710');
 });
+
+test('takes its width from style', async () => {
+  const screen = await render(<Input aria-label="ID" style={{ width: 150 }} />);
+
+  const box = screen.getByRole('textbox').element().parentElement!;
+  expect(box.getBoundingClientRect().width).toBe(150);
+});

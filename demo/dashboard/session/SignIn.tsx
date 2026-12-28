@@ -49,10 +49,11 @@ export function SignIn({ workspace }: { workspace: Workspace }) {
         <Button type="submit" variant="primary">
           {settings.singleSignOn ? 'Continue with Okta' : 'Email me a link'}
         </Button>
-        <Banner status="info" title="This is an example">
-          Any address from Users & roles works, and the role decides which
-          screens open. Try s.nakamura@meridian.example, who can’t open Billing.
-        </Banner>
+        <Banner
+          status="info"
+          title="This is an example"
+          description="Any address from Users & roles works, and the role decides which screens open. Try s.nakamura@meridian.example, who can’t open Billing."
+        />
       </form>
     </main>
   );

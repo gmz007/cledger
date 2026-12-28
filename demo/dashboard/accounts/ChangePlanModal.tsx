@@ -86,10 +86,11 @@ export function ChangePlanModal(props: {
         <Field label="Reason (internal)">
           <Textarea rows={2} placeholder="Optional note for the audit log" />
         </Field>
-        <Banner status="info" title="Renewal quotes need a review">
-          Accounts in the middle of a contract get a new quote before the plan
-          changes.
-        </Banner>
+        <Banner
+          status="info"
+          title="Renewal quotes need a review"
+          description="Accounts in the middle of a contract get a new quote before the plan changes."
+        />
       </form>
     </Modal>
   );

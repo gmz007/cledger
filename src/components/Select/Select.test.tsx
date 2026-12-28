@@ -1,4 +1,4 @@
-import { createRef, useState } from 'react';
+import { createRef, useState, type FormEvent } from 'react';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -202,4 +202,25 @@ test('goes back to its starting value when the form is reset', async () => {
   await expect
     .element(screen.getByRole('combobox').getByText('Growth'))
     .toBeVisible();
+});
+
+test('stops a form from being submitted without a required choice', async () => {
+  const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+  const screen = await render(
+    <form onSubmit={onSubmit}>
+      <Select aria-label="Plan" name="plan" options={plans} required />
+      <Button type="submit">Save</Button>
+    </form>,
+  );
+  const select = screen.getByRole('combobox', { name: 'Plan' });
+  await expect.element(select).toBeRequired();
+
+  await screen.getByRole('button', { name: 'Save' }).click();
+  expect(onSubmit).not.toHaveBeenCalled();
+  await expect.element(select).toHaveFocus();
+
+  await select.click();
+  await screen.getByRole('option', { name: 'Growth' }).click();
+  await screen.getByRole('button', { name: 'Save' }).click();
+  expect(onSubmit).toHaveBeenCalledOnce();
 });
