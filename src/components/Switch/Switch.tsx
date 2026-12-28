@@ -27,11 +27,13 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
 
   return (
     <div className={classNames(styles.root, className)}>
-      {children && (
-        <div>
-          <label htmlFor={inputId} className={styles.label}>
-            {children}
-          </label>
+      {(children || help) && (
+        <div className={styles.text}>
+          {children && (
+            <label htmlFor={inputId} className={styles.label}>
+              {children}
+            </label>
+          )}
           {help && (
             <div id={helpId} className={styles.help}>
               {help}

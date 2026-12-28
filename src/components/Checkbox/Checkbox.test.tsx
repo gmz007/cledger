@@ -63,3 +63,34 @@ test('does nothing while disabled', async () => {
   await expect.element(screen.getByRole('checkbox')).not.toBeChecked();
   expect(onChange).not.toHaveBeenCalled();
 });
+
+test('a label with a link in it wraps like a sentence', async () => {
+  const screen = await render(
+    <div style={{ width: 160 }}>
+      <Checkbox>
+        I have read and agree to the <a href="#terms">terms</a> and the policy
+      </Checkbox>
+    </div>,
+  );
+  const link = screen.getByRole('link').element();
+  const text = link.parentElement!.getBoundingClientRect();
+
+  // Side by side, each piece would start at the top.
+  expect(link.getBoundingClientRect().top).toBeGreaterThan(text.top + 10);
+  await expect
+    .element(screen.getByRole('checkbox'))
+    .toHaveAccessibleName('I have read and agree to the terms and the policy');
+});
+
+test('still shows the dash while disabled', async () => {
+  const screen = await render(
+    <Checkbox disabled indeterminate>
+      All scopes
+    </Checkbox>,
+  );
+
+  const { backgroundImage } = getComputedStyle(
+    screen.getByRole('checkbox').element(),
+  );
+  expect(backgroundImage).toContain('linear-gradient');
+});

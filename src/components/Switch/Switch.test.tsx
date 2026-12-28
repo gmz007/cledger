@@ -52,3 +52,16 @@ test('submits and resets with a form', async () => {
   form.reset();
   await expect.element(control).toBeChecked();
 });
+
+test('shows its help text without a label', async () => {
+  const screen = await render(
+    <Switch aria-label="Require sign-on" help="Password sign-in stops." />,
+  );
+
+  await expect
+    .element(screen.getByText('Password sign-in stops.'))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole('switch'))
+    .toHaveAccessibleDescription('Password sign-in stops.');
+});

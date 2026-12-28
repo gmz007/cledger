@@ -41,7 +41,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           className={styles.checkbox}
           {...props}
         />
-        {children}
+        {children && <span>{children}</span>}
       </label>
     );
   },

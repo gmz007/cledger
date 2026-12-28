@@ -1,5 +1,11 @@
 @use '../focus' as *;
 
+// The mark of an indeterminate checkbox.
+@mixin dash($color, $background) {
+  background: linear-gradient($color, $color) center / 7px 2px no-repeat
+    $background;
+}
+
 .root {
   display: inline-flex;
   align-items: flex-start;
@@ -50,12 +56,15 @@
 
   &:indeterminate {
     border-color: var(--cl-accent);
-    background: linear-gradient(var(--cl-accent), var(--cl-accent)) center / 7px
-      2px no-repeat var(--cl-surface);
+    @include dash(var(--cl-accent), var(--cl-surface));
   }
 
   &:focus-visible {
     @include focus-ring;
+  }
+
+  &:checked:focus-visible {
+    @include focus-ring(var(--cl-focus-ring-strong));
   }
 
   &:disabled {
@@ -66,6 +75,10 @@
   // Still shows that it is on.
   &:disabled:checked {
     background: var(--cl-disabled);
+  }
+
+  &:disabled:indeterminate {
+    @include dash(var(--cl-disabled), var(--cl-control-disabled));
   }
 }
 
