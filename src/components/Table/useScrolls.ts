@@ -5,6 +5,9 @@ export function useScrolls(ref: RefObject<HTMLElement | null>): boolean {
   const [scrolls, setScrolls] = useState(false);
 
   useEffect(() => {
+    // jsdom has no ResizeObserver, and no layout to scroll either.
+    if (typeof ResizeObserver === 'undefined') return;
+
     const element = ref.current!;
     const observer = new ResizeObserver(() =>
       setScrolls(

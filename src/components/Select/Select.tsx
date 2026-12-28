@@ -41,6 +41,7 @@ function SelectWithRef<Value extends string>(
     defaultValue,
     onChange,
     onBlur,
+    onFocus,
     placeholder = 'Select',
     disabled,
     name,
@@ -54,6 +55,7 @@ function SelectWithRef<Value extends string>(
   const [ownValue, setOwnValue] = useState(initialValue);
   const formInput = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const blurIntoList = useRef<FocusEvent<HTMLButtonElement> | null>(null);
 
   // Resetting a form restores its native inputs, so do the same here.
   useEffect(() => {
@@ -68,7 +70,28 @@ function SelectWithRef<Value extends string>(
 
   function handleBlur(event: FocusEvent<HTMLButtonElement>) {
     // Opening the list moves focus into it, which isn't leaving the select.
-    if (!list.current?.contains(event.relatedTarget)) onBlur?.(event);
+    // Keep the event for when focus leaves the list without coming back here.
+    if (list.current?.contains(event.relatedTarget)) {
+      blurIntoList.current = event;
+    } else {
+      onBlur?.(event);
+    }
+  }
+
+  function handleFocus(event: FocusEvent<HTMLButtonElement>) {
+    blurIntoList.current = null;
+    onFocus?.(event);
+  }
+
+  function handleLeavingList() {
+    const event = blurIntoList.current;
+    const focused = document.activeElement;
+    // Shift+Tab closes the list just before focus moves back to the select.
+    if (!event || focused === event.target || list.current?.contains(focused)) {
+      return;
+    }
+    blurIntoList.current = null;
+    onBlur?.(event);
   }
 
   return (
@@ -81,6 +104,9 @@ function SelectWithRef<Value extends string>(
         setOwnValue(next);
         onChange?.(next);
       }}
+      onOpenChange={(_open, { reason }) => {
+        if (reason === 'focus-out') handleLeavingList();
+      }}
       disabled={disabled}
       name={name}
       form={form}
@@ -90,6 +116,7 @@ function SelectWithRef<Value extends string>(
         ref={ref}
         className={classNames(styles.trigger, className)}
         onBlur={handleBlur}
+        onFocus={handleFocus}
         {...props}
       >
         <BaseSelect.Value className={styles.value} placeholder={placeholder} />

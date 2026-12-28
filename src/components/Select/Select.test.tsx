@@ -123,6 +123,44 @@ test('calls onBlur on leaving it, but not on opening the list', async () => {
   expect(onBlur).toHaveBeenCalledOnce();
 });
 
+test('calls onBlur once on leaving with Tab from the open list', async () => {
+  const onBlur = vi.fn();
+  const screen = await render(
+    <>
+      <Button>Previous</Button>
+      <Select aria-label="Plan" options={plans} onBlur={onBlur} />
+      <Button>Next</Button>
+    </>,
+  );
+  const select = screen.getByRole('combobox');
+  const list = screen.getByRole('listbox');
+
+  (select.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(list.getByRole('option').first()).toHaveFocus();
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole('button', { name: 'Next' }))
+    .toHaveFocus();
+  await expect.element(list).not.toBeInTheDocument();
+  expect(onBlur).toHaveBeenCalledOnce();
+  expect(onBlur.mock.calls[0]![0].target).toBe(select.element());
+
+  // Backwards, focus stops on the select itself first.
+  (select.element() as HTMLElement).focus();
+  await userEvent.keyboard('{Enter}');
+  await expect.element(list.getByRole('option').first()).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  await expect.element(select).toHaveFocus();
+  expect(onBlur).toHaveBeenCalledOnce();
+  await userEvent.tab({ shift: true });
+  await expect
+    .element(screen.getByRole('button', { name: 'Previous' }))
+    .toHaveFocus();
+  await expect.element(list).not.toBeInTheDocument();
+  expect(onBlur).toHaveBeenCalledTimes(2);
+});
+
 test('calls onBlur after the list is dismissed by a click elsewhere', async () => {
   const onBlur = vi.fn();
   const screen = await render(
