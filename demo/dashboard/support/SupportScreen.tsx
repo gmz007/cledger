@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useState } from 'react';
 import {
   Button,
   DropdownMenu,
@@ -12,8 +12,12 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { countOf } from '../format';
-import { people, peopleOptions } from '../people';
+import type { EventCode } from '../audit/events';
+import { hrefOf, openScreen } from '../screens';
+import { countOf } from '../shared/format';
+import { toOptions } from '../shared/toOptions';
+import { canOpen, namesOfMembersWith, shortName } from '../users/members';
+import type { Workspace } from '../workspace';
 import { TicketDrawer } from './TicketDrawer';
 import {
   formatTimeLeft,
@@ -35,12 +39,6 @@ const priorityFilterOptions = [
   ...priorityOptions,
 ];
 
-const assigneeFilterOptions = [
-  { value: 'all', label: 'All assignees' },
-  { value: 'nobody', label: 'Unassigned' },
-  ...peopleOptions,
-];
-
 const defaultFilters = {
   query: '',
   priority: 'all',
@@ -49,17 +47,24 @@ const defaultFilters = {
 };
 
 export function SupportScreen(props: {
-  tickets: Ticket[];
-  setTickets: Dispatch<SetStateAction<Ticket[]>>;
+  workspace: Workspace;
+  ticketId?: string;
+  onCloseTicket: () => void;
 }) {
-  const { tickets, setTickets } = props;
+  const { workspace, ticketId, onCloseTicket } = props;
+  const { accounts, tickets, setTickets, members, user, logEvent } = workspace;
   const [filters, setFilters] = useState(defaultFilters);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [openTicketId, setOpenTicketId] = useState<string | null>(null);
   const toast = useToast();
 
-  const shown = tickets.filter((ticket) => matches(ticket, filters));
+  const people = namesOfMembersWith('support', members);
+  const accountNames = new Map(accounts.map(({ id, name }) => [id, name]));
+  const nameOf = ({ accountId }: Ticket) => accountNames.get(accountId) ?? '';
+
+  const shown = tickets.filter((ticket) =>
+    matches(ticket, nameOf(ticket), filters),
+  );
   // Only rows that match, so that an action can't reach one that is hidden.
   const selected = shown
     .map(({ id }) => id)
@@ -67,23 +72,30 @@ export function SupportScreen(props: {
   const open = tickets.filter(({ status }) => status === 'Open');
   const breaching = open.filter(isBreachingSoon);
   const unassigned = open.filter(({ assignee }) => assignee === null);
-  const openTicket = tickets.find(({ id }) => id === openTicketId);
+  const openTicket = tickets.find(({ id }) => id === ticketId);
 
   function filterBy(change: Partial<typeof defaultFilters>) {
     setFilters({ ...filters, ...change });
     setPage(1);
   }
 
-  function update(ids: string[], change: Partial<Ticket>) {
+  function update(ids: string[], change: Partial<Ticket>, event: EventCode) {
     setTickets((all) =>
       all.map((ticket) =>
         ids.includes(ticket.id) ? { ...ticket, ...change } : ticket,
       ),
     );
+    for (const { id, accountId } of tickets) {
+      if (ids.includes(id)) logEvent(event, id, { accountId });
+    }
   }
 
   function updateSelected(change: Partial<Ticket>, done: string) {
-    update(selected, change);
+    update(
+      selected,
+      change,
+      change.status === 'Closed' ? 'ticket.close' : 'ticket.update',
+    );
     toast.show({
       status: 'success',
       title: `${countOf(selected.length, 'ticket')} ${done}`,
@@ -91,18 +103,33 @@ export function SupportScreen(props: {
   }
 
   const columns: TableColumn<Ticket>[] = [
-    { key: 'id', title: 'ID', mono: true, width: 116 },
+    { key: 'id', title: 'ID', mono: true, width: 108 },
     {
       key: 'subject',
       title: 'Subject',
-      width: '28%',
-      onClick: (ticket) => setOpenTicketId(ticket.id),
+      width: '25%',
+      onClick: ({ id }) => openScreen('support', id),
     },
-    { key: 'account', title: 'Account' },
+    {
+      key: 'account',
+      title: 'Account',
+      width: '15%',
+      render: (ticket) =>
+        canOpen(user, 'accounts') ? (
+          <a
+            className="record-link"
+            href={hrefOf('accounts', ticket.accountId)}
+          >
+            {nameOf(ticket)}
+          </a>
+        ) : (
+          nameOf(ticket)
+        ),
+    },
     {
       key: 'priority',
       title: 'Priority',
-      width: 116,
+      width: 112,
       render: ({ priority }) =>
         priority === 'Urgent' ? (
           <span className="urgent">{priority}</span>
@@ -125,7 +152,7 @@ export function SupportScreen(props: {
       ),
       compare: (a, b) => a.minutesLeft - b.minutesLeft,
     },
-    { key: 'updated', title: 'Updated', mono: true, width: 148 },
+    { key: 'updated', title: 'Updated', mono: true, width: 140 },
   ];
 
   return (
@@ -169,7 +196,11 @@ export function SupportScreen(props: {
           />
           <Select
             aria-label="Assignee"
-            options={assigneeFilterOptions}
+            options={[
+              { value: 'all', label: 'All assignees' },
+              { value: 'nobody', label: 'Unassigned' },
+              ...toOptions(people),
+            ]}
             value={filters.assignee}
             onChange={(assignee) => filterBy({ assignee })}
           />
@@ -239,16 +270,25 @@ export function SupportScreen(props: {
       {openTicket && (
         <TicketDrawer
           ticket={openTicket}
-          onClose={() => setOpenTicketId(null)}
-          onChange={(change) => update([openTicket.id], change)}
+          accountName={nameOf(openTicket)}
+          author={shortName(user)}
+          people={people}
+          onClose={onCloseTicket}
+          onChange={(change, event = 'ticket.update') =>
+            update([openTicket.id], change, event)
+          }
         />
       )}
     </>
   );
 }
 
-function matches(ticket: Ticket, filters: typeof defaultFilters) {
-  const { id, subject, account, priority, assignee, status } = ticket;
+function matches(
+  ticket: Ticket,
+  account: string,
+  filters: typeof defaultFilters,
+) {
+  const { id, subject, priority, assignee, status } = ticket;
   const query = filters.query.trim().toLowerCase();
   return (
     [id, subject, account].some((value) =>

@@ -38,7 +38,7 @@ export function SaveBar() {
 
 - **Components** (`src/components`) are React components styled with SCSS modules. [Base UI](https://base-ui.com) provides the behavior of the form controls and overlays.
 - **Design tokens** (`src/styles`) define the shared colors, typography and shadows as CSS variables.
-- **Documentation site** (`demo`) shows each component with live examples and its options, and has a sample dashboard built from them. It is not part of the package.
+- **Documentation site** (`demo`) shows each component with live examples and its options, and has an example app built from them, for a fictional company with its own customers, invoices and support tickets. It is not part of the package.
 
 ## Development
 

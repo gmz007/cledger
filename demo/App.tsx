@@ -70,7 +70,7 @@ function Site({ path }: { path: string }) {
           <NavLink path="/" current={path}>
             All components
           </NavLink>
-          <NavLink path="/dashboard/accounts" current={path}>
+          <NavLink path="/dashboard/overview" current={path}>
             Example dashboard
           </NavLink>
           {catalog.map(({ name: group, entries }) => (

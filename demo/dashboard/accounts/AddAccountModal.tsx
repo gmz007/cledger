@@ -1,19 +1,29 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, Select } from 'cledger';
-import { currentUser, peopleOptions } from '../people';
-import { planOptions, type Account, type Plan } from './accounts';
-
-/** Yearly revenue of one seat, in thousands of dollars. */
-const revenuePerSeat = 0.1;
+import { addDays, today } from '../shared/dates';
+import { formatMoney } from '../shared/format';
+import { toOptions } from '../shared/toOptions';
+import {
+  planOptions,
+  yearlyRevenue,
+  type Account,
+  type Plan,
+} from './accounts';
 
 export function AddAccountModal(props: {
+  /** The ID of the new account. */
+  id: string;
+  owners: string[];
+  defaultOwner: string;
   onClose: () => void;
   onAdd: (account: Account) => void;
 }) {
-  const { onClose, onAdd } = props;
+  const { id, owners, defaultOwner, onClose, onAdd } = props;
   const [name, setName] = useState('');
+  const [contact, setContact] = useState('');
+  const [location, setLocation] = useState('');
   const [seats, setSeats] = useState('50');
-  const [owner, setOwner] = useState(currentUser);
+  const [owner, setOwner] = useState(defaultOwner);
   const [plan, setPlan] = useState<Plan>('Standard');
   const [showErrors, setShowErrors] = useState(false);
 
@@ -45,14 +55,20 @@ export function AddAccountModal(props: {
             return;
           }
           onAdd({
-            id: `ACC-${4500 + Math.floor(Math.random() * 5000)}`,
+            id,
             name: name.trim(),
+            about: '',
+            location: location.trim(),
+            contact: contact.trim(),
             owner,
             plan,
             seats: Number(seats),
-            revenue: Math.ceil(Number(seats) * revenuePerSeat),
-            renews: '2027-08-31',
+            since: today,
+            renews: addDays(today, 365),
             status: 'Onboarding',
+            paymentMethod: 'Bank transfer',
+            apiCalls: 0,
+            storage: 0,
           });
         }}
       >
@@ -62,14 +78,40 @@ export function AddAccountModal(props: {
             onChange={(event) => setName(event.target.value)}
           />
         </Field>
+        <div className="field-pair">
+          <Field label="Contact" help="A name and job.">
+            <Input
+              value={contact}
+              onChange={(event) => setContact(event.target.value)}
+            />
+          </Field>
+          <Field label="Location">
+            <Input
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+            />
+          </Field>
+        </div>
         <Field label="Owner">
-          <Select options={peopleOptions} value={owner} onChange={setOwner} />
+          <Select
+            options={toOptions(owners)}
+            value={owner}
+            onChange={setOwner}
+          />
         </Field>
         <div className="field-pair">
           <Field label="Plan">
             <Select options={planOptions} value={plan} onChange={setPlan} />
           </Field>
-          <Field label="Seats" required error={showErrors && seatsError}>
+          <Field
+            label="Seats"
+            required
+            help={
+              !seatsError &&
+              `${formatMoney(yearlyRevenue({ plan, seats: Number(seats) }))} a year`
+            }
+            error={showErrors && seatsError}
+          >
             <Input
               mono
               inputMode="numeric"

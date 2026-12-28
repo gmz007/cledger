@@ -83,7 +83,7 @@ function AuthenticationFields({ draft, onChange }: FieldsProps) {
         <Switch
           checked={draft.twoFactor}
           onChange={(event) => onChange({ twoFactor: event.target.checked })}
-          help="Applies to the 14 members with an Administrator or Billing role."
+          help="Applies to members with the role Administrator."
         >
           Require two-factor for admins
         </Switch>
