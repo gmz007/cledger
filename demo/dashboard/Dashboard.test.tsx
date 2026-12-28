@@ -74,6 +74,8 @@ test('keeps unsaved settings while another screen is open', async () => {
   await userEvent.clear(name);
   await userEvent.click(screen.getByRole('link', { name: 'Accounts' }));
   await userEvent.click(screen.getByRole('link', { name: 'Settings' }));
+  // Saving from another section goes back to the field to correct.
+  await userEvent.click(screen.getByRole('link', { name: 'API keys' }));
   await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   await expect
     .element(screen.getByText('The settings weren’t saved'))

@@ -8,8 +8,10 @@ export interface Settings {
   personalTokens: boolean;
   sessionTimeout: string;
   renewalAlerts: string;
-  recipients: string;
+  alertRecipient: string;
   weeklyDigest: string;
+  billingName: string;
+  billingEmail: string;
 }
 
 export const initialSettings: Settings = {
@@ -22,9 +24,74 @@ export const initialSettings: Settings = {
   personalTokens: false,
   sessionTimeout: '8',
   renewalAlerts: '30-14-7',
-  recipients: 'ops-leads@meridian.example',
+  alertRecipient: 'ops-leads@meridian.example',
   weeklyDigest: 'monday',
+  billingName: 'M. Coyle',
+  billingEmail: 'billing@meridian.example',
 };
+
+export type SectionId =
+  | 'general'
+  | 'authentication'
+  | 'notifications'
+  | 'data-residency'
+  | 'api-keys'
+  | 'billing-contact'
+  | 'danger-zone';
+
+/** The sections in the order of the menu, with the fields that can be wrong. */
+export const sections: {
+  id: SectionId;
+  label: string;
+  fields: (keyof Settings)[];
+}[] = [
+  { id: 'general', label: 'General', fields: ['workspaceName'] },
+  { id: 'authentication', label: 'Authentication', fields: [] },
+  { id: 'notifications', label: 'Notifications', fields: ['alertRecipient'] },
+  { id: 'data-residency', label: 'Data residency', fields: [] },
+  { id: 'api-keys', label: 'API keys', fields: [] },
+  {
+    id: 'billing-contact',
+    label: 'Billing contact',
+    fields: ['billingName', 'billingEmail'],
+  },
+  { id: 'danger-zone', label: 'Danger zone', fields: [] },
+];
+
+export interface ApiKey {
+  name: string;
+  /** The start of the key, which is safe to show. */
+  prefix: string;
+  scopes: string;
+  lastUsed: string;
+}
+
+export const initialApiKeys: ApiKey[] = [
+  {
+    name: 'Billing sync',
+    prefix: 'mrd_4f1a',
+    scopes: 'accounts:read, invoices:write',
+    lastUsed: '2 min ago',
+  },
+  {
+    name: 'Data warehouse export',
+    prefix: 'mrd_9c02',
+    scopes: 'accounts:read, usage:read',
+    lastUsed: '6 h ago',
+  },
+  {
+    name: 'Support widget',
+    prefix: 'mrd_e77b',
+    scopes: 'tickets:write',
+    lastUsed: '18 h ago',
+  },
+  {
+    name: 'Staging tests',
+    prefix: 'mrd_1d58',
+    scopes: 'accounts:read',
+    lastUsed: '02 Jun 2026',
+  },
+];
 
 export const regionOptions = [
   { value: 'eu-west', label: 'EU West (Dublin)' },
@@ -63,16 +130,23 @@ export const digestOptions = [
   { value: 'off', label: 'Off' },
 ];
 
-export type SettingsErrors = Partial<Record<keyof Settings, string>>;
+const looksLikeEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim());
 
-export function findErrors(settings: Settings): SettingsErrors {
-  const errors: SettingsErrors = {};
+export function findErrors(settings: Settings) {
+  const errors: Partial<Record<keyof Settings, string>> = {};
   if (settings.workspaceName.trim() === '') {
     errors.workspaceName = 'Enter a name for the workspace.';
   }
-  if (!/^\S+@\S+\.\S+$/.test(settings.recipients.trim())) {
-    errors.recipients =
+  if (!looksLikeEmail(settings.alertRecipient)) {
+    errors.alertRecipient =
       'Enter an email address, such as ops-leads@meridian.example.';
+  }
+  if (settings.billingName.trim() === '') {
+    errors.billingName = 'Enter the name of the billing contact.';
+  }
+  if (!looksLikeEmail(settings.billingEmail)) {
+    errors.billingEmail =
+      'Enter an email address, such as billing@meridian.example.';
   }
   return errors;
 }

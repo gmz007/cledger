@@ -9,7 +9,7 @@ import {
 import { initialAccounts } from './accounts/accounts';
 import { AccountsScreen } from './accounts/AccountsScreen';
 import { currentUser } from './people';
-import { initialSettings } from './settings/settings';
+import { initialApiKeys, initialSettings, sections } from './settings/settings';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { SupportScreen } from './support/SupportScreen';
 import { initialTickets } from './support/tickets';
@@ -50,22 +50,32 @@ export function Dashboard({ path }: { path: string }) {
   const [settings, setSettings] = useState(initialSettings);
   // Kept here so that it survives a visit to another screen.
   const [settingsDraft, setSettingsDraft] = useState(initialSettings);
+  const [apiKeys, setApiKeys] = useState(initialApiKeys);
   const toast = useToast();
 
   const page =
-    [supportItem, settingsItem].find((item) => item.href === `#${path}`) ??
-    accountsItem;
+    [supportItem, settingsItem].find((item) =>
+      `#${path}`.startsWith(item.href),
+    ) ?? accountsItem;
+
+  const settingsSection =
+    sections.find(({ id }) => path === `/dashboard/settings/${id}`)?.id ??
+    'general';
 
   useEffect(() => {
     document.title = `${page.label} · ${settings.workspaceName}`;
-    window.scrollTo(0, 0);
   }, [page, settings.workspaceName]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [path]);
 
   function resetWorkspace() {
     setAccounts(initialAccounts);
     setTickets(initialTickets);
     setSettings(initialSettings);
     setSettingsDraft(initialSettings);
+    setApiKeys(initialApiKeys);
     toast.show({
       title: 'Workspace deleted',
       description: 'The demo starts again with its first records.',
@@ -112,10 +122,15 @@ export function Dashboard({ path }: { path: string }) {
       )}
       {page === settingsItem && (
         <SettingsScreen
+          section={settingsSection}
           saved={settings}
           draft={settingsDraft}
           onChange={setSettingsDraft}
           onSave={setSettings}
+          apiKeys={apiKeys}
+          onRevokeApiKey={(revoked) =>
+            setApiKeys(apiKeys.filter((key) => key !== revoked))
+          }
           onDeleteWorkspace={resetWorkspace}
         />
       )}

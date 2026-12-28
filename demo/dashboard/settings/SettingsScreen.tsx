@@ -1,68 +1,78 @@
-import { useState, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Banner, Button, PageHeader, SubNav, useToast } from 'cledger';
+import { ApiKeysPanel } from './ApiKeysPanel';
+import { DangerZonePanel } from './DangerZonePanel';
 import {
-  Banner,
-  Button,
-  ConfirmDialog,
-  Field,
-  Input,
-  PageHeader,
-  Panel,
-  Select,
-  Switch,
-  useToast,
-} from 'cledger';
-import {
-  currencyOptions,
-  digestOptions,
   findErrors,
-  fiscalYearOptions,
-  regionOptions,
-  renewalAlertOptions,
-  timeoutOptions,
+  sections,
+  type ApiKey,
+  type SectionId,
   type Settings,
 } from './settings';
+import { SettingsFields } from './SettingsFields';
+
+const hrefOf = (section: SectionId) => `#/dashboard/settings/${section}`;
+
+function openSection(section: SectionId) {
+  window.location.hash = hrefOf(section);
+}
+
+const menuItems = sections.map(({ id, label }) => ({
+  label,
+  href: hrefOf(id),
+}));
 
 export function SettingsScreen(props: {
+  section: SectionId;
   saved: Settings;
   draft: Settings;
   onChange: (draft: Settings) => void;
   onSave: (settings: Settings) => void;
+  apiKeys: ApiKey[];
+  onRevokeApiKey: (key: ApiKey) => void;
   onDeleteWorkspace: () => void;
 }) {
-  const { saved, draft, onChange, onSave, onDeleteWorkspace } = props;
+  const { section, saved, draft, onChange, onSave } = props;
   // A field shows its error once it has been left, or after a failed save.
   const [visited, setVisited] = useState<(keyof Settings)[]>([]);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
   const toast = useToast();
 
   const errors = findErrors(draft);
-  const isValid = Object.keys(errors).length === 0;
+  const sectionsWithErrors = sections.filter(({ fields }) =>
+    fields.some((name) => errors[name]),
+  );
+  const isValid = sectionsWithErrors.length === 0;
   const hasChanges = Object.keys(saved).some(
     (key) => saved[key as keyof Settings] !== draft[key as keyof Settings],
   );
 
-  const change = (part: Partial<Settings>) => onChange({ ...draft, ...part });
-  const visit = (name: keyof Settings) => setVisited([...visited, name]);
-  const errorOf = (name: keyof Settings) =>
-    (saveFailed || visited.includes(name)) && errors[name];
+  // Goes to the first field to correct, also after opening its section.
+  useEffect(() => {
+    if (saveFailed) {
+      form.current
+        ?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        ?.focus();
+    }
+  }, [saveFailed, section]);
 
   function clearErrors() {
     setVisited([]);
     setSaveFailed(false);
   }
 
-  function save(form: HTMLFormElement) {
-    if (!isValid) {
-      // Marks the fields, then goes to the first one that needs a correction.
-      flushSync(() => setSaveFailed(true));
-      form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  function save() {
+    if (isValid) {
+      onSave(draft);
+      clearErrors();
+      toast.show({ status: 'success', title: 'Settings saved' });
       return;
     }
-    onSave(draft);
-    clearErrors();
-    toast.show({ status: 'success', title: 'Settings saved' });
+    setSaveFailed(true);
+    if (!sectionsWithErrors.some(({ id }) => id === section)) {
+      openSection(sectionsWithErrors[0]!.id);
+    }
   }
 
   return (
@@ -71,181 +81,69 @@ export function SettingsScreen(props: {
         title="Settings"
         description="Applies to every account in the workspace"
       />
-      <form
-        className="stack"
-        onSubmit={(event) => {
-          event.preventDefault();
-          save(event.currentTarget);
-        }}
-      >
-        {saveFailed && !isValid && (
-          <Banner status="error" title="The settings weren’t saved">
-            Correct the marked fields and save again.
-          </Banner>
-        )}
-        <Panel title="Workspace">
-          <div className="settings-fields">
-            <Field
-              label="Workspace name"
-              required
-              error={errorOf('workspaceName')}
-            >
-              <Input
-                value={draft.workspaceName}
-                onChange={(event) =>
-                  change({ workspaceName: event.target.value })
-                }
-                onBlur={() => visit('workspaceName')}
-              />
-            </Field>
-            <Field label="Primary region">
-              <Select
-                options={regionOptions}
-                value={draft.region}
-                onChange={(region) => change({ region })}
-              />
-            </Field>
-            <Field label="Fiscal year starts">
-              <Select
-                options={fiscalYearOptions}
-                value={draft.fiscalYearStart}
-                onChange={(fiscalYearStart) => change({ fiscalYearStart })}
-              />
-            </Field>
-            <Field label="Default currency">
-              <Select
-                options={currencyOptions}
-                value={draft.currency}
-                onChange={(currency) => change({ currency })}
-              />
-            </Field>
-          </div>
-        </Panel>
-        <Panel title="Access and security">
-          <div className="stack">
-            <Switch
-              checked={draft.singleSignOn}
-              onChange={(event) =>
-                change({ singleSignOn: event.target.checked })
+      <SubNav label="Settings" items={menuItems} currentHref={hrefOf(section)}>
+        <div className="stack">
+          {saveFailed && !isValid && (
+            <Banner status="error" title="The settings weren’t saved">
+              Correct the marked fields in{' '}
+              {sectionsWithErrors.map(({ label }) => label).join(' and ')}, then
+              save again.
+            </Banner>
+          )}
+          {section === 'api-keys' && (
+            <ApiKeysPanel
+              apiKeys={props.apiKeys}
+              onRevoke={props.onRevokeApiKey}
+            />
+          )}
+          {section === 'danger-zone' && (
+            <DangerZonePanel
+              workspaceName={saved.workspaceName}
+              onDeleteWorkspace={props.onDeleteWorkspace}
+            />
+          )}
+          {/* Always here, so that the save bar works in every section. */}
+          <form
+            ref={form}
+            id="settings"
+            onSubmit={(event) => {
+              event.preventDefault();
+              save();
+            }}
+          >
+            <SettingsFields
+              section={section}
+              draft={draft}
+              onChange={(part) => onChange({ ...draft, ...part })}
+              onVisit={(name) => setVisited([...visited, name])}
+              errorOf={(name) =>
+                saveFailed || visited.includes(name) ? errors[name] : undefined
               }
-              help="All members sign in with Okta. Passwords stop working."
-            >
-              Enforce single sign-on
-            </Switch>
-            <Switch
-              checked={draft.twoFactor}
-              onChange={(event) => change({ twoFactor: event.target.checked })}
-              help="Applies to the 14 members with an Administrator or Billing role."
-            >
-              Require two-factor for admins
-            </Switch>
-            <Switch
-              checked={draft.personalTokens}
-              onChange={(event) =>
-                change({ personalTokens: event.target.checked })
-              }
-              help="Members can create tokens with their own permissions."
-            >
-              Allow personal API tokens
-            </Switch>
-            <div className="settings-fields">
-              <Field
-                label="Session timeout"
-                help="Idle sessions are signed out automatically."
+            />
+          </form>
+          {hasChanges && (
+            <div className="save-bar" role="group" aria-label="Unsaved changes">
+              <p>Unsaved changes</p>
+              <Button
+                onClick={() => {
+                  onChange(saved);
+                  clearErrors();
+                }}
               >
-                <Select
-                  options={timeoutOptions}
-                  value={draft.sessionTimeout}
-                  onChange={(sessionTimeout) => change({ sessionTimeout })}
-                />
-              </Field>
+                Discard
+              </Button>
+              <Button
+                type="submit"
+                form="settings"
+                variant="primary"
+                disabled={saveFailed && !isValid}
+              >
+                Save changes
+              </Button>
             </div>
-          </div>
-        </Panel>
-        <Panel title="Notifications">
-          <div className="settings-fields">
-            <Field label="Renewal alerts">
-              <Select
-                options={renewalAlertOptions}
-                value={draft.renewalAlerts}
-                onChange={(renewalAlerts) => change({ renewalAlerts })}
-              />
-            </Field>
-            <Field label="Recipient" required error={errorOf('recipients')}>
-              <Input
-                type="text"
-                inputMode="email"
-                value={draft.recipients}
-                onChange={(event) => change({ recipients: event.target.value })}
-                onBlur={() => visit('recipients')}
-              />
-            </Field>
-            <Field label="Weekly digest">
-              <Select
-                options={digestOptions}
-                value={draft.weeklyDigest}
-                onChange={(weeklyDigest) => change({ weeklyDigest })}
-              />
-            </Field>
-          </div>
-        </Panel>
-        {hasChanges && (
-          <SaveBar>
-            <Button
-              onClick={() => {
-                onChange(saved);
-                clearErrors();
-              }}
-            >
-              Discard
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={saveFailed && !isValid}
-            >
-              Save changes
-            </Button>
-          </SaveBar>
-        )}
-      </form>
-      <Panel title="Danger zone" danger>
-        <div className="danger-row">
-          <p>Permanently removes all accounts, tickets and settings.</p>
-          <Button variant="destructive" onClick={() => setDeleting(true)}>
-            Delete workspace
-          </Button>
+          )}
         </div>
-      </Panel>
-
-      <ConfirmDialog
-        open={deleting}
-        onClose={() => setDeleting(false)}
-        onConfirm={() => {
-          setDeleting(false);
-          clearErrors();
-          onDeleteWorkspace();
-        }}
-        title="Delete workspace"
-        description={saved.workspaceName}
-        warning={{
-          title: 'This cannot be undone',
-          description: 'In this demo, it brings back the first records.',
-        }}
-        confirmText={saved.workspaceName}
-        confirmTextLabel="Type the workspace name to confirm"
-        confirmLabel="Delete workspace"
-      />
+      </SubNav>
     </>
-  );
-}
-
-/** Stays at the bottom of the window while there are unsaved changes. */
-function SaveBar({ children }: { children: ReactNode }) {
-  return (
-    <div className="save-bar" role="group" aria-label="Unsaved changes">
-      <p>Unsaved changes</p>
-      {children}
-    </div>
   );
 }

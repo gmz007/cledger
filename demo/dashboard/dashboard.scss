@@ -3,6 +3,11 @@
 .stack {
   display: grid;
   gap: 20px;
+
+  // Sections without fields leave the settings form empty.
+  > form:empty {
+    display: none;
+  }
 }
 
 .field-pair {
@@ -87,9 +92,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 -24px;
-  padding: 12px 24px;
-  border-top: 1px solid var(--cl-panel-border);
+  padding: 12px 16px;
+  border: 1px solid var(--cl-panel-border);
   background: var(--cl-surface);
 
   p {
