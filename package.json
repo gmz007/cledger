@@ -1,8 +1,12 @@
 {
   "name": "cledger",
-  "version": "0.0.0",
+  "version": "0.0.0-development",
   "private": true,
   "description": "React components with the Ledger look built in.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gmz007/cledger.git"
+  },
   "type": "module",
   "files": [
     "dist",
@@ -36,6 +40,8 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
