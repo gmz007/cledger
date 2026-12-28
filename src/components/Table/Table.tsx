@@ -214,20 +214,15 @@ export function Table<Row>({
                   </tr>
                 );
               })}
-            {!loading && rows.length === 0 && (
-              <tr>
-                <td
-                  className={styles.empty}
-                  colSpan={columns.length + (selectedKeys ? 1 : 0)}
-                >
-                  <div className={styles.emptyMessage}>{empty}</div>
-                </td>
-              </tr>
-            )}
           </tbody>
         </table>
       </div>
 
+      {/* Below the table, not in it, so that it is centred in the part of a wide
+          table that is in view. */}
+      {!loading && rows.length === 0 && (
+        <div className={styles.empty}>{empty}</div>
+      )}
       {loading !== undefined && (
         <div className={styles.status} role="status">
           {loading && `Loading ${label}`}

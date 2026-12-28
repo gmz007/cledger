@@ -173,9 +173,7 @@ test('says so when there are no rows', async () => {
     />,
   );
 
-  await expect
-    .element(screen.getByRole('cell', { name: 'No accounts yet' }))
-    .toBeVisible();
+  await expect.element(screen.getByText('No accounts yet')).toBeVisible();
 });
 
 test('matches the row heights in the design', async () => {
@@ -394,4 +392,22 @@ test('does not make the page scroll while it loads', async () => {
 
   await expect.element(screen.getByTestId('box')).toBeVisible();
   expect(document.documentElement.scrollHeight).toBeLessThan(3000);
+});
+
+test('keeps its width in a parent that is as wide as its content', async () => {
+  const screen = await render(
+    <div style={{ display: 'flex', width: 900 }}>
+      <div>
+        <Table
+          label="Accounts"
+          columns={columns}
+          data={accounts}
+          rowKey={rowKey}
+        />
+      </div>
+    </div>,
+  );
+
+  const table = screen.getByRole('table').element();
+  expect(table.getBoundingClientRect().width).toBe(898);
 });

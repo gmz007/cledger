@@ -19,20 +19,18 @@ export interface StatTilesProps {
 /** A row of headline numbers. In a narrow space they go two to a row. */
 export function StatTiles({ items }: StatTilesProps) {
   return (
-    <div className={styles.container}>
-      <dl className={styles.tiles}>
-        {items.map(({ label, value, detail, trend }) => (
-          <div key={label} className={styles.tile}>
-            <dt className={styles.label}>{label}</dt>
-            <dd className={styles.value}>{value}</dd>
-            {detail && (
-              <dd className={classNames(styles.detail, trend && styles[trend])}>
-                {detail}
-              </dd>
-            )}
-          </div>
-        ))}
-      </dl>
-    </div>
+    <dl className={styles.tiles}>
+      {items.map(({ label, value, detail, trend }) => (
+        <div key={label} className={styles.tile}>
+          <dt className={styles.label}>{label}</dt>
+          <dd className={styles.value}>{value}</dd>
+          {detail && (
+            <dd className={classNames(styles.detail, trend && styles[trend])}>
+              {detail}
+            </dd>
+          )}
+        </div>
+      ))}
+    </dl>
   );
 }

@@ -39,3 +39,16 @@ test('goes two to a row in a narrow space, and fills the last row', async () => 
   const lastTile = screen.container.querySelector('dl > :last-child')!;
   expect(lastTile.getBoundingClientRect().width).toBeCloseTo(398, 0);
 });
+
+test('has a width in a parent that is as wide as its content', async () => {
+  const screen = await render(
+    <div style={{ display: 'flex', width: 900 }}>
+      <div>
+        <StatTiles items={items} />
+      </div>
+    </div>,
+  );
+
+  const list = screen.container.querySelector('dl')!;
+  expect(list.getBoundingClientRect().width).toBeGreaterThan(200);
+});

@@ -1,15 +1,11 @@
 .frame {
-  box-sizing: border-box;
   // The hidden status text is placed relative to it.
   position: relative;
-  width: 100%;
   border: 1px solid var(--cl-panel-border);
   background: var(--cl-surface);
 }
 
 .scroller {
-  // Lets the empty message be as wide as the visible part.
-  container-type: inline-size;
   overflow: auto;
 
   &:focus-visible {
@@ -81,27 +77,16 @@
     // Leaves room for the checkbox's focus ring and click area.
     overflow: visible;
   }
-
-  .empty,
-  tr:hover .empty {
-    padding: 0;
-    // Lets the message stay in view while the header scrolls sideways.
-    overflow: visible;
-    background: var(--cl-surface);
-  }
 }
 
-.emptyMessage {
+.empty {
+  // An EmptyState has this padding too, and one of them is enough.
   --cl-state-padding: 0;
 
-  box-sizing: border-box;
-  position: sticky;
-  left: 0;
-  width: 100cqw;
   padding: 40px 16px;
   color: var(--cl-muted);
+  font: 400 12.5px/16px var(--cl-font-sans);
   text-align: center;
-  white-space: normal;
 }
 
 .compact tbody td {
