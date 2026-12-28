@@ -53,7 +53,8 @@ export function SelectPage() {
               name: 'options',
               required: true,
               type: 'SelectOption[]',
-              description: 'The choices, in order.',
+              description:
+                'The choices, in order. The list says so when it is empty.',
             },
             {
               name: 'value',

@@ -100,3 +100,21 @@ test('breaks a long name, but not a short word in a tight row', async () => {
   expect(heightOf(name)).toBeGreaterThan(30);
   expect(heightOf('Notifications')).toBeLessThan(20);
 });
+
+test('shows an error next to its help text', async () => {
+  const screen = await render(
+    <Switch help="Copies all records once a day." error="Upgrade the plan.">
+      Daily backups
+    </Switch>,
+  );
+  const control = screen.getByRole('switch', { name: 'Daily backups' });
+
+  await expect.element(control).toHaveAttribute('aria-invalid', 'true');
+  await expect
+    .element(control)
+    .toHaveAccessibleDescription(
+      'Copies all records once a day. Upgrade the plan.',
+    );
+  await expect.element(screen.getByText('Upgrade the plan.')).toBeVisible();
+  await expectAccessible(screen.container);
+});

@@ -3,6 +3,8 @@ import { Example } from '../../ui/Example';
 import { PropsTable } from '../../ui/PropsTable';
 import { States } from './demos/States';
 import statesCode from './demos/States.tsx?raw';
+import { Validation } from './demos/Validation';
+import validationCode from './demos/Validation.tsx?raw';
 import { SelectAll } from './demos/SelectAll';
 import selectAllCode from './demos/SelectAll.tsx?raw';
 
@@ -40,6 +42,14 @@ export function CheckboxPage() {
             code={selectAllCode}
           >
             <SelectAll />
+          </Example>
+          <Example
+            layout="stack"
+            title="Validation"
+            description="Continue without accepting the terms to see the error."
+            code={validationCode}
+          >
+            <Validation />
           </Example>
         </div>
       </section>
@@ -81,6 +91,11 @@ export function CheckboxPage() {
               type: 'boolean',
               defaultValue: 'false',
               description: 'Blocks changes and greys it out.',
+            },
+            {
+              name: 'error',
+              type: 'ReactNode',
+              description: 'What is wrong. Marks the checkbox as invalid.',
             },
             {
               name: 'className',

@@ -555,3 +555,41 @@ test('links a value to its record, for the rows that have an address', async () 
   await link.click();
   expect(onNavigate).toHaveBeenCalledExactlyOnceWith('#ACC-1');
 });
+
+test('has links that can be clicked over 28px, but not on the second line', async () => {
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={[
+        { key: 'name', title: 'Account', href: ({ id }) => `/${id}` },
+        {
+          key: 'owner',
+          title: 'Owner',
+          href: ({ id }) => `/${id}/owner`,
+          secondary: ({ id }) => id,
+        },
+      ]}
+      data={accounts.slice(0, 1)}
+      rowKey={rowKey}
+    />,
+  );
+  const [name, owner] = screen.getByRole('link').elements();
+  /** How far above and below its text a link can be clicked. */
+  const reach = (link: Element) => {
+    const { left, top, bottom } = link.getBoundingClientRect();
+    const count = (from: number, step: number) => {
+      let y = from;
+      while (document.elementFromPoint(left + 5, y) === link) y += step;
+      return Math.abs(y - from);
+    };
+    return [count(top + 1, -1), count(bottom - 1, 1)];
+  };
+
+  for (const distance of reach(name!)) {
+    expect(distance).toBeGreaterThanOrEqual(6);
+  }
+  const [above, below] = reach(owner!);
+  expect(above).toBeGreaterThanOrEqual(10);
+  expect(below).toBeLessThanOrEqual(3);
+  expect(name!.getBoundingClientRect().height).toBe(16);
+});

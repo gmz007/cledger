@@ -134,11 +134,13 @@
 
 // A value that is a link or a button.
 .link {
+  position: relative;
   // As wide as its text. A long value is cut off here, not by the line.
   display: block;
   width: fit-content;
   max-width: 100%;
-  overflow: hidden;
+  // Unlike `hidden`, this leaves the clickable area above and below.
+  overflow-x: clip;
   text-overflow: ellipsis;
   // Keeps the focus ring off the first and last letter.
   margin: 0 -1px;
@@ -151,6 +153,18 @@
   text-decoration: none;
   cursor: pointer;
   transition: color var(--cl-transition);
+
+  // Grows the clickable area to 28px.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+
+    // Keeps it off the second line.
+    .value:has(+ .secondary) & {
+      inset-block: -10px -2px;
+    }
+  }
 
   &:hover {
     color: var(--cl-accent-active);

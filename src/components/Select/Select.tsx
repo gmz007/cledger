@@ -121,6 +121,11 @@ function SelectWithRef<Value extends string>(
           alignItemWithTrigger={false}
         >
           <BaseSelect.Popup className={styles.popup}>
+            {options.length === 0 && (
+              <div className={styles.none} role="status">
+                No options
+              </div>
+            )}
             <BaseSelect.List>
               {options.map((option) => (
                 <BaseSelect.Item
