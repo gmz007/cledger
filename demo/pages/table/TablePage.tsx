@@ -137,6 +137,12 @@ export function TablePage() {
               type: '(keys) => void',
               description: 'Runs when the selection changes.',
             },
+            {
+              name: 'selectionActions',
+              type: 'ReactNode',
+              description:
+                'Buttons for the selected rows, above the table with their count.',
+            },
           ]}
         />
         <h3 className="options-name">Column</h3>
@@ -154,6 +160,13 @@ export function TablePage() {
               description: 'The column header.',
             },
             {
+              name: 'hideTitle',
+              type: 'boolean',
+              defaultValue: 'false',
+              description:
+                'Leaves the title to screen readers, for a column of buttons.',
+            },
+            {
               name: 'render',
               type: '(row) => ReactNode',
               description: 'Shows something other than the plain value.',
@@ -167,6 +180,12 @@ export function TablePage() {
               name: 'compare',
               type: '(a, b) => number',
               description: 'Orders two rows, and makes the column sortable.',
+            },
+            {
+              name: 'onClick',
+              type: '(row) => void',
+              description:
+                'Makes the value a button, such as one that opens the record.',
             },
             {
               name: 'mono',

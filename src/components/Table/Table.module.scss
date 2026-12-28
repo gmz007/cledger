@@ -5,6 +5,26 @@
   background: var(--cl-surface);
 }
 
+.selectionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--cl-panel-border);
+  background: var(--cl-subdued);
+}
+
+.selectedCount {
+  padding-right: 12px;
+  border-right: 1px solid var(--cl-control-border);
+  color: var(--cl-secondary);
+  font: 400 11.5px/14px var(--cl-font-sans);
+}
+
 .scroller {
   overflow: auto;
 
@@ -110,6 +130,37 @@
   line-height: 14px;
 }
 
+.open {
+  // As wide as its text. A long value is cut off here, not by the line.
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cl-radius-control);
+  background: none;
+  color: var(--cl-accent);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--cl-accent-active);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cl-accent);
+    outline-offset: 1px;
+  }
+}
+
+// The button cuts off its own text, and its outline needs room around it.
+.value:has(> .open) {
+  overflow: visible;
+}
+
 .secondaryBar {
   margin-top: 6px;
 }
@@ -147,7 +198,7 @@
 }
 
 // For screen readers only.
-.status {
+.srOnly {
   position: absolute;
   width: 1px;
   height: 1px;

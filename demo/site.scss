@@ -254,10 +254,17 @@ a.card {
 }
 
 .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 10px 16px;
 
   > * {
-    max-width: 240px;
+    width: 160px;
+  }
+
+  > :first-child {
+    width: 240px;
   }
 }
 

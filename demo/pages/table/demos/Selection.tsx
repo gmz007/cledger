@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Table, type TableColumn } from 'cledger';
+import { Button, Table, type TableColumn } from 'cledger';
 import { accounts, type Account } from './accounts';
 
 const columns: TableColumn<Account>[] = [
@@ -25,16 +25,18 @@ export function Selection() {
   const [selected, setSelected] = useState<string[]>(['ACC-4302']);
 
   return (
-    <>
-      <p>{selected.length} selected</p>
-      <Table
-        label="Accounts"
-        columns={columns}
-        data={accounts}
-        rowKey={(account) => account.id}
-        selectedKeys={selected}
-        onSelectionChange={setSelected}
-      />
-    </>
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={accounts}
+      rowKey={(account) => account.id}
+      selectedKeys={selected}
+      onSelectionChange={setSelected}
+      selectionActions={
+        <Button variant="text" onClick={() => setSelected([])}>
+          Clear selection
+        </Button>
+      }
+    />
   );
 }

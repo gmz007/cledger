@@ -28,7 +28,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <BaseToast.Provider timeout={6000} limit={3}>
       {children}
       <BaseToast.Portal>
-        <BaseToast.Viewport className={styles.viewport}>
+        <BaseToast.Viewport
+          className={styles.viewport}
+          // "Notifications", the default, is a likely name for part of an app.
+          aria-label="Latest notifications"
+        >
           <ToastList />
         </BaseToast.Viewport>
       </BaseToast.Portal>
