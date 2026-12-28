@@ -25,16 +25,6 @@ export function OverviewPage() {
 }
 
 function Card({ name, summary, page }: CatalogEntry) {
-  if (!page) {
-    return (
-      <div className="card">
-        <div className="card-name">
-          {name} <span className="card-planned">Planned</span>
-        </div>
-        <p>{summary}</p>
-      </div>
-    );
-  }
   return (
     <a className="card" href={`#${page.path}`}>
       <div className="card-name">{name}</div>

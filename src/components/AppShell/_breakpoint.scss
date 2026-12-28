@@ -1,0 +1,6 @@
+// Applies when the window is too narrow for a sidebar with labels.
+@mixin collapsed {
+  @media (max-width: 1279px) {
+    @content;
+  }
+}

@@ -21,12 +21,15 @@ import { BannerPage } from './pages/banner/BannerPage';
 import { EmptyStatePage } from './pages/empty-state/EmptyStatePage';
 import { ErrorStatePage } from './pages/error-state/ErrorStatePage';
 import { SkeletonPage } from './pages/skeleton/SkeletonPage';
+import { AppShellPage } from './pages/app-shell/AppShellPage';
+import { PanelPage } from './pages/panel/PanelPage';
+import { TabsPage } from './pages/tabs/TabsPage';
+import { BreadcrumbPage } from './pages/breadcrumb/BreadcrumbPage';
 
 export interface CatalogEntry {
   name: string;
   summary: string;
-  /** Components without a page yet are listed as planned. */
-  page?: { path: string; component: ComponentType };
+  page: { path: string; component: ComponentType };
 }
 
 export interface CatalogGroup {
@@ -179,10 +182,26 @@ export const catalog: CatalogGroup[] = [
   {
     name: 'Layout',
     entries: [
-      { name: 'App shell', summary: 'Sidebar, top bar and page header.' },
-      { name: 'Panel', summary: 'Groups related content in a box.' },
-      { name: 'Tabs', summary: 'Switches between views of one record.' },
-      { name: 'Breadcrumb', summary: 'Shows where the page sits.' },
+      {
+        name: 'App shell',
+        summary: 'Sidebar, top bar and page header.',
+        page: { path: '/components/app-shell', component: AppShellPage },
+      },
+      {
+        name: 'Panel',
+        summary: 'Groups related content in a box.',
+        page: { path: '/components/panel', component: PanelPage },
+      },
+      {
+        name: 'Tabs',
+        summary: 'Switches between views of one record.',
+        page: { path: '/components/tabs', component: TabsPage },
+      },
+      {
+        name: 'Breadcrumb',
+        summary: 'Shows where the page sits.',
+        page: { path: '/components/breadcrumb', component: BreadcrumbPage },
+      },
     ],
   },
 ];

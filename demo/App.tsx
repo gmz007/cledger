@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
 import { catalog } from './catalog';
+import { Basic as AppShellExample } from './pages/app-shell/demos/Basic';
 import { GettingStartedPage } from './pages/GettingStartedPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -14,12 +15,18 @@ const pages = new Map<string, { title: string; component: ComponentType }>([
 ]);
 for (const { entries } of catalog) {
   for (const { name, page } of entries) {
-    if (page) pages.set(page.path, { title: name, component: page.component });
+    pages.set(page.path, { title: name, component: page.component });
   }
 }
 
 export function App() {
   const path = usePath();
+  // It fills the window, so it goes without the site around it.
+  if (path === '/examples/app-shell') return <AppShellExample />;
+  return <Site path={path} />;
+}
+
+function Site({ path }: { path: string }) {
   const { title, component: Page } = pages.get(path) ?? {
     title: 'Page not found',
     component: NotFoundPage,
@@ -61,20 +68,16 @@ export function App() {
           <NavLink path="/" current={path}>
             All components
           </NavLink>
-          {catalog.map(({ name: group, entries }) => {
-            const built = entries.filter((entry) => entry.page);
-            if (built.length === 0) return null;
-            return (
-              <div key={group} className="nav-group">
-                <div className="nav-group-name">{group}</div>
-                {built.map(({ name, page }) => (
-                  <NavLink key={name} path={page!.path} current={path}>
-                    {name}
-                  </NavLink>
-                ))}
-              </div>
-            );
-          })}
+          {catalog.map(({ name: group, entries }) => (
+            <div key={group} className="nav-group">
+              <div className="nav-group-name">{group}</div>
+              {entries.map(({ name, page }) => (
+                <NavLink key={name} path={page.path} current={path}>
+                  {name}
+                </NavLink>
+              ))}
+            </div>
+          ))}
         </nav>
       </header>
       <main id="main" ref={main} tabIndex={-1}>
