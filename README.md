@@ -1,10 +1,27 @@
 # cledger
 
-React components with the Ledger look built in. Written in TypeScript and SCSS.
+A React component library for dense, data-heavy interfaces such as admin dashboards and internal tools. It ships one consistent design, so components look right without theming or setup.
 
-## Use it
+> cledger is in early development. Component APIs may change between minor versions until 1.0.
 
-Import the stylesheet once, then use the components.
+## Features
+
+- **Ready to use.** Import one stylesheet, with fonts included, and start building.
+- **Accessible.** Components support keyboard navigation, focus management and screen readers.
+- **Typed.** Written in TypeScript, with type definitions included.
+- **Built for data.** Compact controls, and tables with sorting and row selection.
+
+Available components: Button, Field, Input, Modal, Select and Table.
+
+## Getting started
+
+cledger requires React 18 or 19 and a bundler that supports CSS imports, such as Vite or Next.js. It is not on npm yet, so install it from GitHub:
+
+```sh
+npm install git+https://github.com/gmz007/cledger.git
+```
+
+Import the stylesheet once, then use the components:
 
 ```tsx
 import { Button } from 'cledger';
@@ -15,37 +32,17 @@ export function SaveBar() {
 }
 ```
 
-It works with React 18 and 19, in any app whose bundler handles CSS files, such as Vite or Next.js.
+## Architecture
 
-## Work on it
+- **Components** (`src/components`) are React components styled with SCSS modules. [Base UI](https://base-ui.com) provides the behavior of the form controls and modal.
+- **Design tokens** (`src/styles`) define the shared colors, typography and shadows as CSS variables.
+- **Documentation site** (`demo`) shows each component with live examples and its options. It is not part of the package.
 
-| Command              | What it does                                 |
-| -------------------- | -------------------------------------------- |
-| `npm install`        | Installs everything and builds the library   |
-| `npm run dev`        | Runs the components site                     |
-| `npm test`           | Runs the tests in Chromium                   |
-| `npm run lint`       | Checks code and formatting                   |
-| `npm run typecheck`  | Checks types                                 |
-| `npm run build`      | Builds the library into `dist/`              |
-| `npm run build:demo` | Builds the components site into `demo-dist/` |
+## Development
 
-If the tests can't find a browser, run `npx playwright install chromium` once.
+```sh
+npm install
+npm run dev
+```
 
-- `src/` is the library. Each component has its own folder with its styles and tests.
-- `src/styles/_tokens.scss` holds every shared colour, font and size.
-- `demo/` is the components site. It isn't part of the installed package.
-
-To add a component page, copy a folder in `demo/pages/` and register it in `demo/catalog.ts`.
-
-### Commits and releases
-
-Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org), and CI checks both. The type decides the next version when the change reaches `main`:
-
-| Message                              | Before version 1 | From version 1 |
-| ------------------------------------ | ---------------- | -------------- |
-| `fix: keep focus in the modal`       | 0.1.0 → 0.1.1    | 1.0.0 → 1.0.1  |
-| `feat: add Checkbox`                 | 0.1.0 → 0.2.0    | 1.0.0 → 1.1.0  |
-| `feat!: rename onClose`              | 0.1.0 → 0.2.0    | 1.0.0 → 2.0.0  |
-| `docs:`, `test:`, `ci:`, `refactor:` | No release       | No release     |
-
-[semantic-release](https://semantic-release.gitbook.io) then creates the git tag and the GitHub release with its notes. The version in `package.json` is a placeholder, because the tag holds the real one.
+This starts the documentation site. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, checks and commit conventions.
