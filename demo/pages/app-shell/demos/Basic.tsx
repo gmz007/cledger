@@ -8,7 +8,7 @@ import {
   PageHeader,
   Panel,
 } from 'cledger';
-import { accountsIcon, auditIcon, usageIcon } from './icons';
+import { accountsIcon, auditIcon, usageIcon } from '../../../ui/icons';
 
 const navigation = [
   {

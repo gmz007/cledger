@@ -6,7 +6,8 @@ export function OverviewPage() {
       <h1>Components</h1>
       <p className="lead">
         React components for dense, data-heavy tools. They look and behave right
-        without any setup.
+        without any setup. See them work together in the{' '}
+        <a href="#/dashboard/accounts">example dashboard</a>.
       </p>
       {catalog.map(({ name, entries }) => (
         <section key={name}>

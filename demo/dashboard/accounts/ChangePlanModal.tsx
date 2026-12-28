@@ -1,0 +1,85 @@
+import { useState } from 'react';
+import { Banner, Button, Field, Input, Modal, Select, Textarea } from 'cledger';
+import { countOf } from '../format';
+import { planOptions, type Account, type Plan } from './accounts';
+
+const startOptions = [
+  { value: 'next-cycle', label: 'Next billing cycle' },
+  { value: 'now', label: 'Immediately' },
+  { value: 'custom', label: 'Custom date' },
+] as const;
+
+type Start = (typeof startOptions)[number]['value'];
+
+const startDates: Record<Start, string> = {
+  'next-cycle': '2026-10-01',
+  now: '2026-08-31',
+  custom: '2026-11-01',
+};
+
+export function ChangePlanModal(props: {
+  accounts: Account[];
+  onClose: () => void;
+  onChange: (plan: Plan) => void;
+}) {
+  const { accounts, onClose, onChange } = props;
+  const [plan, setPlan] = useState<Plan>(accounts[0]?.plan ?? 'Standard');
+  const [start, setStart] = useState<Start>('next-cycle');
+  const seats = accounts.reduce((total, account) => total + account.seats, 0);
+
+  return (
+    <Modal
+      open
+      onClose={onClose}
+      title="Change plan"
+      description={`${countOf(accounts.length, 'account')} · ${countOf(seats, 'seat')} affected`}
+      footer={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="submit" form="change-plan" variant="primary">
+            Change plan
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="change-plan"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onChange(plan);
+        }}
+      >
+        <Field label="New plan">
+          <Select options={planOptions} value={plan} onChange={setPlan} />
+        </Field>
+        <div className="field-pair">
+          <Field
+            label="Effective from"
+            help="Prorated charges appear on the following invoice."
+          >
+            <Select options={startOptions} value={start} onChange={setStart} />
+          </Field>
+          <Field label="Date">
+            <Input
+              // Starts again from the date of the chosen option.
+              key={start}
+              type="date"
+              mono
+              required
+              min={startDates.now}
+              defaultValue={startDates[start]}
+              readOnly={start !== 'custom'}
+            />
+          </Field>
+        </div>
+        <Field label="Reason (internal)">
+          <Textarea rows={2} placeholder="Optional note for the audit log" />
+        </Field>
+        <Banner status="info" title="Renewal quotes need a review">
+          Accounts in the middle of a contract get a new quote before the plan
+          changes.
+        </Banner>
+      </form>
+    </Modal>
+  );
+}
