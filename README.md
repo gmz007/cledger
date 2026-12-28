@@ -36,3 +36,16 @@ If the tests can't find a browser, run `npx playwright install chromium` once.
 - `demo/` is the components site. It isn't part of the installed package.
 
 To add a component page, copy a folder in `demo/pages/` and register it in `demo/catalog.ts`.
+
+### Commits and releases
+
+Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org), and CI checks both. The type decides the next version when the change reaches `main`:
+
+| Message                              | Before version 1 | From version 1 |
+| ------------------------------------ | ---------------- | -------------- |
+| `fix: keep focus in the modal`       | 0.1.0 → 0.1.1    | 1.0.0 → 1.0.1  |
+| `feat: add Checkbox`                 | 0.1.0 → 0.2.0    | 1.0.0 → 1.1.0  |
+| `feat!: rename onClose`              | 0.1.0 → 0.2.0    | 1.0.0 → 2.0.0  |
+| `docs:`, `test:`, `ci:`, `refactor:` | No release       | No release     |
+
+[semantic-release](https://semantic-release.gitbook.io) then creates the git tag and the GitHub release with its notes. The version in `package.json` is a placeholder, because the tag holds the real one.
