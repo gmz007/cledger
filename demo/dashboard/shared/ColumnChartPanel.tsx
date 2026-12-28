@@ -34,11 +34,7 @@ export function ColumnChartPanel(props: {
       extra={
         <>
           {note}
-          <Button
-            className="chart-switch"
-            variant="text"
-            onClick={() => setShowsTable(!showsTable)}
-          >
+          <Button variant="text" onClick={() => setShowsTable(!showsTable)}>
             {showsTable ? 'Show chart' : 'Show table'}
           </Button>
         </>

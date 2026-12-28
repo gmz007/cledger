@@ -6,6 +6,7 @@
   background: var(--cl-danger-tint);
   color: var(--cl-danger-secondary);
   font: 400 11.5px/1.55 var(--cl-font-sans);
+  overflow-wrap: anywhere;
 }
 
 // The status line.
@@ -44,6 +45,9 @@
   }
 
   dt {
+    // Leaves a long value to wrap instead of the label.
+    flex: none;
+    max-width: 50%;
     color: var(--cl-secondary);
   }
 
@@ -51,5 +55,6 @@
     margin: 0;
     color: var(--cl-ink);
     font-family: var(--cl-font-mono);
+    overflow-wrap: anywhere;
   }
 }

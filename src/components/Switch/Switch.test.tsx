@@ -75,3 +75,28 @@ test('style sizes it together with its label', async () => {
   expect(control.getBoundingClientRect().width).toBe(30);
   expect(control.parentElement!.getBoundingClientRect().width).toBe(150);
 });
+
+test('breaks a long name, but not a short word in a tight row', async () => {
+  const name = 'reconciliation_export_2026_09_halliwell_freight_final.csv';
+  const screen = await render(
+    <>
+      <div style={{ width: 200 }}>
+        <Switch>{name}</Switch>
+      </div>
+      <div style={{ display: 'flex', width: 200 }}>
+        <div style={{ flex: '0 1 400px' }} />
+        <Switch>Notifications</Switch>
+      </div>
+    </>,
+  );
+  const heightOf = (text: string) =>
+    screen.getByText(text).element().getBoundingClientRect().height;
+
+  expect(
+    screen.getByText(name).element().getBoundingClientRect().right,
+  ).toBeLessThanOrEqual(
+    screen.container.firstElementChild!.getBoundingClientRect().right,
+  );
+  expect(heightOf(name)).toBeGreaterThan(30);
+  expect(heightOf('Notifications')).toBeLessThan(20);
+});

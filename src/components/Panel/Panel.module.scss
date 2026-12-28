@@ -1,6 +1,9 @@
+@use '../content' as *;
+
 .panel {
   border: 1px solid var(--cl-panel-border);
   background: var(--cl-surface);
+  @include content-text;
 }
 
 .header {
@@ -14,6 +17,7 @@
   min-height: 43px;
   padding: 7px 16px;
   border-bottom: 1px solid var(--cl-panel-border);
+  overflow-wrap: anywhere;
 }
 
 .title {
@@ -28,7 +32,9 @@
 
 .extra {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   // Stays at the right without a title too.
   margin-left: auto;
@@ -38,6 +44,10 @@
 
 .body {
   padding: 14px 16px;
+
+  > form {
+    @include stacked-fields;
+  }
 }
 
 // The panel's own border goes around a Table, which has one when it stands alone.

@@ -1,3 +1,5 @@
+@use '../content' as *;
+
 .list {
   display: flex;
   gap: 20px;
@@ -43,6 +45,11 @@
 
 .panel {
   padding-top: 14px;
+  @include content-text;
+
+  > form {
+    @include stacked-fields;
+  }
 }
 
 // High-contrast mode drops the shadow that draws the current tab's line.

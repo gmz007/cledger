@@ -71,3 +71,15 @@ test('takes its width from style', async () => {
   const box = screen.getByRole('textbox').element().parentElement!;
   expect(box.getBoundingClientRect().width).toBe(150);
 });
+
+test('shows a success note that is cut off in full on hover', async () => {
+  const note = 'Verified against the provider a moment ago';
+  const screen = await render(
+    <div style={{ width: 200 }}>
+      <Input aria-label="Entity ID" success={note} />
+    </div>,
+  );
+
+  await screen.getByText(note).hover();
+  await expect.element(screen.getByText(note)).toHaveAttribute('title', note);
+});

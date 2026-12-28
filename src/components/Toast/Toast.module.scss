@@ -26,6 +26,7 @@
   background: var(--cl-surface);
   box-shadow: var(--cl-shadow-floating);
   font: 400 11.5px/1.5 var(--cl-font-sans);
+  overflow-wrap: anywhere;
 
   // The status line at the left edge.
   &::before {
@@ -69,6 +70,7 @@
 .actions {
   grid-area: actions;
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
   margin-top: 8px;
 }
@@ -129,7 +131,8 @@
 }
 
 .compact {
-  grid-template: 'title actions close' / 1fr auto auto;
+  // Long actions go below each other rather than squeeze the title.
+  grid-template: 'title actions close' / minmax(40%, 1fr) auto auto;
   padding-block: 9px;
 
   .title {
@@ -163,5 +166,20 @@
 
   .close:hover {
     background: rgb(255 255 255 / 12%);
+  }
+
+  // Inside the toast, as white around it may not show on the page.
+  &:focus-visible {
+    outline-color: var(--cl-on-accent);
+    outline-offset: -5px;
+  }
+
+  // The usual ring is hard to see on this background.
+  .action:focus-visible,
+  .close:focus-visible {
+    @include focus-ring(
+      $ring: 0 0 0 2px rgb(255 255 255 / 30%),
+      $border: var(--cl-on-accent)
+    );
   }
 }

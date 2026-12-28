@@ -8,6 +8,7 @@
   color: var(--cl-muted);
   font: 400 12px/1.5 var(--cl-font-sans);
   list-style: none;
+  overflow-wrap: anywhere;
 
   li + li::before {
     // The empty text after the slash keeps screen readers from reading it.

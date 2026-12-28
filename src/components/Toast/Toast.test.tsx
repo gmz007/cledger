@@ -154,3 +154,22 @@ test('its buttons can be clicked over a height of 28px', async () => {
     }
   }
 });
+
+test('keeps the close button on the screen beside a long name', async () => {
+  const screen = await renderToasts({
+    status: 'error',
+    title: 'reconciliation_export_2026_09_halliwell_freight_final.csv',
+    description: 'The export failed.',
+  });
+  await screen.getByRole('button', { name: 'Show 1' }).click();
+  const toast = getError(screen);
+  await expect.element(toast).toBeVisible();
+
+  const close = toast.getByRole('button', {
+    name: 'Close',
+    includeHidden: true,
+  });
+  expect(close.element().getBoundingClientRect().right).toBeLessThan(
+    toast.element().getBoundingClientRect().right,
+  );
+});

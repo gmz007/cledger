@@ -5,6 +5,7 @@ import {
 } from 'react';
 import { Input as BaseInput } from '@base-ui/react/input';
 import { classNames } from '../classNames.js';
+import { showFullText } from '../showFullText.js';
 import styles from './Input.module.scss';
 
 export interface InputProps extends ComponentPropsWithoutRef<'input'> {
@@ -49,7 +50,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         {...props}
       />
       {success && (
-        <span className={styles.note} role="status">
+        <span className={styles.note} role="status" onMouseEnter={showFullText}>
           {success}
         </span>
       )}

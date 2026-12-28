@@ -38,18 +38,21 @@ export function Field({
         {required && <span className={styles.required}> Required</span>}
       </BaseField.Label>
       {children}
-      {error ? (
-        <BaseField.Error match className={styles.error}>
-          {error}
-        </BaseField.Error>
-      ) : (
-        (warning || help) && (
-          <BaseField.Description
-            className={warning ? styles.warning : styles.help}
-          >
-            {warning || help}
-          </BaseField.Description>
-        )
+      {/* Always here, so that screen readers read out an error added to it. They
+          finish the name of the next field first, as it isn't an alert. */}
+      <div className={styles.errorArea} aria-live="polite">
+        {error && (
+          <BaseField.Error match className={styles.error}>
+            {error}
+          </BaseField.Error>
+        )}
+      </div>
+      {!error && (warning || help) && (
+        <BaseField.Description
+          className={warning ? styles.warning : styles.help}
+        >
+          {warning || help}
+        </BaseField.Description>
       )}
     </BaseField.Root>
   );

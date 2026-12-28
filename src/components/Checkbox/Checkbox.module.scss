@@ -10,9 +10,17 @@
   display: inline-flex;
   align-items: flex-start;
   gap: 8px;
+  // Breaks a name without spaces when it has to. Short words stay whole in a
+  // tight row, which `anywhere` would not do.
+  max-width: 100%;
+  overflow-wrap: break-word;
   color: var(--cl-body);
   font: 400 12px/1.5 var(--cl-font-sans);
   cursor: pointer;
+
+  > span {
+    min-width: 0;
+  }
 
   &:has(:disabled) {
     color: var(--cl-disabled);

@@ -137,6 +137,36 @@ test('cuts off a long value and shows it in full on hover', async () => {
   await expect.element(screen.getByText('A. Lee')).toHaveAttribute('title', '');
 });
 
+test('shows a column title that is cut off in full on hover', async () => {
+  const screen = await render(
+    <div style={{ width: 240 }}>
+      <Table
+        label="Accounts"
+        columns={[
+          {
+            key: 'name',
+            title: 'Current subscription plan',
+            compare: (a, b) => a.name.localeCompare(b.name),
+          },
+          { key: 'owner', title: 'Responsible account manager' },
+        ]}
+        data={accounts}
+        rowKey={rowKey}
+      />
+    </div>,
+  );
+
+  for (const title of [
+    'Current subscription plan',
+    'Responsible account manager',
+  ]) {
+    await screen.getByText(title).hover();
+    await expect
+      .element(screen.getByText(title))
+      .toHaveAttribute('title', title);
+  }
+});
+
 test('keeps the header in view when the height is limited', async () => {
   const screen = await render(
     <Table

@@ -50,11 +50,11 @@ export function Pagination({
                 styles.page,
                 number === page && styles.current,
               )}
-              aria-label={`Page ${number}`}
+              aria-label={`Page ${format(number)}`}
               aria-current={number === page ? 'page' : undefined}
               onClick={() => onPageChange(number)}
             >
-              {number}
+              {format(number)}
             </Button>
           ),
         )}

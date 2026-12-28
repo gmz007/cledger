@@ -1,7 +1,7 @@
 // The look of a focused control. Rules that use it go after the hover and
 // active rules, so that focus still shows while the pointer is over the control.
-@mixin focus-ring($ring: var(--cl-focus-ring)) {
-  border-color: var(--cl-accent);
+@mixin focus-ring($ring: var(--cl-focus-ring), $border: var(--cl-accent)) {
+  border-color: $border;
   box-shadow: $ring;
   // Invisible normally. High-contrast mode drops shadows but shows outlines.
   outline: 2px solid transparent;
