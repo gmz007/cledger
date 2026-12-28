@@ -222,5 +222,5 @@ test('stops a form from being submitted without a required choice', async () => 
   await select.click();
   await screen.getByRole('option', { name: 'Growth' }).click();
   await screen.getByRole('button', { name: 'Save' }).click();
-  expect(onSubmit).toHaveBeenCalledOnce();
+  await expect.poll(() => onSubmit.mock.calls.length).toBe(1);
 });
