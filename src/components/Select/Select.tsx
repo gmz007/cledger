@@ -4,7 +4,6 @@ import {
   useRef,
   useState,
   type ComponentPropsWithoutRef,
-  type FocusEvent,
   type ForwardedRef,
   type ReactElement,
   type RefAttributes,
@@ -12,6 +11,7 @@ import {
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { classNames } from '../classNames.js';
 import styles from './Select.module.scss';
+import { useSelectBlur } from './useSelectBlur.js';
 
 export interface SelectOption<Value extends string = string> {
   value: Value;
@@ -54,8 +54,8 @@ function SelectWithRef<Value extends string>(
   const initialValue = defaultValue ?? null;
   const [ownValue, setOwnValue] = useState(initialValue);
   const formInput = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const blurIntoList = useRef<FocusEvent<HTMLButtonElement> | null>(null);
+  const { listRef, handleTriggerBlur, handleTriggerFocus, handleListFocusOut } =
+    useSelectBlur(onBlur);
 
   // Resetting a form restores its native inputs, so do the same here.
   useEffect(() => {
@@ -68,32 +68,6 @@ function SelectWithRef<Value extends string>(
     return () => document.removeEventListener('reset', restore);
   }, [initialValue]);
 
-  function handleBlur(event: FocusEvent<HTMLButtonElement>) {
-    // Opening the list moves focus into it, which isn't leaving the select.
-    // Keep the event for when focus leaves the list without coming back here.
-    if (list.current?.contains(event.relatedTarget)) {
-      blurIntoList.current = event;
-    } else {
-      onBlur?.(event);
-    }
-  }
-
-  function handleFocus(event: FocusEvent<HTMLButtonElement>) {
-    blurIntoList.current = null;
-    onFocus?.(event);
-  }
-
-  function handleLeavingList() {
-    const event = blurIntoList.current;
-    const focused = document.activeElement;
-    // Shift+Tab closes the list just before focus moves back to the select.
-    if (!event || focused === event.target || list.current?.contains(focused)) {
-      return;
-    }
-    blurIntoList.current = null;
-    onBlur?.(event);
-  }
-
   return (
     <BaseSelect.Root<Value>
       items={options}
@@ -105,7 +79,7 @@ function SelectWithRef<Value extends string>(
         onChange?.(next);
       }}
       onOpenChange={(_open, { reason }) => {
-        if (reason === 'focus-out') handleLeavingList();
+        if (reason === 'focus-out') handleListFocusOut();
       }}
       disabled={disabled}
       name={name}
@@ -115,8 +89,11 @@ function SelectWithRef<Value extends string>(
       <BaseSelect.Trigger
         ref={ref}
         className={classNames(styles.trigger, className)}
-        onBlur={handleBlur}
-        onFocus={handleFocus}
+        onBlur={handleTriggerBlur}
+        onFocus={(event) => {
+          handleTriggerFocus();
+          onFocus?.(event);
+        }}
         {...props}
       >
         <BaseSelect.Value className={styles.value} placeholder={placeholder} />
@@ -124,7 +101,7 @@ function SelectWithRef<Value extends string>(
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
-          ref={list}
+          ref={listRef}
           className={styles.positioner}
           sideOffset={4}
           alignItemWithTrigger={false}
