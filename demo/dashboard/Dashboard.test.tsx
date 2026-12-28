@@ -18,7 +18,7 @@ function renderDashboard(screen: 'accounts' | 'support' | 'settings') {
   );
 }
 
-test('filters accounts, then changes the selected ones and undoes it', async () => {
+test('suspends the filtered accounts, and undoes only that', async () => {
   const screen = await renderDashboard('accounts');
   const halliwell = screen.getByRole('row', { name: /Halliwell Freight/ });
 
@@ -33,8 +33,18 @@ test('filters accounts, then changes the selected ones and undoes it', async () 
   );
   await expect.element(halliwell).toMatchTextContent('Suspended');
 
-  await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  // A later change to something else stays.
+  await userEvent.click(screen.getByRole('button', { name: /Reassign/ }));
+  await userEvent.click(screen.getByRole('menuitem', { name: 'M. Coyle' }));
+  await expect.element(halliwell).toMatchTextContent('M. Coyle');
+
+  await userEvent.click(
+    screen
+      .getByRole('dialog', { name: '1 account suspended' })
+      .getByRole('button', { name: 'Undo' }),
+  );
   await expect.element(halliwell).toMatchTextContent('Renewal due');
+  await expect.element(halliwell).toMatchTextContent('M. Coyle');
   await expectAccessible(screen.container);
 });
 

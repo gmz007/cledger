@@ -76,6 +76,11 @@
   gap: 12px;
 }
 
+// Keeps a focused field clear of the bar.
+:root:has(.save-bar) {
+  scroll-padding-bottom: 72px;
+}
+
 .save-bar {
   position: sticky;
   bottom: 0;

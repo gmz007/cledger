@@ -80,10 +80,12 @@ export function AccountsScreen(props: {
           label: 'Undo',
           onClick: () =>
             setAccounts((all) =>
-              all.map(
-                (account) =>
-                  changed.find(({ id }) => id === account.id) ?? account,
-              ),
+              all.map((account) => {
+                const before = changed.find(({ id }) => id === account.id);
+                return before
+                  ? { ...account, ...pick(before, Object.keys(change)) }
+                  : account;
+              }),
             ),
         },
       ],
@@ -321,6 +323,12 @@ export function AccountsScreen(props: {
     </>
   );
 }
+
+/** Only some fields of an account, so that undo keeps any later changes. */
+const pick = (account: Account, fields: string[]): Partial<Account> =>
+  Object.fromEntries(
+    Object.entries(account).filter(([field]) => fields.includes(field)),
+  );
 
 const countSeats = (accounts: Account[]) =>
   accounts.reduce((total, { seats }) => total + seats, 0);
