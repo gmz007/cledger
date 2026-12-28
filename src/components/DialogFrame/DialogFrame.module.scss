@@ -9,16 +9,27 @@
 
 .scrim {
   background: var(--cl-scrim);
+
+  &.drawer {
+    background: var(--cl-scrim-drawer);
+  }
 }
 
 // Scrolls as a whole, so a long modal stays reachable on a short screen.
 .viewport {
   box-sizing: border-box;
-  padding: min(132px, 12vh) 16px 16px;
   overflow-y: auto;
+
+  &.modal {
+    padding: min(132px, 12vh) 16px 16px;
+  }
+
+  &.confirm {
+    padding: min(104px, 10vh) 16px 16px;
+  }
 }
 
-.modal {
+.popup {
   box-sizing: border-box;
   max-width: 520px;
   margin: 0 auto;
@@ -30,6 +41,43 @@
   font: 400 12.5px/1.5 var(--cl-font-sans);
 }
 
+.confirm .popup {
+  max-width: 468px;
+}
+
+// Fills the right edge. The viewport scrolls, so that the arrow keys work from
+// anywhere inside, while the header and footer stay in view.
+.drawer .popup {
+  display: flex;
+  flex-direction: column;
+  max-width: 468px;
+  min-height: 100%;
+  margin-right: 0;
+  border-width: 0 0 0 1px;
+  box-shadow: var(--cl-shadow-drawer);
+
+  .header,
+  .footer {
+    position: sticky;
+    z-index: 1;
+  }
+
+  .header {
+    top: 0;
+    background: var(--cl-surface);
+  }
+
+  .body {
+    flex: 1;
+    gap: 18px;
+    padding-block: 18px;
+  }
+
+  .footer {
+    bottom: 0;
+  }
+}
+
 .header {
   display: flex;
   justify-content: space-between;
@@ -37,6 +85,11 @@
   gap: 16px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--cl-panel-border);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
 }
 
 .title {
@@ -48,6 +101,17 @@
   margin: 4px 0 0;
   color: var(--cl-muted);
   font: 400 11.5px/1.4 var(--cl-font-sans);
+
+  .confirm & {
+    font-family: var(--cl-font-mono);
+  }
+
+  // Above the title, but read out after it.
+  .drawer & {
+    order: -1;
+    margin: 0 0 4px;
+    font: 400 11px/1.4 var(--cl-font-mono);
+  }
 }
 
 .close {

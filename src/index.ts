@@ -2,6 +2,16 @@ export { Button } from './components/Button/Button.js';
 export type { ButtonProps, ButtonVariant } from './components/Button/Button.js';
 export { Checkbox } from './components/Checkbox/Checkbox.js';
 export type { CheckboxProps } from './components/Checkbox/Checkbox.js';
+export { ConfirmDialog } from './components/ConfirmDialog/ConfirmDialog.js';
+export type { ConfirmDialogProps } from './components/ConfirmDialog/ConfirmDialog.js';
+export { Drawer } from './components/Drawer/Drawer.js';
+export type { DrawerProps } from './components/Drawer/Drawer.js';
+export { DropdownMenu } from './components/DropdownMenu/DropdownMenu.js';
+export type {
+  DropdownMenuDivider,
+  DropdownMenuItem,
+  DropdownMenuProps,
+} from './components/DropdownMenu/DropdownMenu.js';
 export { Field } from './components/Field/Field.js';
 export type { FieldProps } from './components/Field/Field.js';
 export { Input } from './components/Input/Input.js';
@@ -16,3 +26,7 @@ export { Table } from './components/Table/Table.js';
 export type { TableColumn, TableProps } from './components/Table/Table.js';
 export { Textarea } from './components/Textarea/Textarea.js';
 export type { TextareaProps } from './components/Textarea/Textarea.js';
+export { ToastProvider, useToast } from './components/Toast/Toast.js';
+export type { ToastOptions, ToastStatus } from './components/Toast/Toast.js';
+export { Tooltip } from './components/Tooltip/Tooltip.js';
+export type { TooltipProps } from './components/Tooltip/Tooltip.js';

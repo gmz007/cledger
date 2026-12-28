@@ -1,0 +1,55 @@
+.warning {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--cl-danger-border);
+  background: var(--cl-danger-tint);
+  color: var(--cl-danger-secondary);
+  font: 400 11.5px/1.55 var(--cl-font-sans);
+}
+
+// The status line.
+.warning::before {
+  content: '';
+  flex: none;
+  border-left: 3px solid var(--cl-danger);
+}
+
+.warningTitle {
+  color: var(--cl-danger-ink);
+  font: 500 12px/1.5 var(--cl-font-sans);
+}
+
+.impactTitle {
+  margin-bottom: 6px;
+  color: var(--cl-body);
+  font: 500 11.5px/1.4 var(--cl-font-sans);
+}
+
+.impact {
+  margin: 0;
+  border: 1px solid var(--cl-panel-border);
+  background: var(--cl-page);
+  font: 400 11.5px/1.4 var(--cl-font-sans);
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 12px;
+  }
+
+  > div + div {
+    border-top: 1px solid var(--cl-divider);
+  }
+
+  dt {
+    color: var(--cl-secondary);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--cl-ink);
+    font-family: var(--cl-font-mono);
+  }
+}
