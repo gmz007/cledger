@@ -93,9 +93,16 @@ test('Tab never moves to a field hidden by the header or footer', async () => {
   const expectInTheClear = async (name: string) => {
     const field = screen.getByRole('textbox', { name, exact: true });
     await expect.element(field).toHaveFocus();
-    const { top, bottom } = field.element().getBoundingClientRect();
-    expect(top).toBeGreaterThan(header.getBoundingClientRect().bottom);
-    expect(bottom).toBeLessThan(footer.getBoundingClientRect().top);
+    // Polls, because Safari scrolls just after it moves the focus.
+    await expect
+      .poll(() => {
+        const { top, bottom } = field.element().getBoundingClientRect();
+        return (
+          top > header.getBoundingClientRect().bottom &&
+          bottom < footer.getBoundingClientRect().top
+        );
+      })
+      .toBe(true);
   };
 
   for (const name of names) {
