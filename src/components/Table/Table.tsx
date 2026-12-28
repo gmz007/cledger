@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { Checkbox } from '../Checkbox/Checkbox.js';
 import { Pagination } from '../Pagination/Pagination.js';
+import { lastPage } from '../Pagination/pages.js';
 import { classNames } from '../classNames.js';
 import { LoadingRows } from './LoadingRows.js';
 import { minTableWidth } from './minTableWidth.js';
@@ -94,9 +95,11 @@ export function Table<Row>({
 
   const sorted = sortRows(data, columns, sort);
   const rowsPerPage = pageSize ?? (data.length || 1);
-  const lastPage = Math.max(1, Math.ceil(data.length / rowsPerPage));
   // The rows of a later page may have been removed or filtered out.
-  const currentPage = Math.min(page ?? ownPage, lastPage);
+  const currentPage = Math.min(
+    page ?? ownPage,
+    lastPage(data.length, rowsPerPage),
+  );
   const rows = sorted.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage,
@@ -217,7 +220,7 @@ export function Table<Row>({
                   className={styles.empty}
                   colSpan={columns.length + (selectedKeys ? 1 : 0)}
                 >
-                  {empty}
+                  <div className={styles.emptyMessage}>{empty}</div>
                 </td>
               </tr>
             )}

@@ -1,9 +1,15 @@
 .frame {
+  box-sizing: border-box;
+  // The hidden status text is placed relative to it.
+  position: relative;
+  width: 100%;
   border: 1px solid var(--cl-panel-border);
   background: var(--cl-surface);
 }
 
 .scroller {
+  // Lets the empty message be as wide as the visible part.
+  container-type: inline-size;
   overflow: auto;
 
   &:focus-visible {
@@ -78,14 +84,24 @@
 
   .empty,
   tr:hover .empty {
-    --cl-state-padding: 0;
-
-    padding: 40px 16px;
+    padding: 0;
+    // Lets the message stay in view while the header scrolls sideways.
+    overflow: visible;
     background: var(--cl-surface);
-    color: var(--cl-muted);
-    text-align: center;
-    white-space: normal;
   }
+}
+
+.emptyMessage {
+  --cl-state-padding: 0;
+
+  box-sizing: border-box;
+  position: sticky;
+  left: 0;
+  width: 100cqw;
+  padding: 40px 16px;
+  color: var(--cl-muted);
+  text-align: center;
+  white-space: normal;
 }
 
 .compact tbody td {
@@ -107,6 +123,10 @@
   color: var(--cl-muted);
   font-size: 11px;
   line-height: 14px;
+}
+
+.secondaryBar {
+  margin-top: 6px;
 }
 
 .none {

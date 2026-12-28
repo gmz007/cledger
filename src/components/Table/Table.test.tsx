@@ -356,3 +356,42 @@ test('loads without moving anything', async () => {
     .element(screen.getByRole('status'))
     .not.toMatchTextContent('Loading');
 });
+
+test('keeps the empty message in view in a narrow space', async () => {
+  const screen = await render(
+    <div style={{ width: 300 }}>
+      <Table
+        label="Accounts"
+        columns={columns.map((column) => ({ ...column, width: 300 }))}
+        data={[]}
+        rowKey={rowKey}
+        empty={<button>Add account</button>}
+      />
+    </div>,
+  );
+  const { left, right } = screen
+    .getByRole('button', { name: 'Add account' })
+    .element()
+    .getBoundingClientRect();
+  const frame = screen.container.firstElementChild!.getBoundingClientRect();
+
+  expect((left + right) / 2).toBeCloseTo((frame.left + frame.right) / 2, 0);
+});
+
+test('does not make the page scroll while it loads', async () => {
+  const screen = await render(
+    <div data-testid="box" style={{ height: 100, overflow: 'auto' }}>
+      <div style={{ height: 3000 }} />
+      <Table
+        label="Accounts"
+        columns={columns}
+        data={accounts}
+        rowKey={rowKey}
+        loading
+      />
+    </div>,
+  );
+
+  await expect.element(screen.getByTestId('box')).toBeVisible();
+  expect(document.documentElement.scrollHeight).toBeLessThan(3000);
+});

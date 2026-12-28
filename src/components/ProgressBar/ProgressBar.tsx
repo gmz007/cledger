@@ -17,7 +17,7 @@ export function ProgressBar({
   max = 100,
   highAt = 90,
 }: ProgressBarProps) {
-  const percent = roundPercent((value / max) * 100);
+  const percent = percentUsed(value, max);
   // More than the whole quota can be used, but the bar can't be more than full.
   const filled = Math.min(Math.max(percent, 0), 100);
 
@@ -45,6 +45,9 @@ export function ProgressBar({
 }
 
 /** Whole numbers, with one decimal below 1% so that a little isn't none. */
-function roundPercent(percent: number): number {
+function percentUsed(value: number, max: number): number {
+  // Without a quota, any use at all is all of it.
+  if (max <= 0) return value > 0 ? 100 : 0;
+  const percent = (value / max) * 100;
   return percent < 1 ? Math.round(percent * 10) / 10 : Math.round(percent);
 }

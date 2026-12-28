@@ -1,3 +1,7 @@
+/** The last page there is. An empty list still has one. */
+export const lastPage = (total: number, pageSize: number) =>
+  Math.max(1, Math.ceil(total / pageSize));
+
 /**
  * The page buttons to show, with null for a gap. Long lists always give seven
  * entries, so that Previous and Next stay where they are.

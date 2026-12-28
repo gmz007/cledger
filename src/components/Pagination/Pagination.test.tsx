@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { Pagination } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
-import { pageNumbers } from './pageNumbers.js';
+import { pageNumbers } from './pages.js';
 
 function Accounts({ total }: { total: number }) {
   const [page, setPage] = useState(1);
@@ -45,6 +45,26 @@ test('has nowhere to go without records', async () => {
   await expect
     .element(screen.getByRole('button', { name: 'Next' }))
     .toBeDisabled();
+});
+
+test('shows the last page when the one it is on is gone', async () => {
+  const onPageChange = vi.fn();
+  const screen = await render(
+    <Pagination
+      page={5}
+      pageSize={12}
+      total={20}
+      onPageChange={onPageChange}
+    />,
+  );
+
+  await expect.element(screen.getByText('Showing 13–20 of 20')).toBeVisible();
+  await expect
+    .element(screen.getByRole('button', { name: 'Page 2' }))
+    .toHaveAttribute('aria-current', 'page');
+
+  await screen.getByRole('button', { name: 'Previous' }).click();
+  expect(onPageChange).toHaveBeenCalledWith(1);
 });
 
 test('leaves out pages in a long list, always at the same length', () => {

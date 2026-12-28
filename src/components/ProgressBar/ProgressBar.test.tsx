@@ -27,3 +27,19 @@ test('keeps a decimal below 1%', async () => {
   const screen = await render(<ProgressBar label="API calls" value={0.42} />);
   await expect.element(screen.getByText('0.4%')).toBeVisible();
 });
+
+test('copes with a quota of zero', async () => {
+  const screen = await render(
+    <>
+      <ProgressBar label="Unused" value={0} max={0} />
+      <ProgressBar label="Used" value={12} max={0} />
+    </>,
+  );
+
+  await expect
+    .element(screen.getByRole('meter', { name: 'Unused' }))
+    .toHaveAttribute('aria-valuetext', '0%');
+  await expect
+    .element(screen.getByRole('meter', { name: 'Used', exact: true }))
+    .toHaveAttribute('aria-valuetext', '100%');
+});

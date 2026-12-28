@@ -1,3 +1,4 @@
+import { classNames } from '../classNames.js';
 import { Skeleton } from '../Skeleton/Skeleton.js';
 import styles from './Table.module.scss';
 
@@ -24,7 +25,7 @@ export function LoadingRows({
         <td key={key}>
           <Skeleton width={barWidths[(row + column * 2) % barWidths.length]} />
           {Boolean(secondary) && (
-            <div className={styles.secondary}>
+            <div className={classNames(styles.secondary, styles.secondaryBar)}>
               <Skeleton secondary width={62} />
             </div>
           )}

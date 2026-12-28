@@ -1,7 +1,7 @@
 import { Button } from '../Button/Button.js';
 import { classNames } from '../classNames.js';
 import styles from './Pagination.module.scss';
-import { pageNumbers } from './pageNumbers.js';
+import { lastPage, pageNumbers } from './pages.js';
 
 export interface PaginationProps {
   /** Names the pagination for screen readers. */
@@ -16,12 +16,14 @@ export interface PaginationProps {
 
 export function Pagination({
   label = 'Pagination',
-  page,
+  page: requestedPage,
   pageSize,
   total,
   onPageChange,
 }: PaginationProps) {
-  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const pageCount = lastPage(total, pageSize);
+  // The list may have become shorter since the page was chosen.
+  const page = Math.min(requestedPage, pageCount);
   const first = (page - 1) * pageSize + 1;
   const last = Math.min(page * pageSize, total);
 
