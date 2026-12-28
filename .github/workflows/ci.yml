@@ -65,6 +65,12 @@ jobs:
         with:
           # semantic-release needs a newer Node.js than the library does.
           node-version: 26
+      # Without an earlier tag, semantic-release would start at 1.0.0.
+      - name: Count the first release from 0.0.0
+        run: |
+          if [ -z "$(git tag --list 'v*')" ]; then
+            git tag v0.0.0 "$(git rev-list --max-parents=0 HEAD | tail -1)"
+          fi
       # Not a dev dependency: only this job needs it, and it is large.
       - run: >
           npx --yes
