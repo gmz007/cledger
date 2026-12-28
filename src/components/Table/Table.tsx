@@ -125,7 +125,7 @@ export function Table<Row>({
                 <Checkbox
                   aria-label="Select all rows"
                   checked={allSelected}
-                  mixed={selectedCount > 0 && !allSelected}
+                  indeterminate={selectedCount > 0 && !allSelected}
                   disabled={keys.length === 0}
                   onChange={toggleAll}
                 />

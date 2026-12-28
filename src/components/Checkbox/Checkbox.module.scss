@@ -1,17 +1,38 @@
 @use '../focus' as *;
 
+// The mark of an indeterminate checkbox.
+@mixin dash($color, $background) {
+  background: linear-gradient($color, $color) center / 7px 2px no-repeat
+    $background;
+}
+
+.root {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--cl-body);
+  font: 400 12px/1.5 var(--cl-font-sans);
+  cursor: pointer;
+
+  &:has(:disabled) {
+    color: var(--cl-disabled);
+    cursor: not-allowed;
+  }
+}
+
 .checkbox {
   appearance: none;
   box-sizing: border-box;
   position: relative;
-  display: block;
+  flex: none;
   width: 13px;
   height: 13px;
-  margin: 0;
+  // Centres it on the first line of the label.
+  margin: 2.5px 0;
   border: 1px solid var(--cl-floating-border);
   border-radius: 2px;
   background: var(--cl-surface);
-  cursor: pointer;
+  cursor: inherit;
   transition:
     background-color var(--cl-transition),
     border-color var(--cl-transition),
@@ -35,23 +56,29 @@
 
   &:indeterminate {
     border-color: var(--cl-accent);
-    background: linear-gradient(var(--cl-accent), var(--cl-accent)) center / 7px
-      2px no-repeat var(--cl-surface);
+    @include dash(var(--cl-accent), var(--cl-surface));
   }
 
   &:focus-visible {
     @include focus-ring;
   }
 
+  &:checked:focus-visible {
+    @include focus-ring(var(--cl-focus-ring-strong));
+  }
+
   &:disabled {
     border-color: var(--cl-panel-border);
     background: var(--cl-control-disabled);
-    cursor: not-allowed;
   }
 
   // Still shows that it is on.
   &:disabled:checked {
     background: var(--cl-disabled);
+  }
+
+  &:disabled:indeterminate {
+    @include dash(var(--cl-disabled), var(--cl-control-disabled));
   }
 }
 

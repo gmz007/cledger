@@ -1,21 +1,48 @@
-import { useEffect, useRef, type ComponentPropsWithoutRef } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from 'react';
+import { classNames } from '../classNames.js';
 import styles from './Checkbox.module.scss';
 
-interface CheckboxProps extends ComponentPropsWithoutRef<'input'> {
+export interface CheckboxProps extends Omit<
+  ComponentPropsWithoutRef<'input'>,
+  'type'
+> {
   /** Shows that only some of the things it stands for are selected. */
-  mixed?: boolean;
+  indeterminate?: boolean;
+  /** The label. Without one, give the checkbox an `aria-label`. */
+  children?: ReactNode;
 }
 
-/** Used by Table to select rows. Not exported from the package yet. */
-export function Checkbox({ mixed = false, ...props }: CheckboxProps) {
-  const ref = useRef<HTMLInputElement>(null);
+export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
+  function Checkbox(
+    { indeterminate = false, className, children, ...props },
+    ref,
+  ) {
+    const input = useRef<HTMLInputElement>(null);
+    useImperativeHandle(ref, () => input.current!);
 
-  // HTML has no attribute for this state.
-  useEffect(() => {
-    ref.current!.indeterminate = mixed;
-  }, [mixed]);
+    // HTML has no attribute for this state, and a click clears it, so set it
+    // after every render.
+    useEffect(() => {
+      input.current!.indeterminate = indeterminate;
+    });
 
-  return (
-    <input ref={ref} type="checkbox" className={styles.checkbox} {...props} />
-  );
-}
+    return (
+      <label className={classNames(styles.root, className)}>
+        <input
+          ref={input}
+          type="checkbox"
+          className={styles.checkbox}
+          {...props}
+        />
+        {children && <span>{children}</span>}
+      </label>
+    );
+  },
+);

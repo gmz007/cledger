@@ -18,7 +18,7 @@ export function FieldPage() {
       <section>
         <h2>When to use</h2>
         <ul className="guidance">
-          <li>Wrap every Input or Select in a form with it.</li>
+          <li>Wrap every Input, Textarea or Select in a form with it.</li>
           <li>Say what is wrong in the error, and how to fix it.</li>
           <li>Use a warning when the form can still be saved.</li>
           <li>
@@ -62,7 +62,7 @@ export function FieldPage() {
             {
               name: 'children',
               type: 'ReactNode',
-              description: 'One Input or Select.',
+              description: 'One Input, Textarea or Select.',
             },
             {
               name: 'help',

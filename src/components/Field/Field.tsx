@@ -14,7 +14,7 @@ export interface FieldProps {
   /** Shows the "Required" marker. Checking the value is up to the form. */
   required?: boolean;
   className?: string;
-  /** One Input or Select. */
+  /** One Input, Textarea or Select. */
   children: ReactNode;
 }
 
