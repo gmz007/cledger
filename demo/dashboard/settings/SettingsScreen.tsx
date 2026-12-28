@@ -82,67 +82,65 @@ export function SettingsScreen(props: {
         description="Applies to every account in the workspace"
       />
       <SubNav label="Settings" items={menuItems} currentHref={hrefOf(section)}>
-        <div className="stack">
-          {saveFailed && !isValid && (
-            <Banner status="error" title="The settings weren’t saved">
-              Correct the marked fields in{' '}
-              {sectionsWithErrors.map(({ label }) => label).join(' and ')}, then
-              save again.
-            </Banner>
-          )}
-          {section === 'api-keys' && (
-            <ApiKeysPanel
-              apiKeys={props.apiKeys}
-              onRevoke={props.onRevokeApiKey}
-            />
-          )}
-          {section === 'danger-zone' && (
-            <DangerZonePanel
-              workspaceName={saved.workspaceName}
-              onDeleteWorkspace={props.onDeleteWorkspace}
-            />
-          )}
-          {/* Always here, so that the save bar works in every section. */}
-          <form
-            ref={form}
-            id="settings"
-            onSubmit={(event) => {
-              event.preventDefault();
-              save();
-            }}
-          >
-            <SettingsFields
-              section={section}
-              draft={draft}
-              onChange={(part) => onChange({ ...draft, ...part })}
-              onVisit={(name) => setVisited([...visited, name])}
-              errorOf={(name) =>
-                saveFailed || visited.includes(name) ? errors[name] : undefined
-              }
-            />
-          </form>
-          {hasChanges && (
-            <div className="save-bar" role="group" aria-label="Unsaved changes">
-              <p>Unsaved changes</p>
-              <Button
-                onClick={() => {
-                  onChange(saved);
-                  clearErrors();
-                }}
-              >
-                Discard
-              </Button>
-              <Button
-                type="submit"
-                form="settings"
-                variant="primary"
-                disabled={saveFailed && !isValid}
-              >
-                Save changes
-              </Button>
-            </div>
-          )}
-        </div>
+        {saveFailed && !isValid && (
+          <Banner status="error" title="The settings weren’t saved">
+            Correct the marked fields in{' '}
+            {sectionsWithErrors.map(({ label }) => label).join(' and ')}, then
+            save again.
+          </Banner>
+        )}
+        {section === 'api-keys' && (
+          <ApiKeysPanel
+            apiKeys={props.apiKeys}
+            onRevoke={props.onRevokeApiKey}
+          />
+        )}
+        {section === 'danger-zone' && (
+          <DangerZonePanel
+            workspaceName={saved.workspaceName}
+            onDeleteWorkspace={props.onDeleteWorkspace}
+          />
+        )}
+        {/* Always here, so that the save bar works in every section. */}
+        <form
+          ref={form}
+          id="settings"
+          onSubmit={(event) => {
+            event.preventDefault();
+            save();
+          }}
+        >
+          <SettingsFields
+            section={section}
+            draft={draft}
+            onChange={(part) => onChange({ ...draft, ...part })}
+            onVisit={(name) => setVisited([...visited, name])}
+            errorOf={(name) =>
+              saveFailed || visited.includes(name) ? errors[name] : undefined
+            }
+          />
+        </form>
+        {hasChanges && (
+          <div className="save-bar" role="group" aria-label="Unsaved changes">
+            <p>Unsaved changes</p>
+            <Button
+              onClick={() => {
+                onChange(saved);
+                clearErrors();
+              }}
+            >
+              Discard
+            </Button>
+            <Button
+              type="submit"
+              form="settings"
+              variant="primary"
+              disabled={saveFailed && !isValid}
+            >
+              Save changes
+            </Button>
+          </div>
+        )}
       </SubNav>
     </>
   );

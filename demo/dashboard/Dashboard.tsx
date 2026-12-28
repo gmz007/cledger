@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { AppShell, Breadcrumb, Button, DropdownMenu, useToast } from 'cledger';
 import {
   accountsIcon,
@@ -66,7 +66,8 @@ export function Dashboard({ path }: { path: string }) {
     document.title = `${page.label} · ${settings.workspaceName}`;
   }, [page, settings.workspaceName]);
 
-  useEffect(() => {
+  // Runs before a screen moves the focus, which may scroll to a field.
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [path]);
 
