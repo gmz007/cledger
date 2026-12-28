@@ -60,6 +60,10 @@ export function DropdownMenuPage() {
           be <code>disabled</code> or <code>destructive</code>. A divider is{' '}
           <code>{"{ type: 'divider' }"}</code>.
         </p>
+        <p>
+          To explain the button, put the tooltip inside <code>trigger</code>:{' '}
+          <code>{'trigger={<Tooltip …><Button …/></Tooltip>}'}</code>.
+        </p>
         <p>The arrow keys move between items, and typing jumps to one.</p>
       </section>
     </>

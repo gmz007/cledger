@@ -16,7 +16,7 @@ export interface DropdownMenuDivider {
 }
 
 export interface DropdownMenuProps {
-  /** The button that opens the menu, such as a Button. */
+  /** The button that opens the menu: a Button, or a Tooltip around one. */
   trigger: ReactElement;
   items: readonly (DropdownMenuItem | DropdownMenuDivider)[];
   /** Which edge of the trigger the menu lines up with. */

@@ -27,6 +27,12 @@
   &.confirm {
     padding: min(104px, 10vh) 16px 16px;
   }
+
+  // Keeps a focused field clear of the header, with a title of two lines, and
+  // of the footer.
+  &.drawer {
+    scroll-padding: 96px 0 72px;
+  }
 }
 
 .popup {

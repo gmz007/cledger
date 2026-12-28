@@ -34,7 +34,11 @@ export function DialogFrame({
 
   return (
     <Dialog.Portal>
-      <Dialog.Backdrop className={classNames(styles.scrim, styles[kind])} />
+      <Dialog.Backdrop
+        className={classNames(styles.scrim, styles[kind])}
+        // Base UI leaves it out for a dialog opened from another one.
+        forceRender
+      />
       <Dialog.Viewport className={classNames(styles.viewport, styles[kind])}>
         <Dialog.Popup
           ref={popup}
