@@ -1,0 +1,71 @@
+@use 'breakpoint' as *;
+
+.shell {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--cl-page);
+
+  @include collapsed {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+}
+
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+  padding: 6px 12px;
+  border: 1px solid var(--cl-accent);
+  border-radius: var(--cl-radius-control);
+  background: var(--cl-surface);
+  color: var(--cl-accent);
+  font: 500 12px var(--cl-font-sans);
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+  }
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topBar {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 52px;
+  padding: 8px 24px;
+  border-bottom: 1px solid var(--cl-panel-border);
+  background: var(--cl-surface);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+  color: var(--cl-muted);
+  font: 400 12px var(--cl-font-sans);
+}
+
+.main {
+  display: grid;
+  // Keeps wide content, such as a table, from widening the page.
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+  flex: 1;
+  padding: 20px 24px 24px;
+
+  // It only takes focus from the skip button, not from the Tab key.
+  &:focus {
+    outline: none;
+  }
+}

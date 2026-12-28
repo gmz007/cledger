@@ -52,7 +52,7 @@ a:focus-visible,
   outline-offset: 1px;
 }
 
-main {
+.site main {
   max-width: 1080px;
   padding: 24px 24px 40px;
 
@@ -60,7 +60,7 @@ main {
     outline: none;
   }
 
-  section {
+  > section {
     margin-top: 32px;
   }
 }
@@ -200,10 +200,6 @@ a.card {
   font-weight: 600;
 }
 
-.card-planned {
-  font: 400 11px var(--cl-font-mono);
-}
-
 .examples {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
@@ -211,8 +207,7 @@ a.card {
   gap: 20px;
 }
 
-main .example {
-  margin: 0;
+.example {
   border: 1px solid var(--cl-panel-border);
   background: var(--cl-surface);
 }
@@ -255,6 +250,14 @@ main .example {
     > button {
       justify-self: start;
     }
+  }
+}
+
+.filters {
+  padding: 10px 16px;
+
+  > * {
+    max-width: 240px;
   }
 }
 
@@ -389,7 +392,7 @@ section > p + .code {
     display: none;
   }
 
-  main {
+  .site main {
     padding-inline: 16px;
   }
 }

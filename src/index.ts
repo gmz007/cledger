@@ -1,7 +1,20 @@
+export { AppShell } from './components/AppShell/AppShell.js';
+export type { AppShellProps } from './components/AppShell/AppShell.js';
+export { PageHeader } from './components/AppShell/PageHeader.js';
+export type { PageHeaderProps } from './components/AppShell/PageHeader.js';
+export type {
+  NavigationGroup,
+  NavigationItem,
+} from './components/AppShell/Sidebar.js';
 export { Badge } from './components/Badge/Badge.js';
 export type { BadgeProps, BadgeStatus } from './components/Badge/Badge.js';
 export { Banner } from './components/Banner/Banner.js';
 export type { BannerProps } from './components/Banner/Banner.js';
+export { Breadcrumb } from './components/Breadcrumb/Breadcrumb.js';
+export type {
+  BreadcrumbItem,
+  BreadcrumbProps,
+} from './components/Breadcrumb/Breadcrumb.js';
 export { Button } from './components/Button/Button.js';
 export type { ButtonProps, ButtonVariant } from './components/Button/Button.js';
 export { Checkbox } from './components/Checkbox/Checkbox.js';
@@ -28,6 +41,8 @@ export { Modal } from './components/Modal/Modal.js';
 export type { ModalProps } from './components/Modal/Modal.js';
 export { Pagination } from './components/Pagination/Pagination.js';
 export type { PaginationProps } from './components/Pagination/Pagination.js';
+export { Panel } from './components/Panel/Panel.js';
+export type { PanelProps } from './components/Panel/Panel.js';
 export { ProgressBar } from './components/ProgressBar/ProgressBar.js';
 export type { ProgressBarProps } from './components/ProgressBar/ProgressBar.js';
 export { Select } from './components/Select/Select.js';
@@ -43,6 +58,8 @@ export { Switch } from './components/Switch/Switch.js';
 export type { SwitchProps } from './components/Switch/Switch.js';
 export { Table } from './components/Table/Table.js';
 export type { TableColumn, TableProps } from './components/Table/Table.js';
+export { Tabs } from './components/Tabs/Tabs.js';
+export type { TabItem, TabsProps } from './components/Tabs/Tabs.js';
 export { Textarea } from './components/Textarea/Textarea.js';
 export type { TextareaProps } from './components/Textarea/Textarea.js';
 export { ToastProvider, useToast } from './components/Toast/Toast.js';

@@ -1,0 +1,164 @@
+@use 'breakpoint' as *;
+
+.sidebar {
+  background: var(--cl-chrome);
+}
+
+.content {
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  // Puts the tooltips above the page, but below toasts and dialogs.
+  z-index: 5;
+  max-height: 100vh;
+  padding: 20px 0;
+  overflow-y: auto;
+
+  @include collapsed {
+    padding: 16px 0;
+    // Scrolling would cut off the tooltips.
+    overflow: visible;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px 20px;
+
+  @include collapsed {
+    justify-content: center;
+    padding: 0 0 18px;
+  }
+}
+
+.logo {
+  display: flex;
+}
+
+.square {
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--cl-on-accent);
+}
+
+.name {
+  color: var(--cl-on-accent);
+  font: 600 14px/1.3 var(--cl-font-sans);
+  letter-spacing: -0.01em;
+
+  @include collapsed {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+.group + .group {
+  margin-top: 22px;
+
+  @include collapsed {
+    margin-top: 10px;
+  }
+}
+
+.groupLabel {
+  padding: 0 24px 8px;
+  // Lighter than the design's 45%, which is too faint for small text.
+  color: rgb(255 255 255 / 60%);
+  font: 600 10px var(--cl-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  // A line takes its place.
+  @include collapsed {
+    width: 20px;
+    height: 1px;
+    margin: 0 auto 10px;
+    padding: 0;
+    overflow: hidden;
+    background: rgb(255 255 255 / 16%);
+    color: transparent;
+  }
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 12px;
+  list-style: none;
+
+  @include collapsed {
+    padding: 0 9px;
+  }
+}
+
+.item {
+  position: relative;
+  display: block;
+  padding: 8px 12px;
+  border-radius: var(--cl-radius-control);
+  color: rgb(255 255 255 / 72%);
+  font: 400 13px/1.3 var(--cl-font-sans);
+  text-decoration: none;
+  transition:
+    background-color var(--cl-transition),
+    color var(--cl-transition);
+
+  &:hover {
+    background: rgb(255 255 255 / 7%);
+    color: var(--cl-on-accent);
+  }
+
+  &[aria-current] {
+    background: rgb(255 255 255 / 12%);
+    box-shadow: inset 2px 0 0 var(--cl-on-accent);
+    color: var(--cl-on-accent);
+    font-weight: 500;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cl-on-accent);
+    outline-offset: -2px;
+  }
+
+  @include collapsed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0;
+  }
+}
+
+.icon {
+  display: none;
+
+  @include collapsed {
+    display: flex;
+  }
+}
+
+// Collapsed, the label is the item's tooltip.
+.label {
+  @include collapsed {
+    position: absolute;
+    left: calc(100% + 13px);
+    padding: 4px 10px;
+    border-radius: var(--cl-radius-control);
+    background: var(--cl-ink);
+    color: var(--cl-on-accent);
+    font: 400 11px/1.4 var(--cl-font-sans);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .item:hover &,
+  .item:focus-visible & {
+    opacity: 1;
+  }
+}
