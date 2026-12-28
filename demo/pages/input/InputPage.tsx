@@ -49,6 +49,22 @@ export function InputPage() {
         <PropsTable
           rows={[
             {
+              name: 'value',
+              type: 'string',
+              description:
+                'The text. Leave it out to let the input keep its own state.',
+            },
+            {
+              name: 'defaultValue',
+              type: 'string',
+              description: 'The starting text, when it keeps its own state.',
+            },
+            {
+              name: 'onChange',
+              type: '(event) => void',
+              description: 'Runs on every change. Read event.target.value.',
+            },
+            {
               name: 'mono',
               type: 'boolean',
               defaultValue: 'false',
@@ -69,13 +85,13 @@ export function InputPage() {
               name: 'className',
               type: 'string',
               description:
-                'Applies to the box around the input, for setting its width.',
+                'Applies to the box around the input, for setting its width. So does style.',
             },
           ]}
         />
         <p>
           It also accepts a ref and every other attribute of the HTML input
-          element.
+          element, such as name and required.
         </p>
       </section>
     </>

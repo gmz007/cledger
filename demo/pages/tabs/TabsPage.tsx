@@ -43,11 +43,13 @@ export function TabsPage() {
           rows={[
             {
               name: 'label',
+              required: true,
               type: 'string',
               description: 'Names the tabs for screen readers.',
             },
             {
               name: 'items',
+              required: true,
               type: 'TabItem[]',
               description: 'The tabs, in order.',
             },
@@ -74,16 +76,19 @@ export function TabsPage() {
           rows={[
             {
               name: 'value',
+              required: true,
               type: 'string',
               description: 'Identifies the tab.',
             },
             {
               name: 'label',
+              required: true,
               type: 'ReactNode',
               description: 'The text of the tab.',
             },
             {
               name: 'content',
+              required: true,
               type: 'ReactNode',
               description: 'What it shows.',
             },

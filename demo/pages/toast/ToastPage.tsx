@@ -46,7 +46,12 @@ export function ToastPage() {
         <h2>Options</h2>
         <PropsTable
           rows={[
-            { name: 'title', type: 'ReactNode', description: 'What happened.' },
+            {
+              name: 'title',
+              required: true,
+              type: 'ReactNode',
+              description: 'What happened.',
+            },
             {
               name: 'description',
               type: 'ReactNode',

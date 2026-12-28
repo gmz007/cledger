@@ -1,5 +1,6 @@
 export interface PropRow {
   name: string;
+  required?: boolean;
   type: string;
   defaultValue?: string;
   description: string;
@@ -20,7 +21,12 @@ export function PropsTable({ rows }: { rows: PropRow[] }) {
         <tbody>
           {rows.map((row) => (
             <tr key={row.name}>
-              <th scope="row">{row.name}</th>
+              <th scope="row">
+                {row.name}
+                {row.required && (
+                  <span className="props-required">required</span>
+                )}
+              </th>
               <td>{row.description}</td>
               <td className="mono">{row.type}</td>
               <td className="mono">{row.defaultValue ?? '—'}</td>

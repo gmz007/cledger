@@ -18,7 +18,7 @@ Available components: App shell, Badge, Banner, Breadcrumb, Button, Checkbox, Co
 cledger requires React 18 or 19 and a bundler that supports CSS imports, such as Vite or Next.js. It is not on npm yet, so install it from GitHub:
 
 ```sh
-npm install --allow-git=root git+https://github.com/gmz007/cledger.git#v0.6.0
+npm install --allow-git=root git+https://github.com/gmz007/cledger.git#v0.7.0
 ```
 
 Newer versions are listed under [Releases](https://github.com/gmz007/cledger/releases). npm 12 and later need the `--allow-git` flag to install from GitHub.

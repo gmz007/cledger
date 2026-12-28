@@ -39,6 +39,7 @@ export function BreadcrumbPage() {
           rows={[
             {
               name: 'items',
+              required: true,
               type: 'BreadcrumbItem[]',
               description: 'The levels from the top down.',
             },
@@ -55,6 +56,7 @@ export function BreadcrumbPage() {
           rows={[
             {
               name: 'label',
+              required: true,
               type: 'string',
               description: 'The name of the level.',
             },

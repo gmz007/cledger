@@ -39,6 +39,7 @@ export function BadgePage() {
           rows={[
             {
               name: 'children',
+              required: true,
               type: 'ReactNode',
               description: 'The name of the status.',
             },

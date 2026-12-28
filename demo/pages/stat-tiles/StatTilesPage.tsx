@@ -51,6 +51,7 @@ export function StatTilesPage() {
           rows={[
             {
               name: 'items',
+              required: true,
               type: 'StatTile[]',
               description: 'The tiles, in order.',
             },
@@ -59,9 +60,15 @@ export function StatTilesPage() {
         <h3 className="options-name">StatTile</h3>
         <PropsTable
           rows={[
-            { name: 'label', type: 'string', description: 'What is counted.' },
+            {
+              name: 'label',
+              required: true,
+              type: 'string',
+              description: 'What is counted.',
+            },
             {
               name: 'value',
+              required: true,
               type: 'ReactNode',
               description: 'The number, formatted.',
             },

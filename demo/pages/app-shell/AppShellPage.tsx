@@ -43,6 +43,7 @@ export function AppShellPage() {
           rows={[
             {
               name: 'name',
+              required: true,
               type: 'string',
               description: 'The name of the app.',
             },
@@ -54,6 +55,7 @@ export function AppShellPage() {
             },
             {
               name: 'navigation',
+              required: true,
               type: 'NavigationGroup[]',
               description: 'The groups in the sidebar.',
             },
@@ -78,7 +80,12 @@ export function AppShellPage() {
               type: 'ReactNode',
               description: 'The right of the top bar, such as an account menu.',
             },
-            { name: 'children', type: 'ReactNode', description: 'The page.' },
+            {
+              name: 'children',
+              required: true,
+              type: 'ReactNode',
+              description: 'The page.',
+            },
           ]}
         />
         <h3 className="options-name">NavigationGroup</h3>
@@ -87,8 +94,33 @@ export function AppShellPage() {
             { name: 'label', type: 'string', description: 'Names the group.' },
             {
               name: 'items',
+              required: true,
               type: 'NavigationItem[]',
-              description: 'Each has a label, an href and an icon.',
+              description: 'The links, in order.',
+            },
+          ]}
+        />
+        <h3 className="options-name">NavigationItem</h3>
+        <PropsTable
+          rows={[
+            {
+              name: 'label',
+              required: true,
+              type: 'string',
+              description: 'The name of the page.',
+            },
+            {
+              name: 'href',
+              required: true,
+              type: 'string',
+              description: 'Its address.',
+            },
+            {
+              name: 'icon',
+              required: true,
+              type: 'ReactNode',
+              description:
+                'Stands in for the label when the sidebar is collapsed. Best at 17px.',
             },
           ]}
         />
@@ -97,6 +129,7 @@ export function AppShellPage() {
           rows={[
             {
               name: 'title',
+              required: true,
               type: 'ReactNode',
               description: 'The name of the page.',
             },

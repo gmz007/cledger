@@ -53,6 +53,7 @@ export function EmptyStatePage() {
           rows={[
             {
               name: 'title',
+              required: true,
               type: 'ReactNode',
               description: 'What is missing.',
             },
@@ -63,7 +64,7 @@ export function EmptyStatePage() {
               description: 'no-results leaves out the mark.',
             },
             {
-              name: 'children',
+              name: 'description',
               type: 'ReactNode',
               description: 'What belongs here, or which filters are on.',
             },

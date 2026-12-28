@@ -52,10 +52,16 @@ export function ProgressBarPage() {
           rows={[
             {
               name: 'label',
+              required: true,
               type: 'string',
               description: 'Says what is measured, for screen readers.',
             },
-            { name: 'value', type: 'number', description: 'The amount used.' },
+            {
+              name: 'value',
+              required: true,
+              type: 'number',
+              description: 'The amount used.',
+            },
             {
               name: 'max',
               type: 'number',

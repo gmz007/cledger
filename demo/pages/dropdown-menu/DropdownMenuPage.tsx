@@ -35,17 +35,20 @@ export function DropdownMenuPage() {
 
       <section>
         <h2>Options</h2>
+        <h3 className="options-name">DropdownMenu</h3>
         <PropsTable
           rows={[
             {
               name: 'trigger',
+              required: true,
               type: 'ReactElement',
               description: 'The button that opens the menu.',
             },
             {
               name: 'items',
-              type: '(item | divider)[]',
-              description: 'The actions, in order. See below.',
+              required: true,
+              type: '(DropdownMenuItem | DropdownMenuDivider)[]',
+              description: 'The actions, in order, with lines between them.',
             },
             {
               name: 'align',
@@ -55,10 +58,39 @@ export function DropdownMenuPage() {
             },
           ]}
         />
+        <h3 className="options-name">DropdownMenuItem</h3>
+        <PropsTable
+          rows={[
+            {
+              name: 'label',
+              required: true,
+              type: 'string',
+              description: 'The action, as a verb.',
+            },
+            {
+              name: 'onClick',
+              required: true,
+              type: '() => void',
+              description: 'Runs when the item is chosen.',
+            },
+            {
+              name: 'disabled',
+              type: 'boolean',
+              defaultValue: 'false',
+              description: 'Greys it out.',
+            },
+            {
+              name: 'destructive',
+              type: 'boolean',
+              defaultValue: 'false',
+              description:
+                'Turns it red, for an action that removes something.',
+            },
+          ]}
+        />
         <p>
-          An item has a <code>label</code> and an <code>onClick</code>, and can
-          be <code>disabled</code> or <code>destructive</code>. A divider is{' '}
-          <code>{"{ type: 'divider' }"}</code>.
+          To put a line between items, add <code>{"{ type: 'divider' }"}</code>{' '}
+          to the list.
         </p>
         <p>
           To explain the button, put the tooltip inside <code>trigger</code>:{' '}

@@ -38,9 +38,14 @@ export function ErrorStatePage() {
         <h2>Options</h2>
         <PropsTable
           rows={[
-            { name: 'title', type: 'ReactNode', description: 'What failed.' },
             {
-              name: 'children',
+              name: 'title',
+              required: true,
+              type: 'ReactNode',
+              description: 'What failed.',
+            },
+            {
+              name: 'description',
               type: 'ReactNode',
               description:
                 'The cause, and what happens to the work in progress.',

@@ -74,13 +74,14 @@ export function SwitchPage() {
             {
               name: 'className',
               type: 'string',
-              description: 'Applies to the switch and its label together.',
+              description:
+                'Applies to the switch and its label together. So does style.',
             },
           ]}
         />
         <p>
           It also accepts a ref and every other attribute of the HTML input
-          element, such as name.
+          element, such as name and required.
         </p>
       </section>
     </>

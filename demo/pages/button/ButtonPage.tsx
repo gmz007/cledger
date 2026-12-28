@@ -80,6 +80,11 @@ export function ButtonPage() {
               type: '(event) => void',
               description: 'Runs on click, Enter or Space.',
             },
+            {
+              name: 'className',
+              type: 'string',
+              description: 'Applies to the button, for setting its width.',
+            },
           ]}
         />
         <p>

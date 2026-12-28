@@ -39,11 +39,13 @@ export function TooltipPage() {
           rows={[
             {
               name: 'content',
+              required: true,
               type: 'string',
               description: 'The text. A few words.',
             },
             {
               name: 'children',
+              required: true,
               type: 'ReactElement',
               description: 'The control it describes.',
             },

@@ -46,12 +46,14 @@ export function SelectPage() {
 
       <section>
         <h2>Options</h2>
+        <h3 className="options-name">Select</h3>
         <PropsTable
           rows={[
             {
               name: 'options',
-              type: '{ value, label, disabled? }[]',
-              description: 'The choices.',
+              required: true,
+              type: 'SelectOption[]',
+              description: 'The choices, in order.',
             },
             {
               name: 'value',
@@ -87,6 +89,13 @@ export function SelectPage() {
               description: 'Sends the value under this name with a form.',
             },
             {
+              name: 'required',
+              type: 'boolean',
+              defaultValue: 'false',
+              description:
+                'Stops the form from being submitted without a choice.',
+            },
+            {
               name: 'aria-label',
               type: 'string',
               description: 'Names the select when it isn’t in a Field.',
@@ -98,8 +107,31 @@ export function SelectPage() {
             },
           ]}
         />
+        <h3 className="options-name">SelectOption</h3>
+        <PropsTable
+          rows={[
+            {
+              name: 'value',
+              required: true,
+              type: 'string',
+              description: 'Identifies the option.',
+            },
+            {
+              name: 'label',
+              required: true,
+              type: 'string',
+              description: 'The text of the option.',
+            },
+            {
+              name: 'disabled',
+              type: 'boolean',
+              defaultValue: 'false',
+              description: 'Keeps it from being chosen.',
+            },
+          ]}
+        />
         <p>
-          It also accepts a ref and every other attribute of the HTML button
+          Select also accepts a ref and every other attribute of the HTML button
           element, such as id and onBlur.
         </p>
       </section>
