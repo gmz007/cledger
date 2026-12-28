@@ -1,0 +1,111 @@
+.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid;
+  border-radius: var(--cl-radius-control);
+  font: 500 12px var(--cl-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--cl-transition),
+    border-color var(--cl-transition),
+    color var(--cl-transition),
+    box-shadow var(--cl-transition);
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.primary {
+  border-color: var(--cl-accent);
+  background: var(--cl-accent);
+  color: #fff;
+
+  &:hover {
+    border-color: var(--cl-accent-hover);
+    background: var(--cl-accent-hover);
+  }
+
+  &:active {
+    border-color: var(--cl-accent-active);
+    background: var(--cl-accent-active);
+  }
+}
+
+.secondary {
+  border-color: var(--cl-control-border);
+  background: var(--cl-surface);
+  color: var(--cl-body);
+
+  &:hover {
+    border-color: var(--cl-control-hover-border);
+    background: var(--cl-control-hover);
+  }
+
+  &:active {
+    border-color: var(--cl-control-active-border);
+    background: var(--cl-control-active);
+  }
+}
+
+.destructive {
+  border-color: #d9b6ab;
+  background: var(--cl-surface);
+  color: var(--cl-danger);
+
+  &:hover {
+    border-color: #c48f80;
+    background: #fdf6f4;
+  }
+}
+
+.primary,
+.secondary,
+.destructive {
+  &:disabled {
+    border-color: var(--cl-control-border);
+    background: var(--cl-control-disabled);
+    color: var(--cl-disabled);
+  }
+}
+
+.secondary:disabled {
+  border-color: var(--cl-panel-border);
+}
+
+.text {
+  padding: 0 4px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--cl-accent);
+  font-weight: 400;
+
+  &:hover {
+    color: var(--cl-accent-active);
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    color: var(--cl-disabled);
+    text-decoration: none;
+  }
+}
+
+// Last, so that focus still shows while the pointer is over the button.
+.button:focus-visible {
+  border-color: var(--cl-accent);
+  box-shadow: var(--cl-focus-ring);
+  // Invisible normally. High-contrast mode drops shadows but shows outlines.
+  outline: 2px solid transparent;
+}
+
+// Stronger than the shared ring, which is hard to see beside a solid fill.
+.primary:focus-visible {
+  box-shadow: 0 0 0 2px rgb(74 111 153 / 30%);
+}
