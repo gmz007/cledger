@@ -1,0 +1,7 @@
+node_modules/
+dist/
+demo-dist/
+.vitest-attachments/
+__screenshots__/
+*.tsbuildinfo
+.DS_Store
