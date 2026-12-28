@@ -5,6 +5,9 @@ import { SelectPage } from './pages/select/SelectPage';
 import { ModalPage } from './pages/modal/ModalPage';
 import { TablePage } from './pages/table/TablePage';
 import { ButtonPage } from './pages/button/ButtonPage';
+import { TextareaPage } from './pages/textarea/TextareaPage';
+import { CheckboxPage } from './pages/checkbox/CheckboxPage';
+import { SwitchPage } from './pages/switch/SwitchPage';
 
 export interface CatalogEntry {
   name: string;
@@ -43,14 +46,26 @@ export const catalog: CatalogGroup[] = [
         summary: 'A single line of text.',
         page: { path: '/components/input', component: InputPage },
       },
-      { name: 'Textarea', summary: 'Several lines of text.' },
+      {
+        name: 'Textarea',
+        summary: 'Several lines of text.',
+        page: { path: '/components/textarea', component: TextareaPage },
+      },
       {
         name: 'Select',
         summary: 'Picks one option from a list.',
         page: { path: '/components/select', component: SelectPage },
       },
-      { name: 'Checkbox', summary: 'Turns an option on, or selects rows.' },
-      { name: 'Toggle', summary: 'Switches a setting on or off.' },
+      {
+        name: 'Checkbox',
+        summary: 'Turns an option on, or selects several.',
+        page: { path: '/components/checkbox', component: CheckboxPage },
+      },
+      {
+        name: 'Switch',
+        summary: 'Turns a setting on or off.',
+        page: { path: '/components/switch', component: SwitchPage },
+      },
     ],
   },
   {

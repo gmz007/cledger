@@ -1,0 +1,88 @@
+import { CodeBlock } from '../../ui/CodeBlock';
+import { Example } from '../../ui/Example';
+import { PropsTable } from '../../ui/PropsTable';
+import { Settings } from './demos/Settings';
+import settingsCode from './demos/Settings.tsx?raw';
+
+export function SwitchPage() {
+  return (
+    <>
+      <h1>Switch</h1>
+      <p className="lead">Turns a setting on or off.</p>
+      <CodeBlock code="import { Switch } from 'cledger';" />
+
+      <section>
+        <h2>When to use</h2>
+        <ul className="guidance">
+          <li>Use it for a setting that takes effect at once.</li>
+          <li>Use Checkbox for a choice that waits for a save.</li>
+          <li>Name the setting, not the action: “Require single sign-on”.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Examples</h2>
+        <div className="examples">
+          <Example
+            layout="stack"
+            title="Settings"
+            description="The switches line up at the right."
+            code={settingsCode}
+          >
+            <Settings />
+          </Example>
+        </div>
+      </section>
+
+      <section>
+        <h2>Options</h2>
+        <PropsTable
+          rows={[
+            {
+              name: 'children',
+              type: 'ReactNode',
+              description: 'The label. Without one, set aria-label.',
+            },
+            {
+              name: 'help',
+              type: 'ReactNode',
+              description: 'What the setting changes, under the label.',
+            },
+            {
+              name: 'checked',
+              type: 'boolean',
+              description:
+                'Whether it is on. Leave it out to let the switch keep its own state.',
+            },
+            {
+              name: 'defaultChecked',
+              type: 'boolean',
+              defaultValue: 'false',
+              description: 'Whether it starts on, when it keeps its own state.',
+            },
+            {
+              name: 'onChange',
+              type: '(event) => void',
+              description: 'Runs when it changes. Read event.target.checked.',
+            },
+            {
+              name: 'disabled',
+              type: 'boolean',
+              defaultValue: 'false',
+              description: 'Blocks changes and greys it out.',
+            },
+            {
+              name: 'className',
+              type: 'string',
+              description: 'Applies to the switch and its label together.',
+            },
+          ]}
+        />
+        <p>
+          It also accepts a ref and every other attribute of the HTML input
+          element, such as name.
+        </p>
+      </section>
+    </>
+  );
+}

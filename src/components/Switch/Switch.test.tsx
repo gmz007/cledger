@@ -1,0 +1,54 @@
+import { createRef } from 'react';
+import { expect, test } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-react';
+import { Switch } from 'cledger';
+import { expectAccessible } from '../../test/accessibility.js';
+
+test('is a switch with a label and help text', async () => {
+  const screen = await render(
+    <Switch help="Password sign-in stops working.">
+      Require single sign-on
+    </Switch>,
+  );
+  const control = screen.getByRole('switch', {
+    name: 'Require single sign-on',
+  });
+
+  await expect
+    .element(control)
+    .toHaveAccessibleDescription('Password sign-in stops working.');
+  await expectAccessible(screen.container);
+});
+
+test('turns on from its label and off with Space', async () => {
+  const ref = createRef<HTMLInputElement>();
+  const screen = await render(<Switch ref={ref}>Require sign-on</Switch>);
+  const control = screen.getByRole('switch');
+
+  await screen.getByText('Require sign-on').click();
+  await expect.element(control).toBeChecked();
+
+  ref.current!.focus();
+  await userEvent.keyboard(' ');
+  await expect.element(control).not.toBeChecked();
+});
+
+test('submits and resets with a form', async () => {
+  const screen = await render(
+    <form data-testid="form">
+      <Switch name="sso" defaultChecked>
+        Require single sign-on
+      </Switch>
+    </form>,
+  );
+  const form = screen.getByTestId('form').element() as HTMLFormElement;
+  const control = screen.getByRole('switch');
+  expect(new FormData(form).get('sso')).toBe('on');
+
+  await control.click();
+  expect(new FormData(form).get('sso')).toBeNull();
+
+  form.reset();
+  await expect.element(control).toBeChecked();
+});

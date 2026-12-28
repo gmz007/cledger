@@ -1,0 +1,31 @@
+@use '../control' as *;
+@use '../focus' as *;
+
+.textarea {
+  @include control;
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  padding: 6px 10px;
+  line-height: 1.5;
+  resize: vertical;
+
+  &::placeholder {
+    color: var(--cl-faint);
+    opacity: 1;
+  }
+
+  &[data-invalid] {
+    @include control-invalid;
+  }
+
+  &:focus {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    @include control-disabled;
+    resize: none;
+  }
+}

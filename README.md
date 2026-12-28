@@ -11,7 +11,7 @@ A React component library for dense, data-heavy interfaces such as admin dashboa
 - **Typed.** Written in TypeScript, with type definitions included.
 - **Built for data.** Compact controls, and tables with sorting and row selection.
 
-Available components: Button, Field, Input, Modal, Select and Table.
+Available components: Button, Checkbox, Field, Input, Modal, Select, Switch, Table and Textarea.
 
 ## Getting started
 

@@ -1,0 +1,108 @@
+@use '../focus' as *;
+
+.root {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+
+  // Lines up the switches of a list of settings at the right.
+  &:has(.label) {
+    width: 100%;
+  }
+}
+
+.label {
+  color: var(--cl-ink);
+  font: 500 12px/1.5 var(--cl-font-sans);
+  cursor: pointer;
+
+  .root:has(:disabled) & {
+    color: var(--cl-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.help {
+  margin-top: 4px;
+  color: var(--cl-muted);
+  font: 400 11px/1.5 var(--cl-font-sans);
+}
+
+.switch {
+  appearance: none;
+  box-sizing: border-box;
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 17px;
+  margin: 0;
+  // The same colour as the track, until focus changes it.
+  border: 1px solid var(--cl-switch-off);
+  border-radius: 9px;
+  background: var(--cl-switch-off);
+  cursor: pointer;
+  transition:
+    background-color var(--cl-transition),
+    border-color var(--cl-transition),
+    box-shadow var(--cl-transition);
+
+  // The knob. It jumps rather than slides, because layout never animates.
+  &::before {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 13px;
+    height: 13px;
+    border-radius: 9px;
+    background: var(--cl-surface);
+  }
+
+  // Grows the clickable area to 28px.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -6.5px -1px;
+  }
+
+  &:checked {
+    border-color: var(--cl-accent);
+    background: var(--cl-accent);
+
+    &::before {
+      left: 14px;
+    }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    border-color: var(--cl-control-active);
+    background: var(--cl-control-active);
+    cursor: not-allowed;
+
+    &::before {
+      background: var(--cl-subdued);
+    }
+  }
+
+  // Still shows that it is on.
+  &:disabled:checked {
+    border-color: var(--cl-disabled);
+    background: var(--cl-disabled);
+  }
+}
+
+// High-contrast mode removes backgrounds, so fall back to the browser's own.
+@media (forced-colors: active) {
+  .switch {
+    appearance: auto;
+
+    &::before {
+      content: none;
+    }
+  }
+}

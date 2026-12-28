@@ -1,5 +1,7 @@
 export { Button } from './components/Button/Button.js';
 export type { ButtonProps, ButtonVariant } from './components/Button/Button.js';
+export { Checkbox } from './components/Checkbox/Checkbox.js';
+export type { CheckboxProps } from './components/Checkbox/Checkbox.js';
 export { Field } from './components/Field/Field.js';
 export type { FieldProps } from './components/Field/Field.js';
 export { Input } from './components/Input/Input.js';
@@ -8,5 +10,9 @@ export { Modal } from './components/Modal/Modal.js';
 export type { ModalProps } from './components/Modal/Modal.js';
 export { Select } from './components/Select/Select.js';
 export type { SelectOption, SelectProps } from './components/Select/Select.js';
+export { Switch } from './components/Switch/Switch.js';
+export type { SwitchProps } from './components/Switch/Switch.js';
 export { Table } from './components/Table/Table.js';
 export type { TableColumn, TableProps } from './components/Table/Table.js';
+export { Textarea } from './components/Textarea/Textarea.js';
+export type { TextareaProps } from './components/Textarea/Textarea.js';
