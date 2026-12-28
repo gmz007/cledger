@@ -93,7 +93,12 @@ function SelectWithRef<Value extends string>(
       <BaseSelect.Trigger
         ref={ref}
         className={classNames(styles.trigger, className)}
-        onBlur={handleTriggerBlur}
+        onBlur={(event) => {
+          // Firefox shows its message about a missing choice until the form
+          // input loses focus. Select holds the focus for it, so pass this on.
+          formInput.current?.dispatchEvent(new Event('blur'));
+          handleTriggerBlur(event);
+        }}
         onFocus={(event) => {
           handleTriggerFocus();
           onFocus?.(event);
