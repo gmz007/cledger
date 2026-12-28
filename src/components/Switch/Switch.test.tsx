@@ -65,3 +65,13 @@ test('shows its help text without a label', async () => {
     .element(screen.getByRole('switch'))
     .toHaveAccessibleDescription('Password sign-in stops.');
 });
+
+test('style sizes it together with its label', async () => {
+  const screen = await render(
+    <Switch style={{ width: 150 }}>Require sign-on</Switch>,
+  );
+  const control = screen.getByRole('switch').element();
+
+  expect(control.getBoundingClientRect().width).toBe(30);
+  expect(control.parentElement!.getBoundingClientRect().width).toBe(150);
+});

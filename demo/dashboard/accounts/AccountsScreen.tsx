@@ -77,11 +77,7 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
       key: 'name',
       title: 'Account',
       width: '22%',
-      render: ({ id, name }) => (
-        <a className="record-link" href={hrefOf('accounts', id)}>
-          {name}
-        </a>
-      ),
+      href: ({ id }) => hrefOf('accounts', id),
       secondary: (account) => account.id,
       compare: (a, b) => a.name.localeCompare(b.name),
     },
@@ -240,21 +236,21 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
           }
           empty={
             accounts.length === 0 ? (
-              <EmptyState title="No accounts yet">
-                Accounts you add appear here.
-              </EmptyState>
+              <EmptyState
+                title="No accounts yet"
+                description="Accounts you add appear here."
+              />
             ) : (
               <EmptyState
                 kind="no-results"
                 title="No accounts match these filters"
+                description="Try a different search term, status or owner."
                 actions={
                   <Button onClick={() => filterBy(noFilters)}>
                     Clear all filters
                   </Button>
                 }
-              >
-                Try a different search term, status or owner.
-              </EmptyState>
+              />
             )
           }
         />

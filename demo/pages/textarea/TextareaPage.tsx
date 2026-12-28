@@ -39,6 +39,22 @@ export function TextareaPage() {
         <PropsTable
           rows={[
             {
+              name: 'value',
+              type: 'string',
+              description:
+                'The text. Leave it out to let the textarea keep its own state.',
+            },
+            {
+              name: 'defaultValue',
+              type: 'string',
+              description: 'The starting text, when it keeps its own state.',
+            },
+            {
+              name: 'onChange',
+              type: '(event) => void',
+              description: 'Runs on every change. Read event.target.value.',
+            },
+            {
               name: 'rows',
               type: 'number',
               defaultValue: '3',
@@ -59,7 +75,7 @@ export function TextareaPage() {
         />
         <p>
           It also accepts a ref and every other attribute of the HTML textarea
-          element.
+          element, such as name and required.
         </p>
       </section>
     </>

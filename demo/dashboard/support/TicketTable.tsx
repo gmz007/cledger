@@ -14,14 +14,8 @@ export function TicketTable(props: { tickets: Ticket[]; user: Member }) {
           key: 'subject',
           title: 'Subject',
           width: '40%',
-          render: ({ id, subject }) =>
-            canOpen(user, 'support') ? (
-              <a className="record-link" href={hrefOf('support', id)}>
-                {subject}
-              </a>
-            ) : (
-              subject
-            ),
+          href: ({ id }) =>
+            canOpen(user, 'support') ? hrefOf('support', id) : undefined,
           secondary: ({ id }) => id,
         },
         { key: 'priority', title: 'Priority' },

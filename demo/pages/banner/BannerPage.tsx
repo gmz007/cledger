@@ -52,6 +52,7 @@ export function BannerPage() {
           rows={[
             {
               name: 'title',
+              required: true,
               type: 'ReactNode',
               description: 'What is wrong, in one line.',
             },
@@ -62,7 +63,7 @@ export function BannerPage() {
               description: 'Sets the colour of the line.',
             },
             {
-              name: 'children',
+              name: 'description',
               type: 'ReactNode',
               description: 'The details.',
             },

@@ -80,27 +80,25 @@ export function AccountPage(props: { account: Account; workspace: Workspace }) {
         }
       />
       {account.status === 'Suspended' && (
-        <Banner status="error" title="This account is suspended">
-          Its people can’t sign in, and it isn’t part of the revenue.
-        </Banner>
+        <Banner
+          status="error"
+          title="This account is suspended"
+          description="Its people can’t sign in, and it isn’t part of the revenue."
+        />
       )}
       {account.status === 'Renewal due' && (
         <Banner
           status="warning"
           title={`The contract ends in ${countOf(daysBetween(today, account.renews), 'day')}`}
-        >
-          {countOf(account.seats, 'seat')} and{' '}
-          {formatMoney(yearlyRevenue(account))} a year.
-        </Banner>
+          description={`${countOf(account.seats, 'seat')} and ${formatMoney(yearlyRevenue(account))} a year.`}
+        />
       )}
       {overdue.length > 0 && (
         <Banner
           status="warning"
           title={`${formatMoney(totalAmount(overdue))} is overdue`}
-        >
-          {countOf(overdue.length, 'unpaid invoice')}, the oldest by{' '}
-          {countOf(Math.max(...overdue.map(daysOverdue)), 'day')}.
-        </Banner>
+          description={`${countOf(overdue.length, 'unpaid invoice')}, the oldest by ${countOf(Math.max(...overdue.map(daysOverdue)), 'day')}.`}
+        />
       )}
 
       <div className="halves">

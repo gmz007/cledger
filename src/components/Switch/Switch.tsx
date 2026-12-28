@@ -18,7 +18,7 @@ export interface SwitchProps extends Omit<
 }
 
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
-  { help, className, children, id, ...props },
+  { help, className, style, children, id, ...props },
   ref,
 ) {
   const generatedId = useId();
@@ -26,7 +26,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
   const helpId = `${inputId}-help`;
 
   return (
-    <div className={classNames(styles.root, className)}>
+    <div className={classNames(styles.root, className)} style={style}>
       {(children || help) && (
         <div className={styles.text}>
           {children && (

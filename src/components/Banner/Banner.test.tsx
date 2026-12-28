@@ -9,10 +9,9 @@ test('reads out errors at once and the rest politely', async () => {
       <Banner
         status="error"
         title="9 invoices are overdue"
+        description="Totalling $47K across 9 accounts."
         actions={<Button>View invoices</Button>}
-      >
-        Totalling $47K across 9 accounts.
-      </Banner>
+      />
       <Banner title="Billing is read-only until 03:00 UTC" />
     </>,
   );

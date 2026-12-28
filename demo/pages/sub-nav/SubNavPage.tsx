@@ -44,13 +44,15 @@ export function SubNavPage() {
           rows={[
             {
               name: 'label',
+              required: true,
               type: 'string',
               description: 'Names the menu for screen readers.',
             },
             {
               name: 'items',
+              required: true,
               type: 'SubNavItem[]',
-              description: 'Each has a label and an href.',
+              description: 'The sections, in order.',
             },
             {
               name: 'currentHref',
@@ -65,9 +67,27 @@ export function SubNavPage() {
             },
             {
               name: 'children',
+              required: true,
               type: 'ReactNode',
               description:
                 'The section that is open, such as one or more Panels.',
+            },
+          ]}
+        />
+        <h3 className="options-name">SubNavItem</h3>
+        <PropsTable
+          rows={[
+            {
+              name: 'label',
+              required: true,
+              type: 'string',
+              description: 'The name of the section.',
+            },
+            {
+              name: 'href',
+              required: true,
+              type: 'string',
+              description: 'Its address.',
             },
           ]}
         />

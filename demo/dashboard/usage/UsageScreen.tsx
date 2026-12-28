@@ -55,14 +55,8 @@ export function UsageScreen({ workspace }: { workspace: Workspace }) {
       key: 'name',
       title: 'Account',
       width: '22%',
-      render: ({ id, name }) =>
-        canOpen(user, 'accounts') ? (
-          <a className="record-link" href={hrefOf('accounts', id)}>
-            {name}
-          </a>
-        ) : (
-          name
-        ),
+      href: ({ id }) =>
+        canOpen(user, 'accounts') ? hrefOf('accounts', id) : undefined,
       compare: (a, b) => a.name.localeCompare(b.name),
     },
     { key: 'plan', title: 'Plan', width: 116 },

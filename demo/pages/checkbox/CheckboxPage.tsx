@@ -85,13 +85,14 @@ export function CheckboxPage() {
             {
               name: 'className',
               type: 'string',
-              description: 'Applies to the checkbox and its label together.',
+              description:
+                'Applies to the checkbox and its label together. So does style.',
             },
           ]}
         />
         <p>
           It also accepts a ref and every other attribute of the HTML input
-          element, such as name and value.
+          element, such as name, value and required.
         </p>
       </section>
     </>

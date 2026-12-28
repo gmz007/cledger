@@ -4,12 +4,10 @@ import { classNames } from '../classNames.js';
 import type { Status } from '../status.js';
 import styles from './Toast.module.scss';
 
-export type ToastStatus = Status;
-
 export interface ToastOptions {
   title: ReactNode;
   description?: ReactNode;
-  status?: ToastStatus;
+  status?: Status;
   /** A short detail at the right, such as a time or "28 of 40". */
   meta?: ReactNode;
   /** The first is the main one. Each closes the toast when clicked. */
@@ -92,7 +90,7 @@ function ToastList() {
         swipeDirection={[]}
         className={classNames(
           styles.toast,
-          styles[toast.type as ToastStatus],
+          styles[toast.type as Status],
           isCompact && styles.compact,
           dark && styles.dark,
         )}

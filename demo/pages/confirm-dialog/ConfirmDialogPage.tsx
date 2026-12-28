@@ -48,22 +48,26 @@ export function ConfirmDialogPage() {
           rows={[
             {
               name: 'open',
+              required: true,
               type: 'boolean',
               description: 'Shows or hides the dialog.',
             },
             {
               name: 'onClose',
+              required: true,
               type: '() => void',
               description: 'Runs on Escape, Cancel or the close button.',
             },
             {
               name: 'onConfirm',
+              required: true,
               type: '() => void',
               description:
                 'Runs on the confirm button. Close the dialog yourself.',
             },
             {
               name: 'title',
+              required: true,
               type: 'ReactNode',
               description: 'Names the action.',
             },
@@ -96,6 +100,7 @@ export function ConfirmDialogPage() {
             },
             {
               name: 'confirmLabel',
+              required: true,
               type: 'ReactNode',
               description: 'The confirm button.',
             },

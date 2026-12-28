@@ -1,4 +1,6 @@
 .badge {
+  box-sizing: border-box;
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -9,10 +11,16 @@
 
   &::before {
     content: '';
+    flex: none;
     width: 6px;
     height: 6px;
     background: var(--dot);
   }
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .success {

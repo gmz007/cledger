@@ -56,11 +56,13 @@ export function FieldPage() {
           rows={[
             {
               name: 'label',
+              required: true,
               type: 'ReactNode',
               description: 'Names the control.',
             },
             {
               name: 'children',
+              required: true,
               type: 'ReactNode',
               description: 'One Input, Textarea or Select.',
             },

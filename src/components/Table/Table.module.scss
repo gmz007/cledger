@@ -1,3 +1,5 @@
+@use '../focus' as *;
+
 .frame {
   // The hidden status text is placed relative to it.
   position: relative;
@@ -130,20 +132,25 @@
   line-height: 14px;
 }
 
-.open {
+// A value that is a link or a button.
+.link {
   // As wide as its text. A long value is cut off here, not by the line.
   display: block;
+  width: fit-content;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin: 0;
-  padding: 0;
+  // Keeps the focus ring off the first and last letter.
+  margin: 0 -1px;
+  padding: 0 1px;
   border: 0;
   border-radius: var(--cl-radius-control);
   background: none;
   color: var(--cl-accent);
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
+  transition: color var(--cl-transition);
 
   &:hover {
     color: var(--cl-accent-active);
@@ -151,13 +158,12 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--cl-accent);
-    outline-offset: 1px;
+    @include focus-ring-borderless;
   }
 }
 
-// The button cuts off its own text, and its outline needs room around it.
-.value:has(> .open) {
+// The link cuts off its own text, and its focus ring needs room around it.
+.value:has(> .link) {
   overflow: visible;
 }
 

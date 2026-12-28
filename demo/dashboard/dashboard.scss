@@ -40,24 +40,6 @@
   font-family: var(--cl-font-mono);
 }
 
-// A link in a table is cut off like any other value, but needs room around it
-// for its outline.
-.record-link {
-  display: block;
-  max-width: max-content;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-td div:has(> .record-link) {
-  overflow: visible;
-}
-
 .prose {
   display: grid;
   gap: 10px;

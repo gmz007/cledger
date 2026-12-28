@@ -11,11 +11,10 @@ export function Actions() {
     <Banner
       status="error"
       title="3 fields need attention before this can be saved"
+      description="Metadata URL, session lifetime and the recovery contact."
       actions={
         <Button onClick={() => setFailed(false)}>Discard changes</Button>
       }
-    >
-      Metadata URL, session lifetime and the recovery contact.
-    </Banner>
+    />
   );
 }

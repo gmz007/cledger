@@ -7,7 +7,7 @@ export interface PanelProps {
   /** The right of the header, for a short note or buttons. */
   extra?: ReactNode;
   /** Marks a panel of actions that remove something. */
-  danger?: boolean;
+  destructive?: boolean;
   /**
    * Takes the content to the edges, for a Table. A line divides each part from
    * the next, so that filters can go above it and a Pagination below. The
@@ -17,7 +17,13 @@ export interface PanelProps {
   children: ReactNode;
 }
 
-export function Panel({ title, extra, danger, flush, children }: PanelProps) {
+export function Panel({
+  title,
+  extra,
+  destructive,
+  flush,
+  children,
+}: PanelProps) {
   const titleId = useId();
 
   return (
@@ -30,7 +36,10 @@ export function Panel({ title, extra, danger, flush, children }: PanelProps) {
           {title && (
             <h2
               id={titleId}
-              className={classNames(styles.title, danger && styles.danger)}
+              className={classNames(
+                styles.title,
+                destructive && styles.destructive,
+              )}
             >
               {title}
             </h2>

@@ -4,6 +4,7 @@ export function RequestFailed() {
   return (
     <ErrorState
       title="Couldn’t load accounts"
+      description="The request timed out after 30 seconds. Your filters are preserved."
       trace="4f19c8ba · 31 Aug 2026 14:02 UTC"
       actions={
         <>
@@ -11,8 +12,6 @@ export function RequestFailed() {
           <Button variant="primary">Retry</Button>
         </>
       }
-    >
-      The request timed out after 30 seconds. Your filters are preserved.
-    </ErrorState>
+    />
   );
 }

@@ -8,8 +8,11 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  box-sizing: border-box;
   gap: 6px 16px;
-  padding: 12px 16px;
+  // The same height with or without buttons, so that panels side by side line up.
+  min-height: 43px;
+  padding: 7px 16px;
   border-bottom: 1px solid var(--cl-panel-border);
 }
 
@@ -19,7 +22,7 @@
   font: 600 13px/1.4 var(--cl-font-sans);
 }
 
-.danger {
+.destructive {
   color: var(--cl-danger);
 }
 

@@ -1,10 +1,10 @@
 import { Button, Panel } from 'cledger';
 
-export function Danger() {
+export function Destructive() {
   return (
     <Panel
       title="Danger zone"
-      danger
+      destructive
       extra={<Button variant="destructive">Delete workspace</Button>}
     >
       Permanently removes all accounts, usage history and audit records.

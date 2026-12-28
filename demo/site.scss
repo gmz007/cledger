@@ -371,6 +371,16 @@ section > p + .code {
   .mono {
     font: 400 12px/1.55 var(--cl-font-mono);
   }
+
+  tbody th {
+    white-space: nowrap;
+  }
+}
+
+.props-required {
+  margin-left: 8px;
+  color: var(--cl-danger);
+  font: 400 11px var(--cl-font-sans);
 }
 
 @media (max-width: 799px) {

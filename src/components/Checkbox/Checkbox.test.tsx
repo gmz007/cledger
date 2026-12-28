@@ -94,3 +94,13 @@ test('still shows the dash while disabled', async () => {
   );
   expect(backgroundImage).toContain('linear-gradient');
 });
+
+test('style sizes it together with its label', async () => {
+  const screen = await render(
+    <Checkbox style={{ width: 150 }}>Notify the owner</Checkbox>,
+  );
+  const checkbox = screen.getByRole('checkbox').element();
+
+  expect(checkbox.getBoundingClientRect().width).toBe(13);
+  expect(checkbox.parentElement!.getBoundingClientRect().width).toBe(150);
+});

@@ -473,3 +473,55 @@ test('opens a record from its value', async () => {
     .toBeInTheDocument();
   await expectAccessible(screen.container);
 });
+
+test('shows a dash when render returns false', async () => {
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={[
+        { key: 'name', title: 'Account' },
+        {
+          key: 'large',
+          title: 'Large',
+          render: ({ seats }) => seats > 1000 && 'Yes',
+        },
+      ]}
+      data={accounts.slice(0, 2)}
+      rowKey={rowKey}
+    />,
+  );
+
+  await expect
+    .element(screen.getByRole('row', { name: 'Halliwell Freight —' }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole('row', { name: 'Ardent Health Yes' }))
+    .toBeVisible();
+});
+
+test('links a value to its record, for the rows that have an address', async () => {
+  const onNavigate = vi.fn();
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={[
+        {
+          key: 'name',
+          title: 'Account',
+          href: ({ id, owner }) => (owner ? `#${id}` : undefined),
+        },
+      ]}
+      data={accounts.slice(0, 2)}
+      rowKey={rowKey}
+      onNavigate={onNavigate}
+    />,
+  );
+  const link = screen.getByRole('link');
+  await expect.element(link).toHaveAccessibleName('Halliwell Freight');
+  await expect.element(link).toHaveAttribute('href', '#ACC-1');
+  await expect.element(screen.getByText('Ardent Health')).toBeVisible();
+  await expectAccessible(screen.container);
+
+  await link.click();
+  expect(onNavigate).toHaveBeenCalledExactlyOnceWith('#ACC-1');
+});

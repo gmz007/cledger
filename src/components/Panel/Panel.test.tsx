@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Pagination, Panel, Table } from 'cledger';
+import { Button, Pagination, Panel, Table } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
 test('is a region named after its title', async () => {
@@ -45,4 +45,26 @@ test('draws one line around and between flush content', async () => {
     panel.getBoundingClientRect().left + 1,
   );
   expect(getComputedStyle(pagination).borderTopWidth).toBe('1px');
+});
+
+test('has a header of the same height with and without buttons', async () => {
+  const screen = await render(
+    <>
+      <Panel title="Activity" extra="Today">
+        4 events
+      </Panel>
+      <Panel title="Invoices" extra={<Button>Export</Button>}>
+        6 overdue
+      </Panel>
+      <Panel title="Members" extra={<Button variant="text">Invite</Button>}>
+        12 members
+      </Panel>
+    </>,
+  );
+
+  const heights = screen
+    .getByRole('heading')
+    .elements()
+    .map((title) => title.parentElement!.getBoundingClientRect().height);
+  expect(heights).toEqual([43, 43, 43]);
 });

@@ -134,3 +134,23 @@ test('replaces a toast shown with the same ID', async () => {
     .element(screen.getByText('About 20 seconds left.'))
     .not.toBeInTheDocument();
 });
+
+test('its buttons can be clicked over a height of 28px', async () => {
+  const screen = await renderToasts({
+    title: 'Billing run failed',
+    description: '3 of 240 invoices weren’t sent.',
+    actions: [{ label: 'Retry now', onClick: () => {} }],
+  });
+  await screen.getByRole('button', { name: 'Show 1' }).click();
+
+  for (const name of ['Retry now', 'Close']) {
+    const button = screen
+      .getByRole('button', { name, includeHidden: true })
+      .element();
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const middle = top + height / 2;
+    for (const y of [middle - 13, middle + 13]) {
+      expect(document.elementFromPoint(left + width / 2, y)).toBe(button);
+    }
+  }
+});

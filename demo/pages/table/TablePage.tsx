@@ -7,6 +7,8 @@ import { Compact } from './demos/Compact';
 import compactCode from './demos/Compact.tsx?raw';
 import { Paged } from './demos/Paged';
 import pagedCode from './demos/Paged.tsx?raw';
+import { Links } from './demos/Links';
+import linksCode from './demos/Links.tsx?raw';
 import { Empty } from './demos/Empty';
 import emptyCode from './demos/Empty.tsx?raw';
 
@@ -57,6 +59,14 @@ export function TablePage() {
           </Example>
           <Example
             layout="full"
+            title="Links"
+            description="Hold Ctrl, or Command on a Mac, and click to open one in a new tab."
+            code={linksCode}
+          >
+            <Links />
+          </Example>
+          <Example
+            layout="full"
             title="Empty"
             description="Say what belongs here and how to add it."
             code={emptyCode}
@@ -73,19 +83,33 @@ export function TablePage() {
           rows={[
             {
               name: 'label',
+              required: true,
               type: 'string',
               description: 'Names the table for screen readers.',
             },
             {
               name: 'columns',
+              required: true,
               type: 'TableColumn[]',
               description: 'What to show, in order.',
             },
-            { name: 'data', type: 'Row[]', description: 'The records.' },
+            {
+              name: 'data',
+              required: true,
+              type: 'Row[]',
+              description: 'The records.',
+            },
             {
               name: 'rowKey',
+              required: true,
               type: '(row) => string',
               description: 'Returns a unique key for a row.',
+            },
+            {
+              name: 'onNavigate',
+              type: '(href) => void',
+              description:
+                'Opens the href of a column with your router, in place of a page load.',
             },
             {
               name: 'density',
@@ -145,17 +169,19 @@ export function TablePage() {
             },
           ]}
         />
-        <h3 className="options-name">Column</h3>
+        <h3 className="options-name">TableColumn</h3>
         <PropsTable
           rows={[
             {
               name: 'key',
+              required: true,
               type: 'string',
               description:
                 'The property to show. Anything but text and numbers needs render.',
             },
             {
               name: 'title',
+              required: true,
               type: 'string',
               description: 'The column header.',
             },
@@ -182,10 +208,16 @@ export function TablePage() {
               description: 'Orders two rows, and makes the column sortable.',
             },
             {
+              name: 'href',
+              type: '(row) => string | undefined',
+              description:
+                'Makes the value a link. Return undefined for a row without one.',
+            },
+            {
               name: 'onClick',
               type: '(row) => void',
               description:
-                'Makes the value a button, such as one that opens the record.',
+                'Makes the value a button. Use href for what has an address.',
             },
             {
               name: 'mono',
@@ -201,8 +233,8 @@ export function TablePage() {
           ]}
         />
         <p>
-          Missing values show as a dash. Long values are cut off and shown in
-          full on hover.
+          Missing values, and a render that returns false, show as a dash. Long
+          values are cut off and shown in full on hover.
         </p>
       </section>
     </>

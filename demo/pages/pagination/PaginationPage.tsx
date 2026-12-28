@@ -42,21 +42,25 @@ export function PaginationPage() {
           rows={[
             {
               name: 'page',
+              required: true,
               type: 'number',
               description: 'The page shown, counted from 1.',
             },
             {
               name: 'pageSize',
+              required: true,
               type: 'number',
               description: 'How many records are on a page.',
             },
             {
               name: 'total',
+              required: true,
               type: 'number',
               description: 'How many records there are in all.',
             },
             {
               name: 'onPageChange',
+              required: true,
               type: '(page) => void',
               description: 'Runs when another page is chosen.',
             },

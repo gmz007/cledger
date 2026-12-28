@@ -39,17 +39,20 @@ export function DrawerPage() {
           rows={[
             {
               name: 'open',
+              required: true,
               type: 'boolean',
               description: 'Shows or hides the drawer.',
             },
             {
               name: 'onClose',
+              required: true,
               type: '() => void',
               description:
                 'Runs on Escape, the close button or a click outside.',
             },
             {
               name: 'title',
+              required: true,
               type: 'ReactNode',
               description: 'Names the record.',
             },

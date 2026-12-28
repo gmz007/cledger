@@ -7,7 +7,7 @@ export interface BannerProps {
   title: ReactNode;
   status?: Status;
   /** The details, below the title. */
-  children?: ReactNode;
+  description?: ReactNode;
   /** Buttons at the right. */
   actions?: ReactNode;
 }
@@ -16,7 +16,7 @@ export interface BannerProps {
 export function Banner({
   title,
   status = 'neutral',
-  children,
+  description,
   actions,
 }: BannerProps) {
   return (
@@ -27,7 +27,7 @@ export function Banner({
     >
       <div className={styles.text}>
         <div className={styles.title}>{title}</div>
-        {children && <div className={styles.details}>{children}</div>}
+        {description && <div className={styles.description}>{description}</div>}
       </div>
       {actions && <div className={styles.actions}>{actions}</div>}
     </div>

@@ -48,17 +48,20 @@ export function ModalPage() {
           rows={[
             {
               name: 'open',
+              required: true,
               type: 'boolean',
               description: 'Shows or hides the modal.',
             },
             {
               name: 'onClose',
+              required: true,
               type: '() => void',
               description:
                 'Runs on Escape, the close button or a click outside.',
             },
             {
               name: 'title',
+              required: true,
               type: 'ReactNode',
               description: 'Names the task.',
             },

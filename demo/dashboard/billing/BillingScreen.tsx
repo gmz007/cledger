@@ -191,14 +191,13 @@ export function BillingScreen(props: {
             <EmptyState
               kind="no-results"
               title="No invoices match these filters"
+              description="Try a different search term, status or method."
               actions={
                 <Button onClick={() => filterBy(noFilters)}>
                   Clear all filters
                 </Button>
               }
-            >
-              Try a different search term, status or method.
-            </EmptyState>
+            />
           }
         />
       </Panel>
