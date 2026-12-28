@@ -129,3 +129,42 @@ test('breaks a long name, but not a short word in a tight row', async () => {
   expect(heightOf(name)).toBeGreaterThan(30);
   expect(heightOf('Notifications')).toBeLessThan(20);
 });
+
+test('shows an error and has it read out with the checkbox', async () => {
+  const checkbox = (error?: string) => (
+    <Checkbox aria-describedby="note" error={error}>
+      I accept the terms
+    </Checkbox>
+  );
+  const screen = await render(
+    <>
+      {checkbox()}
+      <p id="note">You can read them first.</p>
+    </>,
+  );
+  const input = screen.getByRole('checkbox', { name: 'I accept the terms' });
+  await expect.element(input).not.toHaveAttribute('aria-invalid');
+  const label = input.element().closest('label')!;
+  const top = label.getBoundingClientRect().top;
+  expect(label.parentElement!.getBoundingClientRect().height).toBe(
+    label.getBoundingClientRect().height,
+  );
+  const announcer = screen.container.querySelector('[aria-live=polite]');
+
+  await screen.rerender(
+    <>
+      {checkbox('Accept the terms to continue.')}
+      <p id="note">You can read them first.</p>
+    </>,
+  );
+
+  await expect.element(input).toHaveAttribute('aria-invalid', 'true');
+  await expect
+    .element(input)
+    .toHaveAccessibleDescription(
+      'You can read them first. Accept the terms to continue.',
+    );
+  expect(announcer!.textContent).toBe('Accept the terms to continue.');
+  expect(label.getBoundingClientRect().top).toBe(top);
+  await expectAccessible(screen.container);
+});

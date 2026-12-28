@@ -240,3 +240,12 @@ test('shows a choice that is cut off in full on hover', async () => {
   await screen.getByText(label).hover();
   await expect.element(screen.getByText(label)).toHaveAttribute('title', label);
 });
+
+test('says so when there are no options', async () => {
+  const screen = await render(<Select aria-label="Region" options={[]} />);
+
+  await screen.getByRole('combobox').click();
+
+  await expect.element(screen.getByText('No options')).toBeVisible();
+  await expectAccessible();
+});

@@ -1,10 +1,10 @@
+@use '../control' as *;
 @use '../focus' as *;
 
 .root {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
+  flex-direction: column;
+  gap: 6px;
   max-width: 100%;
   overflow-wrap: break-word;
 
@@ -12,6 +12,13 @@
   &:has(.text) {
     width: 100%;
   }
+}
+
+.setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .text {
@@ -35,7 +42,7 @@
 
 .help {
   color: var(--cl-muted);
-  font: 400 11px/1.5 var(--cl-font-sans);
+  font: 400 11px/1.4 var(--cl-font-sans);
 }
 
 .switch {
@@ -75,7 +82,8 @@
     inset: -6.5px -1px;
   }
 
-  &:hover {
+  // `:where` keeps this as weak as the rules below, so that they override it.
+  &:hover:where(:enabled) {
     box-shadow: var(--cl-focus-ring);
   }
 
@@ -86,6 +94,10 @@
     &::before {
       left: 14px;
     }
+  }
+
+  &[aria-invalid='true'] {
+    @include control-invalid;
   }
 
   &:focus-visible {
@@ -99,7 +111,6 @@
   &:disabled {
     border-color: var(--cl-control-active);
     background: var(--cl-control-active);
-    box-shadow: none;
     cursor: not-allowed;
 
     &::before {

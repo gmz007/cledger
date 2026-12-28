@@ -3,6 +3,8 @@ import { Example } from '../../ui/Example';
 import { PropsTable } from '../../ui/PropsTable';
 import { Settings } from './demos/Settings';
 import settingsCode from './demos/Settings.tsx?raw';
+import { WithError } from './demos/WithError';
+import withErrorCode from './demos/WithError.tsx?raw';
 
 export function SwitchPage() {
   return (
@@ -30,6 +32,14 @@ export function SwitchPage() {
             code={settingsCode}
           >
             <Settings />
+          </Example>
+          <Example
+            layout="stack"
+            title="Error"
+            description="For a setting that couldn’t be changed."
+            code={withErrorCode}
+          >
+            <WithError />
           </Example>
         </div>
       </section>
@@ -70,6 +80,11 @@ export function SwitchPage() {
               type: 'boolean',
               defaultValue: 'false',
               description: 'Blocks changes and greys it out.',
+            },
+            {
+              name: 'error',
+              type: 'ReactNode',
+              description: 'What is wrong. Marks the switch as invalid.',
             },
             {
               name: 'className',

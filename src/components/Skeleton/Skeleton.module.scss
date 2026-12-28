@@ -8,3 +8,10 @@
   height: 7px;
   background: var(--cl-control-hover);
 }
+
+// High-contrast mode replaces the greys with the colour of the page.
+@media (forced-colors: active) {
+  .bar {
+    background: CanvasText;
+  }
+}

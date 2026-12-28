@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
 import { classNames } from '../classNames.js';
+import { ErrorText } from '../ErrorText/ErrorText.js';
 import styles from './Field.module.scss';
 
 export interface FieldProps {
@@ -38,15 +39,13 @@ export function Field({
         {required && <span className={styles.required}> Required</span>}
       </BaseField.Label>
       {children}
-      {/* Always here, so that screen readers read out an error added to it. They
-          finish the name of the next field first, as it isn't an alert. */}
-      <div className={styles.errorArea} aria-live="polite">
+      <ErrorText>
         {error && (
-          <BaseField.Error match className={styles.error}>
+          <BaseField.Error match render={<span />}>
             {error}
           </BaseField.Error>
         )}
-      </div>
+      </ErrorText>
       {!error && (warning || help) && (
         <BaseField.Description
           className={warning ? styles.warning : styles.help}

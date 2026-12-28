@@ -25,3 +25,20 @@ test('links to the levels above and marks the current page', async () => {
   expect(onNavigate).toHaveBeenCalledWith('/accounts');
   await expectAccessible(screen.container);
 });
+
+test('has links that can be clicked over 28px', async () => {
+  const screen = await render(
+    <div style={{ padding: 20 }}>
+      <Breadcrumb
+        items={[{ label: 'Accounts', href: '/accounts' }, { label: 'Usage' }]}
+      />
+    </div>,
+  );
+  const link = screen.getByRole('link').element();
+  const { left, top, height } = link.getBoundingClientRect();
+  const isLinkAt = (y: number) =>
+    document.elementFromPoint(left + 10, y) === link;
+
+  expect(isLinkAt(top + height / 2 - 13)).toBe(true);
+  expect(isLinkAt(top + height / 2 + 13)).toBe(true);
+});

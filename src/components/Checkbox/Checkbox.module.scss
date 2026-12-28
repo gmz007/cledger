@@ -1,3 +1,4 @@
+@use '../control' as *;
 @use '../focus' as *;
 
 // The mark of an indeterminate checkbox.
@@ -8,12 +9,18 @@
 
 .root {
   display: inline-flex;
-  align-items: flex-start;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
   // Breaks a name without spaces when it has to. Short words stay whole in a
   // tight row, which `anywhere` would not do.
   max-width: 100%;
   overflow-wrap: break-word;
+}
+
+.label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   color: var(--cl-body);
   font: 400 12px/1.5 var(--cl-font-sans);
   cursor: pointer;
@@ -65,6 +72,10 @@
   &:indeterminate {
     border-color: var(--cl-accent);
     @include dash(var(--cl-accent), var(--cl-surface));
+  }
+
+  &[aria-invalid='true'] {
+    @include control-invalid;
   }
 
   &:focus-visible {

@@ -100,3 +100,51 @@ test('breaks a long name, but not a short word in a tight row', async () => {
   expect(heightOf(name)).toBeGreaterThan(30);
   expect(heightOf('Notifications')).toBeLessThan(20);
 });
+
+test('shows an error next to its help text', async () => {
+  const screen = await render(
+    <Switch help="Copies all records once a day." error="Upgrade the plan.">
+      Daily backups
+    </Switch>,
+  );
+  const control = screen.getByRole('switch', { name: 'Daily backups' });
+
+  await expect.element(control).toHaveAttribute('aria-invalid', 'true');
+  await expect
+    .element(control)
+    .toHaveAccessibleDescription(
+      'Copies all records once a day. Upgrade the plan.',
+    );
+  await expect.element(screen.getByText('Upgrade the plan.')).toBeVisible();
+  await expectAccessible(screen.container);
+});
+
+test('keeps the red ring of an error while disabled or under the pointer', async () => {
+  const screen = await render(
+    <>
+      <Switch error="Upgrade the plan.">Daily backups</Switch>
+      <Switch disabled error="Upgrade the plan.">
+        Weekly backups
+      </Switch>
+      <Switch disabled>Monthly backups</Switch>
+    </>,
+  );
+  const ringOf = (name: string) =>
+    getComputedStyle(screen.getByRole('switch', { name }).element()).boxShadow;
+  const red = ringOf('Daily backups');
+  expect(red).toContain('rgba(164, 87, 60');
+
+  const daily = screen.getByRole('switch', { name: 'Daily backups' });
+  await daily.hover();
+  await Promise.all(
+    daily
+      .element()
+      .getAnimations()
+      .map(({ finished }) => finished),
+  );
+  expect(ringOf('Daily backups')).toBe(red);
+  expect(ringOf('Weekly backups')).toBe(red);
+
+  await screen.getByRole('switch', { name: 'Monthly backups' }).hover();
+  await expect.poll(() => ringOf('Monthly backups')).toBe('none');
+});

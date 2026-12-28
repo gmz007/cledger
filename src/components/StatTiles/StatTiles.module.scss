@@ -46,3 +46,11 @@
 .bad {
   color: var(--cl-danger);
 }
+
+// High-contrast mode replaces the grey between the tiles with the colour of
+// the page.
+@media (forced-colors: active) {
+  .tiles {
+    background: CanvasText;
+  }
+}

@@ -84,6 +84,7 @@
   color: var(--cl-muted);
   font: 400 11.5px var(--cl-font-sans);
   cursor: pointer;
+  transition: color var(--cl-transition);
 
   // Grows the clickable area to 28px.
   &::before {
@@ -95,6 +96,10 @@
   &:first-child {
     color: var(--cl-accent);
     font-weight: 500;
+
+    &:hover {
+      color: var(--cl-accent-active);
+    }
   }
 
   &:hover {

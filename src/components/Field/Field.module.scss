@@ -27,13 +27,7 @@
   text-transform: uppercase;
 }
 
-// Takes it out of the layout, where it would leave a gap.
-.errorArea:empty {
-  position: absolute;
-}
-
 .help,
-.error,
 .warning {
   margin: 0;
   font: 400 11px/1.4 var(--cl-font-sans);
@@ -41,10 +35,6 @@
 
 .help {
   color: var(--cl-muted);
-}
-
-.error {
-  color: var(--cl-danger);
 }
 
 .warning {
