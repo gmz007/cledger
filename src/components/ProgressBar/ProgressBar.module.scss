@@ -1,0 +1,30 @@
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.track {
+  flex: 1;
+  height: 6px;
+  background: var(--cl-divider);
+}
+
+.bar {
+  height: 100%;
+  background: var(--cl-accent);
+  // High-contrast mode would replace the colour and hide the bar.
+  forced-color-adjust: none;
+}
+
+.high {
+  background: var(--cl-danger);
+}
+
+.percent {
+  min-width: 38px;
+  color: var(--cl-secondary);
+  font: 400 11.5px var(--cl-font-mono);
+  text-align: right;
+}

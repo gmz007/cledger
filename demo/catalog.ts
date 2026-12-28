@@ -13,6 +13,14 @@ import { ConfirmDialogPage } from './pages/confirm-dialog/ConfirmDialogPage';
 import { DrawerPage } from './pages/drawer/DrawerPage';
 import { ToastPage } from './pages/toast/ToastPage';
 import { TooltipPage } from './pages/tooltip/TooltipPage';
+import { PaginationPage } from './pages/pagination/PaginationPage';
+import { BadgePage } from './pages/badge/BadgePage';
+import { StatTilesPage } from './pages/stat-tiles/StatTilesPage';
+import { ProgressBarPage } from './pages/progress-bar/ProgressBarPage';
+import { BannerPage } from './pages/banner/BannerPage';
+import { EmptyStatePage } from './pages/empty-state/EmptyStatePage';
+import { ErrorStatePage } from './pages/error-state/ErrorStatePage';
+import { SkeletonPage } from './pages/skeleton/SkeletonPage';
 
 export interface CatalogEntry {
   name: string;
@@ -88,10 +96,26 @@ export const catalog: CatalogGroup[] = [
         summary: 'Dense rows with sorting and selection.',
         page: { path: '/components/table', component: TablePage },
       },
-      { name: 'Pagination', summary: 'Moves through a long list.' },
-      { name: 'Badge', summary: 'Shows the status of a record.' },
-      { name: 'Stat tile', summary: 'One headline number with its change.' },
-      { name: 'Progress bar', summary: 'How much of a quota is used.' },
+      {
+        name: 'Pagination',
+        summary: 'Moves through a long list.',
+        page: { path: '/components/pagination', component: PaginationPage },
+      },
+      {
+        name: 'Badge',
+        summary: 'Shows the status of a record.',
+        page: { path: '/components/badge', component: BadgePage },
+      },
+      {
+        name: 'Stat tiles',
+        summary: 'A row of headline numbers.',
+        page: { path: '/components/stat-tiles', component: StatTilesPage },
+      },
+      {
+        name: 'Progress bar',
+        summary: 'How much of a quota is used.',
+        page: { path: '/components/progress-bar', component: ProgressBarPage },
+      },
     ],
   },
   {
@@ -130,10 +154,26 @@ export const catalog: CatalogGroup[] = [
   {
     name: 'Feedback',
     entries: [
-      { name: 'Banner', summary: 'States a problem with the whole page.' },
-      { name: 'Empty state', summary: 'Says what belongs in an empty list.' },
-      { name: 'Error state', summary: 'Says what failed, with a trace ID.' },
-      { name: 'Skeleton', summary: 'Holds the layout while data loads.' },
+      {
+        name: 'Banner',
+        summary: 'States a problem with the whole page.',
+        page: { path: '/components/banner', component: BannerPage },
+      },
+      {
+        name: 'Empty state',
+        summary: 'Says what belongs in an empty list.',
+        page: { path: '/components/empty-state', component: EmptyStatePage },
+      },
+      {
+        name: 'Error state',
+        summary: 'Says what failed, with a trace ID.',
+        page: { path: '/components/error-state', component: ErrorStatePage },
+      },
+      {
+        name: 'Skeleton',
+        summary: 'Holds the layout while data loads.',
+        page: { path: '/components/skeleton', component: SkeletonPage },
+      },
     ],
   },
   {

@@ -1,7 +1,7 @@
 import { CodeBlock } from '../ui/CodeBlock';
 
 const install =
-  'npm install --allow-git=root git+https://github.com/gmz007/cledger.git#v0.3.0';
+  'npm install --allow-git=root git+https://github.com/gmz007/cledger.git#v0.4.0';
 
 const usage = `import { Button } from 'cledger';
 import 'cledger/styles.css';

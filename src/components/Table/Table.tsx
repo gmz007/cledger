@@ -6,7 +6,9 @@ import {
   type ReactNode,
 } from 'react';
 import { Checkbox } from '../Checkbox/Checkbox.js';
+import { Pagination } from '../Pagination/Pagination.js';
 import { classNames } from '../classNames.js';
+import { LoadingRows } from './LoadingRows.js';
 import { minTableWidth } from './minTableWidth.js';
 import styles from './Table.module.scss';
 import { nextSort, selectRange, sortRows, type Sort } from './rows.js';
@@ -52,8 +54,18 @@ export interface TableProps<Row> {
   density?: 'default' | 'compact';
   /** Limits the height. The rows scroll and the header stays in view. */
   maxHeight?: number | string;
-  /** Shown in place of the rows when there are none. */
+  /** Shown in place of the rows when there are none, such as an EmptyState. */
   empty?: ReactNode;
+  /** Shows grey bars in place of the rows. */
+  loading?: boolean;
+  /** How many rows to show at a time. Adds the pagination. */
+  pageSize?: number;
+  /**
+   * The page shown. Leave it out to let the table keep track of it, or set it
+   * to go back to page 1 when a filter changes.
+   */
+  page?: number;
+  onPageChange?: (page: number) => void;
   /** The keys of the selected rows. Adds the checkbox column. */
   selectedKeys?: readonly string[];
   onSelectionChange?: (keys: string[]) => void;
@@ -67,19 +79,42 @@ export function Table<Row>({
   density = 'default',
   maxHeight,
   empty = 'No records',
+  loading,
+  pageSize,
+  page,
+  onPageChange,
   selectedKeys,
   onSelectionChange,
 }: TableProps<Row>) {
   const [sort, setSort] = useState<Sort | null>(null);
+  const [ownPage, setOwnPage] = useState(1);
   const scroller = useRef<HTMLDivElement>(null);
   const scrolls = useScrolls(scroller);
   const lastToggledKey = useRef<string | null>(null);
 
-  const rows = sortRows(data, columns, sort);
+  const sorted = sortRows(data, columns, sort);
+  const rowsPerPage = pageSize ?? (data.length || 1);
+  const lastPage = Math.max(1, Math.ceil(data.length / rowsPerPage));
+  // The rows of a later page may have been removed or filtered out.
+  const currentPage = Math.min(page ?? ownPage, lastPage);
+  const rows = sorted.slice(
+    (currentPage - 1) * rowsPerPage,
+    currentPage * rowsPerPage,
+  );
   const keys = rows.map(rowKey);
   const selected = new Set(selectedKeys);
   const selectedCount = keys.filter((key) => selected.has(key)).length;
   const allSelected = keys.length > 0 && selectedCount === keys.length;
+
+  function goToPage(next: number) {
+    setOwnPage(next);
+    onPageChange?.(next);
+  }
+
+  function sortBy(key: string) {
+    setSort(nextSort(sort, key));
+    if (currentPage !== 1) goToPage(1);
+  }
 
   function toggleAll() {
     // Selected rows that aren't in this data, such as another page, stay so.
@@ -97,87 +132,118 @@ export function Table<Row>({
   }
 
   return (
-    <div
-      ref={scroller}
-      className={styles.scroller}
-      style={{ maxHeight }}
-      // Lets the keyboard scroll it.
-      {...(scrolls && {
-        tabIndex: 0,
-        role: 'group',
-        'aria-label': label,
-      })}
-    >
-      <table
-        aria-label={label}
-        className={classNames(
-          styles.table,
-          density === 'compact' && styles.compact,
-        )}
-        style={{
-          minWidth: minTableWidth(columns, selectedKeys !== undefined),
-        }}
+    <div className={styles.frame}>
+      <div
+        ref={scroller}
+        className={styles.scroller}
+        style={{ maxHeight }}
+        // Lets the keyboard scroll it.
+        {...(scrolls && {
+          tabIndex: 0,
+          role: 'group',
+          'aria-label': label,
+        })}
       >
-        <thead>
-          <tr>
-            {selectedKeys && (
-              <th scope="col" className={styles.selection}>
-                <Checkbox
-                  aria-label="Select all rows"
-                  checked={allSelected}
-                  indeterminate={selectedCount > 0 && !allSelected}
-                  disabled={keys.length === 0}
-                  onChange={toggleAll}
-                />
-              </th>
-            )}
-            {columns.map((column) => (
-              <HeaderCell
-                key={column.key}
-                title={column.title}
-                width={column.width}
-                sortable={Boolean(column.compare)}
-                direction={sort?.key === column.key ? sort.direction : null}
-                onSort={() => setSort(nextSort(sort, column.key))}
-              />
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => {
-            const key = keys[index]!;
-            return (
-              <tr
-                key={key}
-                className={classNames(selected.has(key) && styles.selected)}
-              >
-                {selectedKeys && (
-                  <td className={styles.selection}>
-                    <Checkbox
-                      aria-label={`Select row ${key}`}
-                      checked={selected.has(key)}
-                      onChange={(event) => toggleRow(key, event)}
-                    />
-                  </td>
-                )}
-                {columns.map((column) => (
-                  <BodyCell key={column.key} row={row} column={column} />
-                ))}
-              </tr>
-            );
-          })}
-          {rows.length === 0 && (
-            <tr>
-              <td
-                className={styles.empty}
-                colSpan={columns.length + (selectedKeys ? 1 : 0)}
-              >
-                {empty}
-              </td>
-            </tr>
+        <table
+          aria-label={label}
+          aria-busy={loading}
+          className={classNames(
+            styles.table,
+            density === 'compact' && styles.compact,
           )}
-        </tbody>
-      </table>
+          style={{
+            minWidth: minTableWidth(columns, selectedKeys !== undefined),
+          }}
+        >
+          <thead>
+            <tr>
+              {selectedKeys && (
+                <th scope="col" className={styles.selection}>
+                  <Checkbox
+                    aria-label="Select all rows"
+                    checked={allSelected}
+                    indeterminate={selectedCount > 0 && !allSelected}
+                    disabled={loading || keys.length === 0}
+                    onChange={toggleAll}
+                  />
+                </th>
+              )}
+              {columns.map((column) => (
+                <HeaderCell
+                  key={column.key}
+                  title={column.title}
+                  width={column.width}
+                  sortable={Boolean(column.compare)}
+                  direction={sort?.key === column.key ? sort.direction : null}
+                  onSort={() => sortBy(column.key)}
+                />
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {loading && (
+              <LoadingRows
+                count={rows.length || pageSize || 7}
+                columns={columns}
+                selectable={selectedKeys !== undefined}
+              />
+            )}
+            {!loading &&
+              rows.map((row, index) => {
+                const key = keys[index]!;
+                return (
+                  <tr
+                    key={key}
+                    className={classNames(selected.has(key) && styles.selected)}
+                  >
+                    {selectedKeys && (
+                      <td className={styles.selection}>
+                        <Checkbox
+                          aria-label={`Select row ${key}`}
+                          checked={selected.has(key)}
+                          onChange={(event) => toggleRow(key, event)}
+                        />
+                      </td>
+                    )}
+                    {columns.map((column) => (
+                      <BodyCell key={column.key} row={row} column={column} />
+                    ))}
+                  </tr>
+                );
+              })}
+            {!loading && rows.length === 0 && (
+              <tr>
+                <td
+                  className={styles.empty}
+                  colSpan={columns.length + (selectedKeys ? 1 : 0)}
+                >
+                  {empty}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {loading !== undefined && (
+        <div className={styles.status} role="status">
+          {loading && `Loading ${label}`}
+        </div>
+      )}
+      {pageSize && (
+        <div className={styles.pagination}>
+          {/* The number of records isn't known on the first load. */}
+          {!(loading && data.length === 0) && (
+            <Pagination
+              label={`${label} pages`}
+              page={currentPage}
+              pageSize={pageSize}
+              total={data.length}
+              onPageChange={goToPage}
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }

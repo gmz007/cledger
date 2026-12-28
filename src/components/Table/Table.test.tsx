@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Table, type TableColumn } from 'cledger';
@@ -265,4 +265,94 @@ test('greys out the header checkbox when there are no rows', async () => {
 
   await expect.element(all).toBeDisabled();
   expect(getComputedStyle(all.element()).cursor).toBe('not-allowed');
+});
+
+test('sorts across pages and goes back to the first one', async () => {
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={accounts}
+      rowKey={rowKey}
+      pageSize={2}
+    />,
+  );
+  const table = screen.getByRole('table');
+
+  await screen.getByRole('button', { name: 'Next' }).click();
+  await expect.element(table).toMatchTextContent('Vantage Municipal');
+  await expect.element(screen.getByText('Showing 3–4 of 4')).toBeVisible();
+
+  await screen.getByRole('button', { name: 'Seats' }).click();
+  await expect.element(screen.getByText('Showing 1–2 of 4')).toBeVisible();
+  await expect.element(table).toMatchTextContent(/Corbel Retail.*Halliwell/);
+  await expect.element(table).not.toMatchTextContent('Ardent Health');
+  await expectAccessible(screen.container);
+});
+
+test('shows the last page when the page it was on is gone', async () => {
+  const table = (data: Account[]) => (
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={data}
+      rowKey={rowKey}
+      pageSize={2}
+    />
+  );
+  const screen = await render(table(accounts));
+  await screen.getByRole('button', { name: 'Next' }).click();
+
+  await screen.rerender(table(accounts.slice(0, 1)));
+  await expect.element(screen.getByText('Showing 1–1 of 1')).toBeVisible();
+  await expect
+    .element(screen.getByRole('table'))
+    .toMatchTextContent('Halliwell Freight');
+});
+
+test('selects the rows of one page and keeps those of the others', async () => {
+  const onSelectionChange = vi.fn();
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={accounts}
+      rowKey={rowKey}
+      pageSize={2}
+      selectedKeys={['ACC-4']}
+      onSelectionChange={onSelectionChange}
+    />,
+  );
+
+  await screen.getByRole('checkbox', { name: 'Select all rows' }).click();
+  expect(onSelectionChange).toHaveBeenCalledWith(['ACC-4', 'ACC-1', 'ACC-2']);
+});
+
+test('loads without moving anything', async () => {
+  const table = (loading: boolean) => (
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={loading ? [] : accounts}
+      rowKey={rowKey}
+      pageSize={4}
+      loading={loading}
+      selectedKeys={[]}
+    />
+  );
+  const screen = await render(table(true));
+  const height = screen.container.clientHeight;
+
+  await expect
+    .element(screen.getByRole('status'))
+    .toMatchTextContent('Loading Accounts');
+  await expect.element(screen.getByText('No records')).not.toBeInTheDocument();
+  await expectAccessible(screen.container);
+
+  await screen.rerender(table(false));
+  await expect.element(screen.getByText('Halliwell Freight')).toBeVisible();
+  expect(screen.container.clientHeight).toBe(height);
+  await expect
+    .element(screen.getByRole('status'))
+    .not.toMatchTextContent('Loading');
 });

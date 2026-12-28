@@ -1,0 +1,22 @@
+// A class for each Status, which sets the colour that stands for it.
+@mixin status-classes {
+  .success {
+    --status: var(--cl-success);
+  }
+
+  .info {
+    --status: var(--cl-accent);
+  }
+
+  .warning {
+    --status: var(--cl-warning);
+  }
+
+  .error {
+    --status: var(--cl-danger);
+  }
+
+  .neutral {
+    --status: var(--cl-muted);
+  }
+}
