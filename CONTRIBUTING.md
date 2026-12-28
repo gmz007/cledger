@@ -6,6 +6,8 @@
 | ----------------------- | ---------------------------------------------------------- |
 | `npm run dev`           | Runs the documentation site                                |
 | `npm test`              | Runs the tests in Chromium                                 |
+| `npm run test:firefox`  | Runs the tests in Firefox                                  |
+| `npm run test:webkit`   | Runs the tests in WebKit                                   |
 | `npm run lint`          | Checks code and formatting                                 |
 | `npm run format`        | Fixes formatting                                           |
 | `npm run typecheck`     | Checks types                                               |
@@ -13,7 +15,7 @@
 | `npm run build`         | Builds the library into `dist/`                            |
 | `npm run build:demo`    | Builds the documentation site to `demo-dist/`              |
 
-The tests need a browser. Run `npx playwright install chromium` once to install it.
+The tests need a browser. Run `npx playwright install chromium` once to install it. To test in Firefox or in WebKit, the engine of Safari, install `firefox` or `webkit` the same way.
 
 ## Adding a component
 

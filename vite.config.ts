@@ -36,7 +36,11 @@ export default defineConfig({
       headless: true,
       // Colours change at once, so no test looks at one halfway.
       provider: playwright({ contextOptions: { reducedMotion: 'reduce' } }),
-      instances: [{ browser: 'chromium' }],
+      instances: [
+        { browser: 'chromium' },
+        { browser: 'firefox' },
+        { browser: 'webkit' },
+      ],
       screenshotFailures: false,
     },
   },
