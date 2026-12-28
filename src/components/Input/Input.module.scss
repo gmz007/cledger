@@ -1,0 +1,49 @@
+@use '../control' as *;
+
+.wrapper {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+}
+
+.input {
+  @include control;
+  flex: 1;
+  min-width: 0;
+
+  &::placeholder {
+    color: var(--cl-faint);
+    opacity: 1;
+  }
+
+  &[data-invalid] {
+    @include control-invalid;
+  }
+}
+
+.mono {
+  font-family: var(--cl-font-mono);
+}
+
+.success {
+  border-color: var(--cl-success);
+  padding-right: 72px;
+}
+
+.input:focus {
+  @include control-focus;
+}
+
+.input:disabled {
+  @include control-disabled;
+}
+
+.note {
+  position: absolute;
+  right: 11px;
+  color: var(--cl-success);
+  font: 400 11px var(--cl-font-sans);
+  pointer-events: none;
+}

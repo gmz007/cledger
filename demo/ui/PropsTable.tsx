@@ -7,7 +7,7 @@ export interface PropRow {
 
 export function PropsTable({ rows }: { rows: PropRow[] }) {
   return (
-    <div className="props" tabIndex={0} role="region" aria-label="Options">
+    <div className="props" tabIndex={0} role="group" aria-label="Options">
       <table>
         <thead>
           <tr>

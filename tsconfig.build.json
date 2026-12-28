@@ -8,5 +8,5 @@
     "outDir": "dist"
   },
   "include": ["src"],
-  "exclude": ["src/entry.ts", "src/**/*.test.tsx"]
+  "exclude": ["src/entry.ts", "src/test", "src/**/*.test.tsx"]
 }

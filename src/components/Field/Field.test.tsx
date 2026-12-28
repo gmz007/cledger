@@ -1,0 +1,94 @@
+import { createRef } from 'react';
+import { expect, test } from 'vitest';
+import { render } from 'vitest-browser-react';
+import { Field, Input, Select } from 'cledger';
+import { expectAccessible } from '../../test/accessibility';
+
+test('connects the label and help text to the input', async () => {
+  const screen = await render(
+    <Field label="Work email" help="Used to sign in.">
+      <Input />
+    </Field>,
+  );
+  const input = screen.getByRole('textbox', { name: 'Work email' });
+
+  await expect.element(input).toHaveAccessibleDescription('Used to sign in.');
+  await expect.element(input).not.toHaveAttribute('aria-invalid');
+  await expectAccessible(screen.container);
+});
+
+test('an error replaces the help text and marks the input as invalid', async () => {
+  const screen = await render(
+    <Field
+      label="Work email"
+      help="Used to sign in."
+      error="Enter a full email address."
+    >
+      <Input defaultValue="ops@meridian" />
+    </Field>,
+  );
+  const input = screen.getByRole('textbox');
+
+  await expect.element(input).toHaveAttribute('aria-invalid', 'true');
+  await expect
+    .element(input)
+    .toHaveAccessibleDescription('Enter a full email address.');
+  await expectAccessible(screen.container);
+});
+
+test('fixing an error clears it', async () => {
+  const field = (error?: string) => (
+    <Field label="Work email" error={error}>
+      <Input />
+    </Field>
+  );
+  const screen = await render(field('Enter a full email address.'));
+
+  await screen.rerender(field());
+
+  const input = screen.getByRole('textbox');
+  await expect.element(input).not.toHaveAttribute('aria-invalid');
+  await expect.element(input).toHaveAccessibleDescription('');
+});
+
+test('a warning leaves the input valid', async () => {
+  const screen = await render(
+    <Field label="Certificate" warning="Expires in 21 days.">
+      <Input />
+    </Field>,
+  );
+  const input = screen.getByRole('textbox');
+
+  await expect
+    .element(input)
+    .toHaveAccessibleDescription('Expires in 21 days.');
+  await expect.element(input).not.toHaveAttribute('aria-invalid');
+});
+
+test('labels and marks a select the same way', async () => {
+  const screen = await render(
+    <Field label="Plan" error="Pick a plan.">
+      <Select options={[{ value: 'growth', label: 'Growth' }]} />
+    </Field>,
+  );
+  const select = screen.getByRole('combobox', { name: 'Plan' });
+
+  await expect.element(select).toHaveAttribute('aria-invalid', 'true');
+  await expect.element(select).toHaveAccessibleDescription('Pick a plan.');
+  await expectAccessible(screen.container);
+});
+
+test('the input is a normal one: typing, refs and attributes', async () => {
+  const ref = createRef<HTMLInputElement>();
+  const screen = await render(
+    <Input ref={ref} aria-label="Search" maxLength={5} success="Verified" />,
+  );
+
+  await screen.getByRole('textbox').fill('Acme');
+
+  expect(ref.current!.value).toBe('Acme');
+  expect(ref.current!.maxLength).toBe(5);
+  await expect
+    .element(screen.getByRole('status'))
+    .toHaveTextContent('Verified');
+});

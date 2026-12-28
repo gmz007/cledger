@@ -35,11 +35,16 @@
   --cl-page: #fbfbfc;
   --cl-surface: #ffffff;
   --cl-subdued: #f7f8fa;
+  --cl-row-hover: #f7f9fc;
+  --cl-row-selected: #eef2fa;
+  --cl-scrim: rgb(26 31 38 / 42%);
 
   // Lines
   --cl-panel-border: #e3e5e9;
   --cl-divider: #eef0f3;
   --cl-control-border: #d4d8df;
+  --cl-floating-border: #c3c9d2;
+  --cl-modal-border: #b9bfc9;
 
   // Neutral control states
   --cl-control-hover: #f4f5f7;
@@ -54,7 +59,18 @@
 
   --cl-radius-control: 3px;
   --cl-focus-ring: 0 0 0 2px rgb(74 111 153 / 22%);
+  --cl-error-ring: 0 0 0 2px rgb(164 87 60 / 16%);
   --cl-transition: 120ms ease;
+
+  // Only things that float cast a shadow.
+  --cl-shadow-floating:
+    0 1px 2px rgb(31 39 51 / 10%), 0 12px 28px -6px rgb(31 39 51 / 28%);
+  --cl-shadow-modal:
+    0 2px 4px rgb(31 39 51 / 12%), 0 24px 56px -12px rgb(31 39 51 / 42%);
+
+  // A modal covers the page, but a dropdown opened inside it sits above it.
+  --cl-layer-modal: 25;
+  --cl-layer-dropdown: 30;
 }
 
 @media (prefers-reduced-motion: reduce) {

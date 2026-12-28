@@ -35,4 +35,4 @@ If the tests can't find a browser, run `npx playwright install chromium` once.
 - `src/styles/_tokens.scss` holds every shared colour, font and size.
 - `demo/` is the components site. It isn't part of the installed package.
 
-To add a component page, copy `demo/pages/button/` and register it in `demo/catalog.ts`.
+To add a component page, copy a folder in `demo/pages/` and register it in `demo/catalog.ts`.

@@ -7,15 +7,23 @@ interface ExampleProps {
   description: string;
   /** The source of the example, imported with `?raw` so it can't drift. */
   code: string;
+  /** Side by side, stacked like a form, or as wide as the page. */
+  layout?: 'row' | 'stack' | 'full';
   children: ReactNode;
 }
 
-export function Example({ title, description, code, children }: ExampleProps) {
+export function Example({
+  title,
+  description,
+  code,
+  layout = 'row',
+  children,
+}: ExampleProps) {
   const [open, setOpen] = useState(false);
   const codeId = useId();
 
   return (
-    <section className="example">
+    <section className={`example example-${layout}`}>
       <div className="example-preview">{children}</div>
       <div className="example-info">
         <div>
