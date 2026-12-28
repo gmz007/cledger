@@ -1,0 +1,15 @@
+{
+  // Stands in for an app: it resolves "cledger" to the built package, using
+  // the strictest module setting.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "types": []
+  },
+  "files": ["types.tsx"]
+}

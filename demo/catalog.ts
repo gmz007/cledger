@@ -1,0 +1,102 @@
+import type { ComponentType } from 'react';
+import { FieldPage } from './pages/field/FieldPage';
+import { InputPage } from './pages/input/InputPage';
+import { SelectPage } from './pages/select/SelectPage';
+import { ModalPage } from './pages/modal/ModalPage';
+import { TablePage } from './pages/table/TablePage';
+import { ButtonPage } from './pages/button/ButtonPage';
+
+export interface CatalogEntry {
+  name: string;
+  summary: string;
+  /** Components without a page yet are listed as planned. */
+  page?: { path: string; component: ComponentType };
+}
+
+export interface CatalogGroup {
+  name: string;
+  entries: CatalogEntry[];
+}
+
+export const catalog: CatalogGroup[] = [
+  {
+    name: 'Actions',
+    entries: [
+      {
+        name: 'Button',
+        summary: 'Starts an action, such as saving or deleting.',
+        page: { path: '/components/button', component: ButtonPage },
+      },
+      { name: 'Dropdown menu', summary: 'A list of actions behind a trigger.' },
+    ],
+  },
+  {
+    name: 'Forms',
+    entries: [
+      {
+        name: 'Field',
+        summary: 'Label, help text and error for a control.',
+        page: { path: '/components/field', component: FieldPage },
+      },
+      {
+        name: 'Input',
+        summary: 'A single line of text.',
+        page: { path: '/components/input', component: InputPage },
+      },
+      { name: 'Textarea', summary: 'Several lines of text.' },
+      {
+        name: 'Select',
+        summary: 'Picks one option from a list.',
+        page: { path: '/components/select', component: SelectPage },
+      },
+      { name: 'Checkbox', summary: 'Turns an option on, or selects rows.' },
+      { name: 'Toggle', summary: 'Switches a setting on or off.' },
+    ],
+  },
+  {
+    name: 'Data',
+    entries: [
+      {
+        name: 'Table',
+        summary: 'Dense rows with sorting and selection.',
+        page: { path: '/components/table', component: TablePage },
+      },
+      { name: 'Pagination', summary: 'Moves through a long list.' },
+      { name: 'Badge', summary: 'Shows the status of a record.' },
+      { name: 'Stat tile', summary: 'One headline number with its change.' },
+      { name: 'Progress bar', summary: 'How much of a quota is used.' },
+    ],
+  },
+  {
+    name: 'Overlays',
+    entries: [
+      {
+        name: 'Modal',
+        summary: 'A focused task above the page.',
+        page: { path: '/components/modal', component: ModalPage },
+      },
+      { name: 'Confirm dialog', summary: 'Guards a destructive action.' },
+      { name: 'Drawer', summary: 'Record detail beside the list.' },
+      { name: 'Toast', summary: 'Reports the result of an action.' },
+      { name: 'Tooltip', summary: 'Names a control on hover or focus.' },
+    ],
+  },
+  {
+    name: 'Feedback',
+    entries: [
+      { name: 'Banner', summary: 'States a problem with the whole page.' },
+      { name: 'Empty state', summary: 'Says what belongs in an empty list.' },
+      { name: 'Error state', summary: 'Says what failed, with a trace ID.' },
+      { name: 'Skeleton', summary: 'Holds the layout while data loads.' },
+    ],
+  },
+  {
+    name: 'Layout',
+    entries: [
+      { name: 'App shell', summary: 'Sidebar, top bar and page header.' },
+      { name: 'Panel', summary: 'Groups related content in a box.' },
+      { name: 'Tabs', summary: 'Switches between views of one record.' },
+      { name: 'Breadcrumb', summary: 'Shows where the page sits.' },
+    ],
+  },
+];

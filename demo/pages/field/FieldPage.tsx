@@ -1,0 +1,100 @@
+import { CodeBlock } from '../../ui/CodeBlock';
+import { Example } from '../../ui/Example';
+import { PropsTable } from '../../ui/PropsTable';
+import { Messages } from './demos/Messages';
+import messagesCode from './demos/Messages.tsx?raw';
+import { Validation } from './demos/Validation';
+import validationCode from './demos/Validation.tsx?raw';
+
+export function FieldPage() {
+  return (
+    <>
+      <h1>Field</h1>
+      <p className="lead">
+        A label, help text and error message for one control.
+      </p>
+      <CodeBlock code="import { Field } from 'cledger';" />
+
+      <section>
+        <h2>When to use</h2>
+        <ul className="guidance">
+          <li>Wrap every Input or Select in a form with it.</li>
+          <li>Say what is wrong in the error, and how to fix it.</li>
+          <li>Use a warning when the form can still be saved.</li>
+          <li>
+            Check a value when the person leaves the field, then on every
+            change.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Examples</h2>
+        <div className="examples">
+          <Example
+            layout="stack"
+            title="Messages"
+            description="Help, error and warning."
+            code={messagesCode}
+          >
+            <Messages />
+          </Example>
+          <Example
+            layout="stack"
+            title="Validation"
+            description="Click into the field and out again to see the error, then fix it."
+            code={validationCode}
+          >
+            <Validation />
+          </Example>
+        </div>
+      </section>
+
+      <section>
+        <h2>Options</h2>
+        <PropsTable
+          rows={[
+            {
+              name: 'label',
+              type: 'ReactNode',
+              description: 'Names the control.',
+            },
+            {
+              name: 'children',
+              type: 'ReactNode',
+              description: 'One Input or Select.',
+            },
+            {
+              name: 'help',
+              type: 'ReactNode',
+              description:
+                'Guidance below the control. An error or warning replaces it.',
+            },
+            {
+              name: 'error',
+              type: 'ReactNode',
+              description: 'What is wrong. Marks the control as invalid.',
+            },
+            {
+              name: 'warning',
+              type: 'ReactNode',
+              description: 'A problem that doesn’t stop the form from saving.',
+            },
+            {
+              name: 'required',
+              type: 'boolean',
+              defaultValue: 'false',
+              description:
+                'Shows the “Required” marker. The form does the checking.',
+            },
+            {
+              name: 'className',
+              type: 'string',
+              description: 'Applies to the whole field, for setting its width.',
+            },
+          ]}
+        />
+      </section>
+    </>
+  );
+}

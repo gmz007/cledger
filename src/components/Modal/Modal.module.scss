@@ -1,0 +1,96 @@
+@use '../focus' as *;
+
+.scrim,
+.viewport {
+  position: fixed;
+  inset: 0;
+  z-index: var(--cl-layer-modal);
+}
+
+.scrim {
+  background: var(--cl-scrim);
+}
+
+// Scrolls as a whole, so a long modal stays reachable on a short screen.
+.viewport {
+  box-sizing: border-box;
+  padding: min(132px, 12vh) 16px 16px;
+  overflow-y: auto;
+}
+
+.modal {
+  box-sizing: border-box;
+  max-width: 520px;
+  margin: 0 auto;
+  border: 1px solid var(--cl-modal-border);
+  outline: none;
+  background: var(--cl-surface);
+  box-shadow: var(--cl-shadow-modal);
+  color: var(--cl-ink);
+  font: 400 12.5px/1.5 var(--cl-font-sans);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--cl-panel-border);
+}
+
+.title {
+  margin: 0;
+  font: 600 14.5px/1.3 var(--cl-font-sans);
+}
+
+.description {
+  margin: 4px 0 0;
+  color: var(--cl-muted);
+  font: 400 11.5px/1.4 var(--cl-font-sans);
+}
+
+.close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  // Lines the mark up with the padding while keeping a full-size target.
+  margin: -5px -8px -5px 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--cl-radius-control);
+  background: none;
+  color: var(--cl-muted);
+  font: 400 14px var(--cl-font-sans);
+  cursor: pointer;
+  transition: background-color var(--cl-transition);
+
+  &:hover {
+    background: var(--cl-control-hover);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// A form usually wraps all the fields, so it spaces them the same way.
+.body,
+.body > form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.body {
+  padding: 20px;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--cl-panel-border);
+  background: var(--cl-page);
+}

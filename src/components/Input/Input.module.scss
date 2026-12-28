@@ -1,0 +1,67 @@
+@use '../control' as *;
+@use '../focus' as *;
+
+// The box is drawn here, so that the note sits inside it beside the value.
+.box {
+  @include control;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  cursor: text;
+}
+
+.success,
+.success:hover {
+  border-color: var(--cl-success);
+}
+
+.box:has([data-invalid]) {
+  @include control-invalid;
+}
+
+.box:has(.input:focus) {
+  @include focus-ring;
+}
+
+.box:has(.input:disabled) {
+  @include control-disabled;
+}
+
+.input {
+  box-sizing: border-box;
+  flex: 1;
+  align-self: stretch;
+  // Keeps some of the value in view beside a long note.
+  min-width: 40%;
+  margin: 0;
+  // The input holds the padding, so that a click on it lands in the input.
+  padding: 0 10px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+
+  &::placeholder {
+    color: var(--cl-faint);
+    opacity: 1;
+  }
+
+  &:disabled {
+    cursor: inherit;
+  }
+}
+
+.mono {
+  font-family: var(--cl-font-mono);
+}
+
+.note {
+  padding-right: 10px;
+  overflow: hidden;
+  color: var(--cl-success);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

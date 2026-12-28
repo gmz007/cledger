@@ -1,0 +1,159 @@
+import { CodeBlock } from '../../ui/CodeBlock';
+import { Example } from '../../ui/Example';
+import { PropsTable } from '../../ui/PropsTable';
+import { Selection } from './demos/Selection';
+import selectionCode from './demos/Selection.tsx?raw';
+import { Compact } from './demos/Compact';
+import compactCode from './demos/Compact.tsx?raw';
+import { Empty } from './demos/Empty';
+import emptyCode from './demos/Empty.tsx?raw';
+
+export function TablePage() {
+  return (
+    <>
+      <h1>Table</h1>
+      <p className="lead">Dense rows with sorting and selection.</p>
+      <CodeBlock code="import { Table } from 'cledger';" />
+
+      <section>
+        <h2>When to use</h2>
+        <ul className="guidance">
+          <li>Use it for records that people scan and compare.</li>
+          <li>Use compact for logs and other long lists of single lines.</li>
+          <li>
+            Put the ID under the name with secondary, and use mono for numbers.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Examples</h2>
+        <div className="examples">
+          <Example
+            layout="full"
+            title="Sorting and selection"
+            description="Click Account or Seats to sort. Shift+click a checkbox to select a range."
+            code={selectionCode}
+          >
+            <Selection />
+          </Example>
+          <Example
+            layout="full"
+            title="Compact, with a fixed header"
+            description="The rows scroll under the header."
+            code={compactCode}
+          >
+            <Compact />
+          </Example>
+          <Example
+            layout="full"
+            title="Empty"
+            description="Say what belongs here and how to add it."
+            code={emptyCode}
+          >
+            <Empty />
+          </Example>
+        </div>
+      </section>
+
+      <section>
+        <h2>Options</h2>
+        <h3 className="options-name">Table</h3>
+        <PropsTable
+          rows={[
+            {
+              name: 'label',
+              type: 'string',
+              description: 'Names the table for screen readers.',
+            },
+            {
+              name: 'columns',
+              type: 'TableColumn[]',
+              description: 'What to show, in order.',
+            },
+            { name: 'data', type: 'Row[]', description: 'The records.' },
+            {
+              name: 'rowKey',
+              type: '(row) => string',
+              description: 'Returns a unique key for a row.',
+            },
+            {
+              name: 'density',
+              type: "'default' | 'compact'",
+              defaultValue: "'default'",
+              description:
+                'Row height: 43px or 37px, and 51px with a second line.',
+            },
+            {
+              name: 'maxHeight',
+              type: 'number | string',
+              description: 'Limits the height and keeps the header in view.',
+            },
+            {
+              name: 'empty',
+              type: 'ReactNode',
+              defaultValue: "'No records'",
+              description: 'Shown when there are no rows.',
+            },
+            {
+              name: 'selectedKeys',
+              type: 'string[]',
+              description: 'The selected rows. Adds the checkboxes.',
+            },
+            {
+              name: 'onSelectionChange',
+              type: '(keys) => void',
+              description: 'Runs when the selection changes.',
+            },
+          ]}
+        />
+        <h3 className="options-name">Column</h3>
+        <PropsTable
+          rows={[
+            {
+              name: 'key',
+              type: 'string',
+              description:
+                'The property to show. Anything but text and numbers needs render.',
+            },
+            {
+              name: 'title',
+              type: 'string',
+              description: 'The column header.',
+            },
+            {
+              name: 'render',
+              type: '(row) => ReactNode',
+              description: 'Shows something other than the plain value.',
+            },
+            {
+              name: 'secondary',
+              type: '(row) => ReactNode',
+              description: 'A smaller second line, such as an ID.',
+            },
+            {
+              name: 'compare',
+              type: '(a, b) => number',
+              description: 'Orders two rows, and makes the column sortable.',
+            },
+            {
+              name: 'mono',
+              type: 'boolean',
+              defaultValue: 'false',
+              description: 'Uses the monospaced font.',
+            },
+            {
+              name: 'width',
+              type: 'number | string',
+              description: 'Any CSS width. Other columns share the rest.',
+            },
+          ]}
+        />
+        <p>
+          Missing values show as a dash. Long values are cut off and shown in
+          full on hover.
+        </p>
+      </section>
+    </>
+  );
+}

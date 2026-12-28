@@ -1,0 +1,111 @@
+import { useState, type ReactNode } from 'react';
+import { expect, test } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-react';
+import { Button, Field, Input, Modal, Select } from 'cledger';
+import { expectAccessible } from '../../test/accessibility.js';
+
+function Example({ children }: { children?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open</Button>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Change plan"
+        description="3 accounts affected"
+        footer={<Button onClick={() => setOpen(false)}>Cancel</Button>}
+      >
+        {children}
+      </Modal>
+    </>
+  );
+}
+
+const form = (
+  <>
+    <Field label="Plan">
+      <Select options={[{ value: 'growth', label: 'Growth' }]} />
+    </Field>
+    <Field label="Reason">
+      <Input />
+    </Field>
+  </>
+);
+
+test('is named and described, and focuses the first field', async () => {
+  const screen = await render(<Example>{form}</Example>);
+
+  await screen.getByRole('button', { name: 'Open' }).click();
+
+  const modal = screen.getByRole('dialog', { name: 'Change plan' });
+  await expect
+    .element(modal)
+    .toHaveAccessibleDescription('3 accounts affected');
+  await expect.element(screen.getByRole('combobox')).toHaveFocus();
+  await expectAccessible();
+});
+
+test('focuses the modal itself when it has no fields', async () => {
+  const screen = await render(<Example>Nothing to fill in.</Example>);
+
+  await screen.getByRole('button', { name: 'Open' }).click();
+
+  await expect.element(screen.getByRole('dialog')).toHaveFocus();
+});
+
+test('keeps Tab inside', async () => {
+  const screen = await render(<Example>{form}</Example>);
+  await screen.getByRole('button', { name: 'Open' }).click();
+  const modal = screen.getByRole('dialog');
+  await expect.element(screen.getByRole('combobox')).toHaveFocus();
+
+  for (let press = 0; press < 6; press++) {
+    await userEvent.tab();
+    await expect
+      .poll(() => modal.element().contains(document.activeElement))
+      .toBe(true);
+  }
+});
+
+test('Escape closes an open select first, then the modal', async () => {
+  const screen = await render(<Example>{form}</Example>);
+  const opener = screen.getByRole('button', { name: 'Open' });
+  await opener.click();
+  await screen.getByRole('combobox').click();
+  // Clicking it proves the list sits above the modal.
+  await screen.getByRole('option', { name: 'Growth' }).click();
+  await screen.getByRole('combobox').click();
+  await expect.element(screen.getByRole('listbox')).toBeVisible();
+
+  await userEvent.keyboard('{Escape}');
+  await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+  await expect.element(screen.getByRole('dialog')).toBeVisible();
+
+  await userEvent.keyboard('{Escape}');
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+  await expect.element(opener).toHaveFocus();
+});
+
+test('closes from the close button', async () => {
+  const screen = await render(<Example>{form}</Example>);
+  await screen.getByRole('button', { name: 'Open' }).click();
+
+  await screen.getByRole('button', { name: 'Close' }).click();
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('closes on a click outside', async () => {
+  const screen = await render(<Example>{form}</Example>);
+  await screen.getByRole('button', { name: 'Open' }).click();
+  await expect.element(screen.getByRole('dialog')).toBeVisible();
+
+  await userEvent.click(document.body, {
+    position: { x: 5, y: 5 },
+    force: true,
+  });
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+});

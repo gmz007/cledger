@@ -1,0 +1,63 @@
+@use '../focus' as *;
+
+.checkbox {
+  appearance: none;
+  box-sizing: border-box;
+  position: relative;
+  display: block;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  border: 1px solid var(--cl-floating-border);
+  border-radius: 2px;
+  background: var(--cl-surface);
+  cursor: pointer;
+  transition:
+    background-color var(--cl-transition),
+    border-color var(--cl-transition),
+    box-shadow var(--cl-transition);
+
+  // Grows the clickable area to 28px.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -8.5px;
+  }
+
+  &:hover {
+    border-color: var(--cl-faint);
+  }
+
+  &:checked {
+    border-color: var(--cl-accent);
+    background: var(--cl-accent);
+  }
+
+  &:indeterminate {
+    border-color: var(--cl-accent);
+    background: linear-gradient(var(--cl-accent), var(--cl-accent)) center / 7px
+      2px no-repeat var(--cl-surface);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    border-color: var(--cl-panel-border);
+    background: var(--cl-control-disabled);
+    cursor: not-allowed;
+  }
+
+  // Still shows that it is on.
+  &:disabled:checked {
+    background: var(--cl-disabled);
+  }
+}
+
+// High-contrast mode removes backgrounds, so fall back to the browser's own.
+@media (forced-colors: active) {
+  .checkbox {
+    appearance: auto;
+  }
+}

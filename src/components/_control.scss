@@ -1,0 +1,33 @@
+// The box shared by every control that holds a value. States come from the
+// attributes Base UI sets, including data-invalid from a surrounding Field.
+@mixin control {
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--cl-control-border);
+  border-radius: var(--cl-radius-control);
+  background: var(--cl-surface);
+  color: var(--cl-ink);
+  font: 400 12px var(--cl-font-sans);
+  transition:
+    background-color var(--cl-transition),
+    border-color var(--cl-transition),
+    box-shadow var(--cl-transition);
+
+  &:hover {
+    border-color: var(--cl-faint);
+  }
+}
+
+@mixin control-invalid {
+  border-color: var(--cl-danger);
+  box-shadow: var(--cl-error-ring);
+}
+
+@mixin control-disabled {
+  border-color: var(--cl-panel-border);
+  background: var(--cl-control-disabled);
+  color: var(--cl-disabled);
+  cursor: not-allowed;
+}

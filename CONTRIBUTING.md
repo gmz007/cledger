@@ -1,0 +1,31 @@
+# Contributing
+
+## Commands
+
+| Command                 | What it does                                               |
+| ----------------------- | ---------------------------------------------------------- |
+| `npm run dev`           | Runs the documentation site                                |
+| `npm test`              | Runs the tests in Chromium                                 |
+| `npm run lint`          | Checks code and formatting                                 |
+| `npm run format`        | Fixes formatting                                           |
+| `npm run typecheck`     | Checks types                                               |
+| `npm run check:package` | Checks the types of the built package, as an app sees them |
+| `npm run build`         | Builds the library into `dist/`                            |
+| `npm run build:demo`    | Builds the documentation site to `demo-dist/`              |
+
+The tests need a browser. Run `npx playwright install chromium` once to install it.
+
+## Adding a component
+
+1. Create a folder in `src/components/` for the component, its styles and its tests.
+2. Export the component and its types from `src/index.ts`.
+3. Add a page in `demo/pages/` and register it in `demo/catalog.ts`.
+
+## Commits and releases
+
+Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org). When a change reaches `main`, [semantic-release](https://semantic-release.gitbook.io) uses them to choose the version and publish a GitHub release:
+
+- `fix:` raises the patch version.
+- `feat:` raises the minor version.
+- A breaking change, such as `feat!:`, also raises the minor version until 1.0.
+- Other types, such as `docs:` and `test:`, don't create a release.

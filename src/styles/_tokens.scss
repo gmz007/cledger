@@ -1,0 +1,86 @@
+// The Ledger design values. Every component takes its colours, type and
+// spacing from here.
+
+:root {
+  // Text
+  --cl-ink: #1f2733;
+  --cl-body: #3a4048;
+  --cl-secondary: #5b6575;
+  // Darker than the design's #7b8494, which is too faint for small text.
+  --cl-muted: #666f7d;
+  // Placeholders and empty-value dashes only: too faint for anything else.
+  --cl-faint: #9aa2ae;
+  --cl-disabled: #a9b0ba;
+
+  // Interactive
+  --cl-accent: #4a6f99;
+  --cl-accent-hover: #3f5f83;
+  --cl-accent-active: #35506e;
+  --cl-on-accent: #ffffff;
+
+  // Status
+  --cl-success: #4a7c59;
+  --cl-success-tint: #f2f7f3;
+  --cl-success-border: #cfe0d4;
+  --cl-info-tint: #f4f7fa;
+  --cl-info-border: #cfdae6;
+  --cl-warning: #8a6a2f;
+  --cl-warning-tint: #faf7f0;
+  --cl-warning-border: #e3d9c4;
+  --cl-danger: #a4573c;
+  --cl-danger-tint: #fbf7f5;
+  --cl-danger-border: #e6d3cc;
+  --cl-destructive-border: #d9b6ab;
+  --cl-destructive-hover: #fdf6f4;
+  --cl-destructive-hover-border: #c48f80;
+
+  // Surfaces
+  --cl-chrome: #2a2d33;
+  --cl-page: #fbfbfc;
+  --cl-surface: #ffffff;
+  --cl-subdued: #f7f8fa;
+  --cl-row-hover: #f7f9fc;
+  --cl-row-selected: #eef2fa;
+  --cl-scrim: rgb(26 31 38 / 42%);
+
+  // Lines
+  --cl-panel-border: #e3e5e9;
+  --cl-divider: #eef0f3;
+  --cl-control-border: #d4d8df;
+  --cl-floating-border: #c3c9d2;
+  --cl-modal-border: #b9bfc9;
+
+  // Neutral control states
+  --cl-control-hover: #f4f5f7;
+  --cl-control-hover-border: #b9bfc9;
+  --cl-control-active: #eceef1;
+  --cl-control-active-border: #a8afba;
+  --cl-control-disabled: #f4f5f7;
+
+  // Type
+  --cl-font-sans: 'Libre Franklin', system-ui, sans-serif;
+  --cl-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --cl-radius-control: 3px;
+  --cl-focus-ring: 0 0 0 2px rgb(74 111 153 / 22%);
+  // For solid fills, beside which the normal ring is hard to see.
+  --cl-focus-ring-strong: 0 0 0 2px rgb(74 111 153 / 30%);
+  --cl-error-ring: 0 0 0 2px rgb(164 87 60 / 16%);
+  --cl-transition: 120ms ease;
+
+  // Only things that float cast a shadow.
+  --cl-shadow-floating:
+    0 1px 2px rgb(31 39 51 / 10%), 0 12px 28px -6px rgb(31 39 51 / 28%);
+  --cl-shadow-modal:
+    0 2px 4px rgb(31 39 51 / 12%), 0 24px 56px -12px rgb(31 39 51 / 42%);
+
+  // A modal covers the page, but a dropdown opened inside it sits above it.
+  --cl-layer-modal: 25;
+  --cl-layer-dropdown: 30;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --cl-transition: 0ms;
+  }
+}

@@ -1,0 +1,50 @@
+# cledger
+
+A React component library for dense, data-heavy interfaces such as admin dashboards and internal tools. It ships one consistent design, so components look right without theming or setup.
+
+> cledger is in early development. Component APIs may change between minor versions until 1.0.
+
+## Features
+
+- **Ready to use.** Import one stylesheet, with fonts included, and start building.
+- **Accessible.** Components support keyboard navigation, focus management and screen readers.
+- **Typed.** Written in TypeScript, with type definitions included.
+- **Built for data.** Compact controls, and tables with sorting and row selection.
+
+Available components: Button, Field, Input, Modal, Select and Table.
+
+## Getting started
+
+cledger requires React 18 or 19 and a bundler that supports CSS imports, such as Vite or Next.js. It is not on npm yet, so install it from GitHub:
+
+```sh
+npm install --allow-git=root git+https://github.com/gmz007/cledger.git#v0.1.0
+```
+
+Newer versions are listed under [Releases](https://github.com/gmz007/cledger/releases). npm 12 and later need the `--allow-git` flag to install from GitHub.
+
+Import the stylesheet once, then use the components:
+
+```tsx
+import { Button } from 'cledger';
+import 'cledger/styles.css';
+
+export function SaveBar() {
+  return <Button variant="primary">Save changes</Button>;
+}
+```
+
+## Architecture
+
+- **Components** (`src/components`) are React components styled with SCSS modules. [Base UI](https://base-ui.com) provides the behavior of the form controls and modal.
+- **Design tokens** (`src/styles`) define the shared colors, typography and shadows as CSS variables.
+- **Documentation site** (`demo`) shows each component with live examples and its options. It is not part of the package.
+
+## Development
+
+```sh
+npm install
+npm run dev
+```
+
+This starts the documentation site. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, checks and commit conventions.

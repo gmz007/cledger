@@ -1,0 +1,108 @@
+@use '../focus' as *;
+
+.button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid;
+  border-radius: var(--cl-radius-control);
+  font: 500 12px var(--cl-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--cl-transition),
+    border-color var(--cl-transition),
+    color var(--cl-transition),
+    box-shadow var(--cl-transition);
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.primary {
+  border-color: var(--cl-accent);
+  background: var(--cl-accent);
+  color: var(--cl-on-accent);
+
+  &:hover {
+    border-color: var(--cl-accent-hover);
+    background: var(--cl-accent-hover);
+  }
+
+  &:active {
+    border-color: var(--cl-accent-active);
+    background: var(--cl-accent-active);
+  }
+}
+
+.secondary {
+  border-color: var(--cl-control-border);
+  background: var(--cl-surface);
+  color: var(--cl-body);
+
+  &:hover {
+    border-color: var(--cl-control-hover-border);
+    background: var(--cl-control-hover);
+  }
+
+  &:active {
+    border-color: var(--cl-control-active-border);
+    background: var(--cl-control-active);
+  }
+}
+
+.destructive {
+  border-color: var(--cl-destructive-border);
+  background: var(--cl-surface);
+  color: var(--cl-danger);
+
+  &:hover {
+    border-color: var(--cl-destructive-hover-border);
+    background: var(--cl-destructive-hover);
+  }
+}
+
+.primary,
+.secondary,
+.destructive {
+  &:disabled {
+    border-color: var(--cl-control-border);
+    background: var(--cl-control-disabled);
+    color: var(--cl-disabled);
+  }
+}
+
+.secondary:disabled {
+  border-color: var(--cl-panel-border);
+}
+
+.text {
+  padding: 0 4px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--cl-accent);
+  font-weight: 400;
+
+  &:hover {
+    color: var(--cl-accent-active);
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    color: var(--cl-disabled);
+    text-decoration: none;
+  }
+}
+
+.button:focus-visible {
+  @include focus-ring;
+}
+
+.primary:focus-visible {
+  @include focus-ring(var(--cl-focus-ring-strong));
+}

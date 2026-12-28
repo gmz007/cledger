@@ -1,0 +1,45 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--cl-body);
+  font: 500 11.5px var(--cl-font-sans);
+
+  .field:has([data-disabled]) & {
+    color: var(--cl-disabled);
+  }
+}
+
+.required {
+  color: var(--cl-danger);
+  font: 500 10.5px var(--cl-font-mono);
+  text-transform: uppercase;
+}
+
+.help,
+.error,
+.warning {
+  margin: 0;
+  font: 400 11px/1.4 var(--cl-font-sans);
+}
+
+.help {
+  color: var(--cl-muted);
+}
+
+.error {
+  color: var(--cl-danger);
+}
+
+.warning {
+  color: var(--cl-warning);
+}
