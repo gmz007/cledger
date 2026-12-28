@@ -11,12 +11,15 @@
 .tile {
   // One row when there are 720px, and otherwise two to a row: the difference is
   // made so large that the clamp ends up at one end or the other. A container
-  // query would do, but it would take away the width the content gives.
+  // query would do, but it would take away the width the content gives. A tile
+  // whose number doesn't fit gets a row of its own.
   flex: 1 1 clamp(0px, (720px - 100%) * 999, 50% - 1px);
   box-sizing: border-box;
-  min-width: 0;
+  max-width: 100%;
   padding: 12px 16px;
   background: var(--cl-surface);
+  // Unlike `anywhere`, this doesn't count as a way to fit.
+  overflow-wrap: break-word;
 }
 
 .label {

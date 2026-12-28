@@ -1,0 +1,16 @@
+// For components that hold whatever an app puts in them.
+
+// The look of text placed straight inside.
+@mixin content-text {
+  color: var(--cl-ink);
+  font: 400 12.5px/1.5 var(--cl-font-sans);
+  overflow-wrap: break-word;
+}
+
+// The space between fields. A form usually wraps all of them, so give it to the
+// form as well.
+@mixin stacked-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

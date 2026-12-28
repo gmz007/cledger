@@ -1,3 +1,4 @@
+@use '../content' as *;
 @use 'breakpoint' as *;
 
 .shell {
@@ -64,6 +65,7 @@
   gap: 20px;
   flex: 1;
   padding: 20px 24px 24px;
+  @include content-text;
 
   // It only takes focus from the skip button, not from the Tab key.
   &:focus {

@@ -33,6 +33,13 @@
   }
 }
 
+// High-contrast mode gives every page the same colour.
+@media (forced-colors: active) {
+  .pages .current {
+    border-width: 2px;
+  }
+}
+
 .gap {
   min-width: 28px;
   color: var(--cl-muted);

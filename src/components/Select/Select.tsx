@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { classNames } from '../classNames.js';
+import { showFullText } from '../showFullText.js';
 import styles from './Select.module.scss';
 import { useSelectBlur } from './useSelectBlur.js';
 
@@ -105,7 +106,11 @@ function SelectWithRef<Value extends string>(
         }}
         {...props}
       >
-        <BaseSelect.Value className={styles.value} placeholder={placeholder} />
+        <BaseSelect.Value
+          className={styles.value}
+          onMouseEnter={showFullText}
+          placeholder={placeholder}
+        />
         <BaseSelect.Icon className={styles.caret}>▾</BaseSelect.Icon>
       </BaseSelect.Trigger>
       <BaseSelect.Portal>

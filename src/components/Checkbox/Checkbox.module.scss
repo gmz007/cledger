@@ -12,6 +12,7 @@
   gap: 8px;
   color: var(--cl-body);
   font: 400 12px/1.5 var(--cl-font-sans);
+  overflow-wrap: anywhere;
   cursor: pointer;
 
   &:has(:disabled) {

@@ -149,7 +149,7 @@
   @include collapsed {
     position: absolute;
     left: calc(100% + 13px);
-    padding: 3px 9px;
+    padding: 4px 10px;
     // Invisible normally. High-contrast mode shows it.
     border: 1px solid transparent;
     border-radius: var(--cl-radius-control);

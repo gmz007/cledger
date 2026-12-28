@@ -1,3 +1,4 @@
+@use '../content' as *;
 @use '../focus' as *;
 
 .scrim,
@@ -43,8 +44,7 @@
   outline: none;
   background: var(--cl-surface);
   box-shadow: var(--cl-shadow-modal);
-  color: var(--cl-ink);
-  font: 400 12.5px/1.5 var(--cl-font-sans);
+  @include content-text;
 }
 
 .confirm .popup {
@@ -96,6 +96,7 @@
 .heading {
   display: flex;
   flex-direction: column;
+  overflow-wrap: anywhere;
 }
 
 .title {
@@ -144,12 +145,9 @@
   }
 }
 
-// A form usually wraps all the fields, so it spaces them the same way.
 .body,
 .body > form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  @include stacked-fields;
 }
 
 .body {
@@ -158,6 +156,7 @@
 
 .footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
   padding: 14px 20px;

@@ -1,6 +1,15 @@
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-react';
-import { Button, Pagination, Panel, Table } from 'cledger';
+import {
+  Button,
+  Field,
+  Input,
+  Modal,
+  Pagination,
+  Panel,
+  Table,
+  Tabs,
+} from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
 test('is a region named after its title', async () => {
@@ -67,4 +76,69 @@ test('has a header of the same height with and without buttons', async () => {
     .elements()
     .map((title) => title.parentElement!.getBoundingClientRect().height);
   expect(heights).toEqual([43, 43, 43]);
+});
+
+test('shows text and spaces the fields of a form as Modal and Tabs do', async () => {
+  const content = (
+    <>
+      <span>Plain text</span>
+      <form>
+        <Field label="Name">
+          <Input />
+        </Field>
+        <Field label="Email">
+          <Input />
+        </Field>
+      </form>
+    </>
+  );
+  const screen = await render(
+    <>
+      <Panel>{content}</Panel>
+      <Tabs label="Account" items={[{ value: 'a', label: 'A', content }]} />
+      <Modal open onClose={() => {}} title="Account">
+        {content}
+      </Modal>
+    </>,
+  );
+  await expect.element(screen.getByRole('dialog')).toBeVisible();
+
+  const looks = [...document.querySelectorAll('form')].map((form) => {
+    const text = getComputedStyle(form.previousElementSibling!);
+    const [name, email] = form.children;
+    return {
+      color: text.color,
+      font: text.font,
+      gap: Math.round(
+        email!.getBoundingClientRect().top -
+          name!.getBoundingClientRect().bottom,
+      ),
+    };
+  });
+  expect(looks).toHaveLength(3);
+  expect(looks[0]!.gap).toBe(16);
+  expect(looks[1]).toEqual(looks[0]);
+  expect(looks[2]).toEqual(looks[0]);
+});
+
+test('keeps a long name and several buttons inside', async () => {
+  const name = 'reconciliation_export_2026_09_halliwell_freight_final.csv';
+  const screen = await render(
+    <div style={{ width: 300 }}>
+      <Panel
+        title={name}
+        extra={
+          <>
+            <Button>Contact the card issuer</Button>
+            <Button>Try the payment again</Button>
+          </>
+        }
+      >
+        {name}
+      </Panel>
+    </div>,
+  );
+  const panel = screen.getByRole('region').element();
+
+  expect(panel.scrollWidth).toBe(panel.clientWidth);
 });

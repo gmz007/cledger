@@ -153,7 +153,9 @@ export function Table<Row>({
           aria-label="Actions for the selected rows"
           disabled={selected.size === 0}
         >
-          <span className={styles.selectedCount}>{selected.size} selected</span>
+          <span className={styles.selectedCount}>
+            {selected.size.toLocaleString('en-US')} selected
+          </span>
           {selectionActions}
         </fieldset>
       )}
@@ -284,7 +286,7 @@ function HeaderCell(props: {
   const { title, hideTitle, width, sortable, direction, onSort } = props;
   if (!sortable) {
     return (
-      <th scope="col" style={{ width }}>
+      <th scope="col" style={{ width }} onMouseEnter={showFullText}>
         {hideTitle ? <span className={styles.srOnly}>{title}</span> : title}
       </th>
     );
@@ -296,7 +298,9 @@ function HeaderCell(props: {
         className={classNames(styles.sort, direction !== null && styles.sorted)}
         onClick={onSort}
       >
-        {title}
+        <span className={styles.sortTitle} onMouseEnter={showFullText}>
+          {title}
+        </span>
         <span className={styles.caret} aria-hidden="true">
           {direction === null ? '↕' : direction === 'ascending' ? '↑' : '↓'}
         </span>

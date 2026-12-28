@@ -4,6 +4,7 @@
   gap: 6px;
   width: 100%;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .label {
@@ -20,9 +21,15 @@
 }
 
 .required {
+  flex: none;
   color: var(--cl-danger);
   font: 500 10.5px var(--cl-font-mono);
   text-transform: uppercase;
+}
+
+// Takes it out of the layout, where it would leave a gap.
+.errorArea:empty {
+  position: absolute;
 }
 
 .help,

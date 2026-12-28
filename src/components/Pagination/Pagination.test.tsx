@@ -38,6 +38,14 @@ test('moves between pages and says which records are shown', async () => {
   await expectAccessible(screen.container);
 });
 
+test('writes the page numbers as it writes the counts', async () => {
+  const screen = await render(<Accounts total={24000} />);
+
+  await expect
+    .element(screen.getByRole('button', { name: 'Page 2,000' }))
+    .toMatchTextContent('2,000');
+});
+
 test('has nowhere to go without records', async () => {
   const screen = await render(<Accounts total={0} />);
 

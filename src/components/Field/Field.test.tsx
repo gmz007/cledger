@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { expect, test } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Field, Input, Select } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
@@ -113,4 +115,55 @@ test('a disabled fieldset greys out the controls and their labels', async () => 
   ]) {
     await expect.poll(() => colorOf(part.element())).toBe(disabled);
   }
+});
+
+test('has an error read out once, when it appears', async () => {
+  function Email() {
+    const [value, setValue] = useState('');
+    return (
+      <Field
+        label="Work email"
+        error={value && !value.includes('@') && 'Enter a full email address.'}
+      >
+        <Input
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+        />
+      </Field>
+    );
+  }
+  const screen = await render(<Email />);
+  // Screen readers read out what is added to this part of the page.
+  const announcer = screen.container.querySelector('[aria-live=polite]')!;
+  const announced: string[] = [];
+  new MutationObserver((changes) => {
+    announced.push(...changes.map(() => announcer.textContent!));
+  }).observe(announcer, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+
+  await screen.getByRole('textbox').fill('o');
+  await expect
+    .element(screen.getByText('Enter a full email address.'))
+    .toBeVisible();
+  await userEvent.type(screen.getByRole('textbox'), 'ps');
+
+  await expect.element(screen.getByRole('textbox')).toHaveValue('ops');
+  expect(announced).toEqual(['Enter a full email address.']);
+});
+
+test('leaves no gap where an error would be', async () => {
+  const screen = await render(
+    <Field label="Work email">
+      <Input />
+    </Field>,
+  );
+  const input = screen.getByRole('textbox').element().parentElement!;
+  const field = input.parentElement!;
+
+  expect(field.getBoundingClientRect().bottom).toBe(
+    input.getBoundingClientRect().bottom,
+  );
 });

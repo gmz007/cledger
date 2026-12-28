@@ -224,3 +224,19 @@ test('stops a form from being submitted without a required choice', async () => 
   await screen.getByRole('button', { name: 'Save' }).click();
   await expect.poll(() => onSubmit.mock.calls.length).toBe(1);
 });
+
+test('shows a choice that is cut off in full on hover', async () => {
+  const label = 'Enterprise, billed once a year in advance';
+  const screen = await render(
+    <div style={{ width: 160 }}>
+      <Select
+        aria-label="Plan"
+        options={[{ value: 'enterprise', label }]}
+        defaultValue="enterprise"
+      />
+    </div>,
+  );
+
+  await screen.getByText(label).hover();
+  await expect.element(screen.getByText(label)).toHaveAttribute('title', label);
+});

@@ -52,3 +52,23 @@ test('has a width in a parent that is as wide as its content', async () => {
   const list = screen.container.querySelector('dl')!;
   expect(list.getBoundingClientRect().width).toBeGreaterThan(200);
 });
+
+test('gives a number that does not fit a row of its own', async () => {
+  const screen = await render(
+    <div style={{ width: 311 }}>
+      <StatTiles
+        items={[
+          { label: 'Revenue', value: '$12,345,678.90' },
+          { label: 'Accounts', value: '476' },
+          { label: 'Open tickets', value: '18' },
+        ]}
+      />
+    </div>,
+  );
+
+  const [revenue, accounts, tickets] = tops(screen.container);
+  expect(accounts).toBeGreaterThan(revenue!);
+  expect(tickets).toBe(accounts);
+  const value = screen.getByText('$12,345,678.90').element();
+  expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);
+});

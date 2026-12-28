@@ -180,6 +180,9 @@
   align-items: center;
   gap: 6px;
   height: 28px;
+  // As wide as the cell and the margins at most, so that a long title is cut off.
+  max-width: calc(100% + 8px);
+  box-sizing: border-box;
   margin: 0 -4px;
   padding: 0 4px;
   border: 0;
@@ -195,6 +198,11 @@
     outline: 2px solid var(--cl-accent);
     outline-offset: -2px;
   }
+}
+
+.sortTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pagination {
@@ -213,6 +221,9 @@
 }
 
 .caret {
+  // Until it has something to say, it gives up its space before the title does.
+  flex-shrink: 1000;
+  overflow: hidden;
   color: var(--cl-floating-border);
   opacity: 0;
 
@@ -222,6 +233,7 @@
   }
 
   .sorted & {
+    flex-shrink: 0;
     color: var(--cl-accent);
     opacity: 1;
   }
