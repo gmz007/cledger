@@ -22,7 +22,11 @@ import { SessionExpired } from './session/SessionExpired';
 import { SignIn } from './session/SignIn';
 import { sections } from './settings/settings';
 import { SettingsScreen } from './settings/SettingsScreen';
-import { focusPageIfLost, useOnChange } from './shared/pageFocus';
+import {
+  focusLinkAfterChange,
+  focusPageIfLost,
+  useOnChange,
+} from './shared/pageFocus';
 import { SupportScreen } from './support/SupportScreen';
 import { UsageScreen } from './usage/UsageScreen';
 import { canOpen, shortName } from './users/members';
@@ -87,8 +91,14 @@ export function Dashboard({ path }: { path: string }) {
       openedFrom.current = account && hrefOf('accounts', account.id);
     }
   });
-  const closeRecord = (list: ScreenId) =>
-    replaceAddress(openedFrom.current ?? hrefOf(list));
+  function closeRecord(list: ScreenId) {
+    if (openedFrom.current) {
+      focusLinkAfterChange(hrefOf(list, recordId));
+      replaceAddress(openedFrom.current);
+    } else {
+      replaceAddress(hrefOf(list));
+    }
+  }
 
   if (!signedIn) return <SignIn workspace={workspace} />;
   if (isExpired) return <SessionExpired workspace={workspace} />;

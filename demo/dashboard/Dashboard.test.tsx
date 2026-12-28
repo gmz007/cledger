@@ -115,6 +115,9 @@ test('returns from an invoice to the account it was opened from', async () => {
     )
     .toBeVisible();
 
+  const invoice = screen.getByRole('link', { name: 'INV-24141' });
+  await expect.element(invoice).toHaveFocus();
+
   // The invoice doesn't open again.
   const wentBack = new Promise((resolve) =>
     window.addEventListener('popstate', resolve, { once: true }),
@@ -122,6 +125,21 @@ test('returns from an invoice to the account it was opened from', async () => {
   window.history.back();
   await wentBack;
   expect(window.location.hash).toBe(hrefOf('accounts', 'ACC-3402'));
+});
+
+test('returns to the page of the account when it has no link to focus', async () => {
+  const screen = await renderDashboard('accounts/ACC-3402');
+
+  await userEvent.click(screen.getByRole('tab', { name: /^Tickets/ }));
+  await userEvent.click(screen.getByRole('link', { name: /^Card declined/ }));
+  await expect
+    .element(page.getByRole('dialog', { name: /^Card declined/ }))
+    .toBeVisible();
+  await userEvent.keyboard('{Escape}');
+  await expect
+    .element(screen.getByRole('button', { name: 'Delete account' }))
+    .toBeVisible();
+  await expect.element(screen.getByRole('main')).toHaveFocus();
 });
 
 test('gives a new account an ID that no deleted one had', () => {
