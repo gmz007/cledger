@@ -91,6 +91,10 @@ export function PanelPage() {
             },
           ]}
         />
+        <p>
+          With flush, a Table or Pagination goes straight into the panel. Wrap
+          anything else in a div, as the panel removes the border of its parts.
+        </p>
       </section>
     </>
   );

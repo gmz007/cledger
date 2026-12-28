@@ -27,6 +27,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  // Stays at the right without a title too.
+  margin-left: auto;
   color: var(--cl-muted);
   font: 400 11px/1.4 var(--cl-font-sans);
 }

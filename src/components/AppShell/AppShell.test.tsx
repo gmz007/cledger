@@ -77,6 +77,32 @@ test('lets the keyboard skip the navigation', async () => {
   await page.viewport(1280, 800);
   const screen = await render(<App />);
 
-  await userEvent.keyboard('{Tab}{Enter}');
+  await userEvent.keyboard('{Tab}');
+  const skip = screen.getByRole('button', { name: 'Skip to content' });
+  const { left, top } = skip.element().getBoundingClientRect();
+  // Nothing covers it.
+  expect(document.elementFromPoint(left + 5, top + 15)).toBe(skip.element());
+
+  await userEvent.keyboard('{Enter}');
   await expect.element(screen.getByRole('main')).toHaveFocus();
+});
+
+test('lets the page scroll to the end of a long collapsed sidebar', async () => {
+  await page.viewport(1000, 400);
+  const items = Array.from({ length: 21 }, (_, index) => ({
+    label: `Page ${index + 1}`,
+    href: `/${index + 1}`,
+    icon: 'P',
+  }));
+  const screen = await render(
+    <AppShell name="Meridian" navigation={[{ items }]}>
+      <div style={{ height: 3000 }} />
+    </AppShell>,
+  );
+
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  const last = screen.getByRole('link', { name: 'Page 21' }).element();
+  await expect
+    .poll(() => last.getBoundingClientRect().bottom)
+    .toBeLessThanOrEqual(400);
 });

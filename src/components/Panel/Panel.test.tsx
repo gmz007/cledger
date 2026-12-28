@@ -16,6 +16,14 @@ test('is a region named after its title', async () => {
   await expectAccessible(screen.container);
 });
 
+test('has no heading without a title', async () => {
+  const screen = await render(<Panel extra="30-day window">18,411</Panel>);
+
+  await expect.element(screen.getByText('30-day window')).toBeVisible();
+  expect(screen.container.querySelector('h2')).toBeNull();
+  await expectAccessible(screen.container);
+});
+
 test('draws one line around and between flush content', async () => {
   const screen = await render(
     <Panel title="Accounts" flush>

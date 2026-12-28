@@ -10,7 +10,8 @@ export interface PanelProps {
   danger?: boolean;
   /**
    * Takes the content to the edges, for a Table. A line divides each part from
-   * the next, so that filters can go above it and a Pagination below.
+   * the next, so that filters can go above it and a Pagination below. The
+   * parts lose their own border, so wrap anything else that has one in a div.
    */
   flush?: boolean;
   children: ReactNode;
@@ -26,12 +27,14 @@ export function Panel({ title, extra, danger, flush, children }: PanelProps) {
     >
       {(title || extra) && (
         <div className={styles.header}>
-          <h2
-            id={titleId}
-            className={classNames(styles.title, danger && styles.danger)}
-          >
-            {title}
-          </h2>
+          {title && (
+            <h2
+              id={titleId}
+              className={classNames(styles.title, danger && styles.danger)}
+            >
+              {title}
+            </h2>
+          )}
           {extra && <div className={styles.extra}>{extra}</div>}
         </div>
       )}

@@ -114,7 +114,7 @@ export function AppShellPage() {
         />
         <p>
           Skip to content, the first stop of the Tab key, moves past the
-          sidebar.
+          sidebar. The shell fills the window, so set the margin of body to 0.
         </p>
       </section>
     </>

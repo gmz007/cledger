@@ -16,7 +16,9 @@
 
   @include collapsed {
     padding: 16px 0;
-    // Scrolling would cut off the tooltips.
+    // Scrolling would cut off the tooltips. A sidebar taller than the window
+    // scrolls with the page instead.
+    max-height: none;
     overflow: visible;
   }
 }
@@ -147,7 +149,9 @@
   @include collapsed {
     position: absolute;
     left: calc(100% + 13px);
-    padding: 4px 10px;
+    padding: 3px 9px;
+    // Invisible normally. High-contrast mode shows it.
+    border: 1px solid transparent;
     border-radius: var(--cl-radius-control);
     background: var(--cl-ink);
     color: var(--cl-on-accent);
@@ -160,5 +164,13 @@
   .item:hover &,
   .item:focus-visible & {
     opacity: 1;
+  }
+}
+
+// High-contrast mode drops the background and shadow of the current page.
+@media (forced-colors: active) {
+  .item[aria-current]:not(:focus-visible) {
+    outline: 1px solid;
+    outline-offset: -1px;
   }
 }
