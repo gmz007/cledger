@@ -66,7 +66,8 @@ export function SubNavPage() {
             {
               name: 'children',
               type: 'ReactNode',
-              description: 'The section that is open.',
+              description:
+                'The section that is open, such as one or more Panels.',
             },
           ]}
         />

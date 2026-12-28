@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { afterEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { SubNav } from 'cledger';
+import { Panel, SubNav, Table } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
 const items = [
@@ -55,4 +55,31 @@ test('goes above the section in a narrow window', async () => {
   expect(menu.getBoundingClientRect().bottom).toBeLessThan(
     section.getBoundingClientRect().top,
   );
+});
+
+test('spaces out its panels and lets a wide table scroll', async () => {
+  await page.viewport(390, 800);
+  const screen = await render(
+    <SubNav label="Settings" items={items}>
+      <Panel title="Rotation">Every 90 days</Panel>
+      <Panel title="Keys" flush>
+        <Table
+          label="Keys"
+          columns={[
+            { key: 'name', title: 'Name', width: 400 },
+            { key: 'scopes', title: 'Scopes', width: 400 },
+          ]}
+          data={[{ name: 'Billing sync', scopes: 'accounts:read' }]}
+          rowKey={(key) => key.name}
+        />
+      </Panel>
+    </SubNav>,
+  );
+  const rotation = screen.getByRole('region', { name: 'Rotation' }).element();
+  const keys = screen.getByRole('region', { name: 'Keys' }).element();
+
+  expect(
+    keys.getBoundingClientRect().top - rotation.getBoundingClientRect().bottom,
+  ).toBe(20);
+  expect(document.documentElement.scrollWidth).toBe(390);
 });

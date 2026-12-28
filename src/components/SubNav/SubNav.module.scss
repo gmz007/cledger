@@ -45,8 +45,10 @@
 }
 
 .section {
+  display: grid;
   // Keeps wide content, such as a table, from widening the page.
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
 }
 
 // The menu goes above the section when there is no room beside it.

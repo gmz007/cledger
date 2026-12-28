@@ -15,7 +15,7 @@ export interface SubNavProps {
   currentHref?: string;
   /** Opens a link with the app's router, in place of a page load. */
   onNavigate?: (href: string) => void;
-  /** The section that is open. */
+  /** The section that is open, such as one or more Panels. */
   children: ReactNode;
 }
 
