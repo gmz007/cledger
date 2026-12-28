@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Button } from 'cledger';
-import { expectAccessible } from '../../test/accessibility';
+import { expectAccessible } from '../../test/accessibility.js';
 
 test('has no accessibility violations in any variant', async () => {
   const { container } = await render(

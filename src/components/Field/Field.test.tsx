@@ -2,7 +2,7 @@ import { createRef } from 'react';
 import { expect, test } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { Field, Input, Select } from 'cledger';
-import { expectAccessible } from '../../test/accessibility';
+import { expectAccessible } from '../../test/accessibility.js';
 
 test('connects the label and help text to the input', async () => {
   const screen = await render(
@@ -91,4 +91,45 @@ test('the input is a normal one: typing, refs and attributes', async () => {
   await expect
     .element(screen.getByRole('status'))
     .toHaveTextContent('Verified');
+});
+
+test('says in the label that a field is required', async () => {
+  const screen = await render(
+    <Field label="Metadata URL" required>
+      <Input />
+    </Field>,
+  );
+
+  await expect
+    .element(screen.getByRole('textbox'))
+    .toHaveAccessibleName('Metadata URL Required');
+});
+
+test('a long success note sits beside the value', async () => {
+  const screen = await render(
+    <div style={{ width: 240 }}>
+      <Input
+        aria-label="Entity ID"
+        defaultValue="urn:meridian:sp:prod"
+        success="Verified against the provider a moment ago"
+      />
+    </div>,
+  );
+  const input = screen.getByRole('textbox').element().getBoundingClientRect();
+  const note = screen.getByRole('status').element().getBoundingClientRect();
+
+  expect(input.right).toBeLessThanOrEqual(note.left);
+  expect(input.width).toBeGreaterThan(80);
+});
+
+test('keeps the success border under the pointer', async () => {
+  const screen = await render(<Input aria-label="ID" success="Verified" />);
+  const input = screen.getByRole('textbox');
+
+  await input.hover();
+
+  const box = input.element().parentElement!;
+  await expect
+    .poll(() => getComputedStyle(box).borderColor)
+    .toBe('rgb(74, 124, 89)');
 });

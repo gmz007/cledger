@@ -1,3 +1,5 @@
+@use '../focus' as *;
+
 .scrim,
 .viewport {
   position: fixed;
@@ -68,9 +70,7 @@
   }
 
   &:focus-visible {
-    border-color: var(--cl-accent);
-    outline: 2px solid transparent;
-    box-shadow: var(--cl-focus-ring);
+    @include focus-ring;
   }
 }
 

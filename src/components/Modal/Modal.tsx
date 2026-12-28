@@ -46,7 +46,7 @@ export function Modal({
               popup.current
             }
           >
-            <header className={styles.header}>
+            <div className={styles.header}>
               <div>
                 <Dialog.Title className={styles.title}>{title}</Dialog.Title>
                 {description && (
@@ -58,11 +58,11 @@ export function Modal({
               <Dialog.Close className={styles.close} aria-label="Close">
                 ✕
               </Dialog.Close>
-            </header>
+            </div>
             <div ref={body} className={styles.body}>
               {children}
             </div>
-            {footer && <footer className={styles.footer}>{footer}</footer>}
+            {footer && <div className={styles.footer}>{footer}</div>}
           </Dialog.Popup>
         </Dialog.Viewport>
       </Dialog.Portal>

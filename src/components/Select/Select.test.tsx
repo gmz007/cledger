@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { Select } from 'cledger';
-import { expectAccessible } from '../../test/accessibility';
+import { Button, Field, Input, Select } from 'cledger';
+import { expectAccessible } from '../../test/accessibility.js';
 
 const plans = [
   { value: 'standard', label: 'Standard' },
@@ -85,4 +85,83 @@ test('does not open while disabled', async () => {
   await screen.getByRole('combobox').click({ force: true });
 
   await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+});
+
+test('passes its ref and attributes to the control, also in a Field', async () => {
+  const ref = createRef<HTMLButtonElement>();
+  const screen = await render(
+    <Field label="Plan">
+      <Select ref={ref} id="plan" data-testid="plan" options={plans} />
+    </Field>,
+  );
+  const select = screen.getByRole('combobox', { name: 'Plan' });
+
+  await expect.element(select).toHaveAttribute('id', 'plan');
+  await expect.element(select).toHaveAttribute('data-testid', 'plan');
+  ref.current!.focus();
+  await expect.element(select).toHaveFocus();
+});
+
+test('calls onBlur on leaving it, but not on opening the list', async () => {
+  const onBlur = vi.fn();
+  const screen = await render(
+    <>
+      <Select aria-label="Plan" options={plans} onBlur={onBlur} />
+      <Button>Next</Button>
+    </>,
+  );
+
+  await screen.getByRole('combobox').click();
+  await screen.getByRole('option', { name: 'Growth' }).click();
+  await expect.element(screen.getByRole('combobox')).toHaveFocus();
+  expect(onBlur).not.toHaveBeenCalled();
+
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole('button', { name: 'Next' }))
+    .toHaveFocus();
+  expect(onBlur).toHaveBeenCalledOnce();
+});
+
+test('calls onBlur after the list is dismissed by a click elsewhere', async () => {
+  const onBlur = vi.fn();
+  const screen = await render(
+    <>
+      <Select aria-label="Plan" options={plans} onBlur={onBlur} />
+      <Input aria-label="Reason" />
+    </>,
+  );
+  await screen.getByRole('combobox').click();
+  await expect.element(screen.getByRole('listbox')).toBeVisible();
+
+  await userEvent.click(document.body, { position: { x: 300, y: 300 } });
+  await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+  await screen.getByRole('textbox').click();
+
+  expect(onBlur).toHaveBeenCalledOnce();
+});
+
+test('goes back to its starting value when the form is reset', async () => {
+  const screen = await render(
+    <form data-testid="form">
+      <Select
+        aria-label="Plan"
+        name="plan"
+        options={plans}
+        defaultValue="growth"
+      />
+      <Button type="reset">Reset</Button>
+    </form>,
+  );
+  const form = screen.getByTestId('form').element() as HTMLFormElement;
+  await screen.getByRole('combobox').click();
+  await screen.getByRole('option', { name: 'Enterprise' }).click();
+  await expect.poll(() => new FormData(form).get('plan')).toBe('enterprise');
+
+  await screen.getByRole('button', { name: 'Reset' }).click();
+
+  await expect.poll(() => new FormData(form).get('plan')).toBe('growth');
+  await expect
+    .element(screen.getByRole('combobox').getByText('Growth'))
+    .toBeVisible();
 });

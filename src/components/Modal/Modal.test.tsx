@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Button, Field, Input, Modal, Select } from 'cledger';
-import { expectAccessible } from '../../test/accessibility';
+import { expectAccessible } from '../../test/accessibility.js';
 
 function Example({ children }: { children?: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -93,6 +93,19 @@ test('closes from the close button', async () => {
   await screen.getByRole('button', { name: 'Open' }).click();
 
   await screen.getByRole('button', { name: 'Close' }).click();
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('closes on a click outside', async () => {
+  const screen = await render(<Example>{form}</Example>);
+  await screen.getByRole('button', { name: 'Open' }).click();
+  await expect.element(screen.getByRole('dialog')).toBeVisible();
+
+  await userEvent.click(document.body, {
+    position: { x: 5, y: 5 },
+    force: true,
+  });
 
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
 });

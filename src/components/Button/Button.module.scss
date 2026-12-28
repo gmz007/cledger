@@ -1,3 +1,5 @@
+@use '../focus' as *;
+
 .button {
   box-sizing: border-box;
   display: inline-flex;
@@ -25,7 +27,7 @@
 .primary {
   border-color: var(--cl-accent);
   background: var(--cl-accent);
-  color: #fff;
+  color: var(--cl-on-accent);
 
   &:hover {
     border-color: var(--cl-accent-hover);
@@ -55,13 +57,13 @@
 }
 
 .destructive {
-  border-color: #d9b6ab;
+  border-color: var(--cl-destructive-border);
   background: var(--cl-surface);
   color: var(--cl-danger);
 
   &:hover {
-    border-color: #c48f80;
-    background: #fdf6f4;
+    border-color: var(--cl-destructive-hover-border);
+    background: var(--cl-destructive-hover);
   }
 }
 
@@ -97,15 +99,10 @@
   }
 }
 
-// Last, so that focus still shows while the pointer is over the button.
 .button:focus-visible {
-  border-color: var(--cl-accent);
-  box-shadow: var(--cl-focus-ring);
-  // Invisible normally. High-contrast mode drops shadows but shows outlines.
-  outline: 2px solid transparent;
+  @include focus-ring;
 }
 
-// Stronger than the shared ring, which is hard to see beside a solid fill.
 .primary:focus-visible {
-  box-shadow: 0 0 0 2px rgb(74 111 153 / 30%);
+  @include focus-ring(var(--cl-focus-ring-strong));
 }

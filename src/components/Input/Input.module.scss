@@ -1,25 +1,52 @@
 @use '../control' as *;
+@use '../focus' as *;
 
-.wrapper {
-  box-sizing: border-box;
+// The box is drawn here, so that the note sits inside it beside the value.
+.box {
+  @include control;
   display: flex;
   align-items: center;
-  position: relative;
+  gap: 8px;
   width: 100%;
 }
 
+.success,
+.success:hover {
+  border-color: var(--cl-success);
+}
+
+.box:has([data-invalid]) {
+  @include control-invalid;
+}
+
+.box:has(.input:focus) {
+  @include focus-ring;
+}
+
+.box:has(.input:disabled) {
+  @include control-disabled;
+}
+
 .input {
-  @include control;
   flex: 1;
-  min-width: 0;
+  align-self: stretch;
+  // Keeps some of the value in view beside a long note.
+  min-width: 40%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
 
   &::placeholder {
     color: var(--cl-faint);
     opacity: 1;
   }
 
-  &[data-invalid] {
-    @include control-invalid;
+  &:disabled {
+    cursor: inherit;
   }
 }
 
@@ -27,23 +54,10 @@
   font-family: var(--cl-font-mono);
 }
 
-.success {
-  border-color: var(--cl-success);
-  padding-right: 72px;
-}
-
-.input:focus {
-  @include control-focus;
-}
-
-.input:disabled {
-  @include control-disabled;
-}
-
 .note {
-  position: absolute;
-  right: 11px;
+  overflow: hidden;
   color: var(--cl-success);
-  font: 400 11px var(--cl-font-sans);
-  pointer-events: none;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

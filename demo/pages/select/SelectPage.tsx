@@ -91,8 +91,17 @@ export function SelectPage() {
               type: 'string',
               description: 'Names the select when it isn’t in a Field.',
             },
+            {
+              name: 'className',
+              type: 'string',
+              description: 'Applies to the select, for setting its width.',
+            },
           ]}
         />
+        <p>
+          It also accepts a ref and every other attribute of the HTML button
+          element, such as id and onBlur.
+        </p>
       </section>
     </>
   );

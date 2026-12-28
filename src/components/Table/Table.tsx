@@ -5,10 +5,12 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { Checkbox } from '../Checkbox/Checkbox';
-import { classNames } from '../classNames';
+import { Checkbox } from '../Checkbox/Checkbox.js';
+import { classNames } from '../classNames.js';
+import { minTableWidth } from './minWidth.js';
 import styles from './Table.module.scss';
-import { nextSort, selectRange, sortRows, type Sort } from './rows';
+import { nextSort, selectRange, sortRows, type Sort } from './rows.js';
+import { useScrolls } from './useScrolls.js';
 
 interface ColumnBase<Row> {
   title: string;
@@ -22,11 +24,19 @@ interface ColumnBase<Row> {
   width?: number | string;
 }
 
+/** The properties of a row that can be shown as they are. */
+type PlainKey<Row> = {
+  [Key in keyof Row & string]-?: Row[Key] extends
+    string | number | null | undefined
+    ? Key
+    : never;
+}[keyof Row & string];
+
 export type TableColumn<Row> = ColumnBase<Row> &
   (
     | {
-        /** The property to show. */
-        key: keyof Row & string;
+        /** The property to show. Other kinds of value need `render`. */
+        key: PlainKey<Row>;
         /** Shows something other than the plain value. */
         render?: (row: Row) => ReactNode;
       }
@@ -61,6 +71,8 @@ export function Table<Row>({
   onSelectionChange,
 }: TableProps<Row>) {
   const [sort, setSort] = useState<Sort | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const scrolls = useScrolls(scroller);
   const lastToggledKey = useRef<string | null>(null);
 
   const rows = sortRows(data, columns, sort);
@@ -86,10 +98,11 @@ export function Table<Row>({
 
   return (
     <div
+      ref={scroller}
       className={styles.scroller}
       style={{ maxHeight }}
       // Lets the keyboard scroll it.
-      {...(maxHeight !== undefined && {
+      {...(scrolls && {
         tabIndex: 0,
         role: 'group',
         'aria-label': label,
@@ -101,8 +114,9 @@ export function Table<Row>({
           styles.table,
           density === 'compact' && styles.compact,
         )}
-        // Below this the columns get too narrow to read, so the table scrolls.
-        style={{ minWidth: columns.length * 120 }}
+        style={{
+          minWidth: minTableWidth(columns, selectedKeys !== undefined),
+        }}
       >
         <thead>
           <tr>

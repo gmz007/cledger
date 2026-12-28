@@ -87,6 +87,11 @@ export function FieldPage() {
               description:
                 'Shows the “Required” marker. The form does the checking.',
             },
+            {
+              name: 'className',
+              type: 'string',
+              description: 'Applies to the whole field, for setting its width.',
+            },
           ]}
         />
       </section>

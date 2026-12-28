@@ -1,3 +1,5 @@
+@use '../focus' as *;
+
 .checkbox {
   appearance: none;
   box-sizing: border-box;
@@ -38,9 +40,18 @@
   }
 
   &:focus-visible {
-    border-color: var(--cl-accent);
-    box-shadow: var(--cl-focus-ring);
-    outline: 2px solid transparent;
+    @include focus-ring;
+  }
+
+  &:disabled {
+    border-color: var(--cl-panel-border);
+    background: var(--cl-control-disabled);
+    cursor: not-allowed;
+  }
+
+  // Still shows that it is on.
+  &:disabled:checked {
+    background: var(--cl-disabled);
   }
 }
 

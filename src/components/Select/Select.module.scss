@@ -1,4 +1,5 @@
 @use '../control' as *;
+@use '../focus' as *;
 
 .trigger {
   @include control;
@@ -17,7 +18,7 @@
   // The accent border stays while the list is open and holds the focus.
   &:focus-visible,
   &[data-popup-open] {
-    @include control-focus;
+    @include focus-ring;
   }
 
   &[data-disabled] {

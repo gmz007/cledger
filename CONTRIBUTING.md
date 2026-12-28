@@ -2,15 +2,16 @@
 
 ## Commands
 
-| Command              | What it does                                  |
-| -------------------- | --------------------------------------------- |
-| `npm run dev`        | Runs the documentation site                   |
-| `npm test`           | Runs the tests in Chromium                    |
-| `npm run lint`       | Checks code and formatting                    |
-| `npm run format`     | Fixes formatting                              |
-| `npm run typecheck`  | Checks types                                  |
-| `npm run build`      | Builds the library into `dist/`               |
-| `npm run build:demo` | Builds the documentation site to `demo-dist/` |
+| Command                 | What it does                                               |
+| ----------------------- | ---------------------------------------------------------- |
+| `npm run dev`           | Runs the documentation site                                |
+| `npm test`              | Runs the tests in Chromium                                 |
+| `npm run lint`          | Checks code and formatting                                 |
+| `npm run format`        | Fixes formatting                                           |
+| `npm run typecheck`     | Checks types                                               |
+| `npm run check:package` | Checks the types of the built package, as an app sees them |
+| `npm run build`         | Builds the library into `dist/`                            |
+| `npm run build:demo`    | Builds the documentation site to `demo-dist/`              |
 
 The tests need a browser. Run `npx playwright install chromium` once to install it.
 

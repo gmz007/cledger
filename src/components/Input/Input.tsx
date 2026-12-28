@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { Input as BaseInput } from '@base-ui/react/input';
-import { classNames } from '../classNames';
+import { classNames } from '../classNames.js';
 import styles from './Input.module.scss';
 
 export interface InputProps extends ComponentPropsWithoutRef<'input'> {
@@ -15,14 +15,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   ref,
 ) {
   return (
-    <span className={classNames(styles.wrapper, className)}>
+    <span
+      className={classNames(
+        styles.box,
+        Boolean(success) && styles.success,
+        className,
+      )}
+    >
       <BaseInput
         ref={ref}
-        className={classNames(
-          styles.input,
-          mono && styles.mono,
-          Boolean(success) && styles.success,
-        )}
+        className={classNames(styles.input, mono && styles.mono)}
         {...props}
       />
       {success && (

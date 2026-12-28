@@ -25,13 +25,6 @@
   box-shadow: var(--cl-error-ring);
 }
 
-@mixin control-focus {
-  border-color: var(--cl-accent);
-  box-shadow: var(--cl-focus-ring);
-  // Invisible normally. High-contrast mode drops shadows but shows outlines.
-  outline: 2px solid transparent;
-}
-
 @mixin control-disabled {
   border-color: var(--cl-panel-border);
   background: var(--cl-control-disabled);

@@ -1,3 +1,5 @@
+@use '../focus' as *;
+
 .scroller {
   // Fits the cells' background inside the border while scrolling.
   box-sizing: border-box;
@@ -6,9 +8,7 @@
   background: var(--cl-surface);
 
   &:focus-visible {
-    border-color: var(--cl-accent);
-    outline: 2px solid transparent;
-    box-shadow: var(--cl-focus-ring);
+    @include focus-ring;
   }
 }
 

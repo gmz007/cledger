@@ -1,5 +1,16 @@
+import {
+  forwardRef,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type FocusEvent,
+  type ForwardedRef,
+  type ReactElement,
+  type RefAttributes,
+} from 'react';
 import { Select as BaseSelect } from '@base-ui/react/select';
-import { classNames } from '../classNames';
+import { classNames } from '../classNames.js';
 import styles from './Select.module.scss';
 
 export interface SelectOption<Value extends string = string> {
@@ -8,7 +19,10 @@ export interface SelectOption<Value extends string = string> {
   disabled?: boolean;
 }
 
-export interface SelectProps<Value extends string = string> {
+export interface SelectProps<Value extends string = string> extends Omit<
+  ComponentPropsWithoutRef<'button'>,
+  'children' | 'defaultValue' | 'onChange' | 'type' | 'value'
+> {
   options: readonly SelectOption<Value>[];
   /** The chosen value. Pass null for no choice. */
   value?: Value | null;
@@ -16,44 +30,74 @@ export interface SelectProps<Value extends string = string> {
   defaultValue?: Value;
   onChange?: (value: Value) => void;
   placeholder?: string;
-  disabled?: boolean;
   /** Sends the value under this name when a surrounding form is submitted. */
   name?: string;
-  className?: string;
-  /** Needed only when the select isn't inside a Field. */
-  'aria-label'?: string;
 }
 
-export function Select<Value extends string = string>({
-  options,
-  value,
-  defaultValue,
-  onChange,
-  placeholder = 'Select',
-  disabled,
-  name,
-  className,
-  'aria-label': ariaLabel,
-}: SelectProps<Value>) {
+function SelectWithRef<Value extends string>(
+  {
+    options,
+    value,
+    defaultValue,
+    onChange,
+    onBlur,
+    placeholder = 'Select',
+    disabled,
+    name,
+    form,
+    className,
+    ...props
+  }: SelectProps<Value>,
+  ref: ForwardedRef<HTMLButtonElement>,
+) {
+  const initialValue = defaultValue ?? null;
+  const [ownValue, setOwnValue] = useState(initialValue);
+  const formInput = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+
+  // Resetting a form restores its native inputs, so do the same here.
+  useEffect(() => {
+    function restore(event: Event) {
+      if (!event.defaultPrevented && event.target === formInput.current?.form) {
+        setOwnValue(initialValue);
+      }
+    }
+    document.addEventListener('reset', restore);
+    return () => document.removeEventListener('reset', restore);
+  }, [initialValue]);
+
+  function handleBlur(event: FocusEvent<HTMLButtonElement>) {
+    // Opening the list moves focus into it, which isn't leaving the select.
+    if (!list.current?.contains(event.relatedTarget)) onBlur?.(event);
+  }
+
   return (
     <BaseSelect.Root<Value>
       items={options}
-      value={value}
-      defaultValue={defaultValue}
-      // Null means "cleared", which this select has no way to do.
-      onValueChange={(next) => next !== null && onChange?.(next)}
+      value={value === undefined ? ownValue : value}
+      onValueChange={(next) => {
+        // Null means "cleared", which this select has no way to do.
+        if (next === null) return;
+        setOwnValue(next);
+        onChange?.(next);
+      }}
       disabled={disabled}
       name={name}
+      form={form}
+      inputRef={formInput}
     >
       <BaseSelect.Trigger
+        ref={ref}
         className={classNames(styles.trigger, className)}
-        aria-label={ariaLabel}
+        onBlur={handleBlur}
+        {...props}
       >
         <BaseSelect.Value className={styles.value} placeholder={placeholder} />
         <BaseSelect.Icon className={styles.caret}>▾</BaseSelect.Icon>
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
+          ref={list}
           className={styles.positioner}
           sideOffset={4}
           alignItemWithTrigger={false}
@@ -80,3 +124,10 @@ export function Select<Value extends string = string>({
     </BaseSelect.Root>
   );
 }
+
+// forwardRef drops the type parameter, so this puts it back.
+export const Select = forwardRef(SelectWithRef) as <
+  Value extends string = string,
+>(
+  props: SelectProps<Value> & RefAttributes<HTMLButtonElement>,
+) => ReactElement;

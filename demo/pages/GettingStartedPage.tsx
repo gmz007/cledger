@@ -1,6 +1,7 @@
 import { CodeBlock } from '../ui/CodeBlock';
 
-const install = 'npm install git+https://github.com/gmz007/cledger.git';
+const install =
+  'npm install --allow-git=root git+https://github.com/gmz007/cledger.git#v0.1.0';
 
 const usage = `import { Button } from 'cledger';
 import 'cledger/styles.css';
@@ -20,7 +21,8 @@ export function GettingStartedPage() {
         <h2>Install</h2>
         <p>
           The package isn’t on npm yet, so install it from the repository. You
-          need access to it on GitHub.
+          need access to it on GitHub. npm 12 and later need the --allow-git
+          flag for this.
         </p>
         <CodeBlock code={install} />
       </section>

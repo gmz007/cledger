@@ -113,7 +113,8 @@ export function TablePage() {
             {
               name: 'key',
               type: 'string',
-              description: 'The property to show.',
+              description:
+                'The property to show. Anything but text and numbers needs render.',
             },
             {
               name: 'title',

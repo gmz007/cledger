@@ -16,6 +16,7 @@
   --cl-accent: #4a6f99;
   --cl-accent-hover: #3f5f83;
   --cl-accent-active: #35506e;
+  --cl-on-accent: #ffffff;
 
   // Status
   --cl-success: #4a7c59;
@@ -29,6 +30,9 @@
   --cl-danger: #a4573c;
   --cl-danger-tint: #fbf7f5;
   --cl-danger-border: #e6d3cc;
+  --cl-destructive-border: #d9b6ab;
+  --cl-destructive-hover: #fdf6f4;
+  --cl-destructive-hover-border: #c48f80;
 
   // Surfaces
   --cl-chrome: #2a2d33;
@@ -59,6 +63,8 @@
 
   --cl-radius-control: 3px;
   --cl-focus-ring: 0 0 0 2px rgb(74 111 153 / 22%);
+  // For solid fills, beside which the normal ring is hard to see.
+  --cl-focus-ring-strong: 0 0 0 2px rgb(74 111 153 / 30%);
   --cl-error-ring: 0 0 0 2px rgb(164 87 60 / 16%);
   --cl-transition: 120ms ease;
 

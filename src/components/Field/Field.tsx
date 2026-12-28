@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Field as BaseField } from '@base-ui/react/field';
-import { classNames } from '../classNames';
+import { classNames } from '../classNames.js';
 import styles from './Field.module.scss';
 
 export interface FieldProps {
@@ -32,10 +32,11 @@ export function Field({
       invalid={Boolean(error)}
       className={classNames(styles.field, className)}
     >
-      <div className={styles.heading}>
-        <BaseField.Label className={styles.label}>{label}</BaseField.Label>
-        {required && <span className={styles.required}>Required</span>}
-      </div>
+      {/* The marker is part of the label so that screen readers announce it. */}
+      <BaseField.Label className={styles.label}>
+        <span>{label}</span>
+        {required && <span className={styles.required}> Required</span>}
+      </BaseField.Label>
       {children}
       {error ? (
         <BaseField.Error match className={styles.error}>

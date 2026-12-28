@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { expect, test } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Table, type TableColumn } from 'cledger';
-import { expectAccessible } from '../../test/accessibility';
+import { expectAccessible } from '../../test/accessibility.js';
 
 interface Account {
   id: string;
@@ -146,7 +147,9 @@ test('keeps the header in view when the height is limited', async () => {
       maxHeight={120}
     />,
   );
-  const scroller = screen.getByRole('group', { name: 'Accounts' }).element();
+  const group = screen.getByRole('group', { name: 'Accounts' });
+  await expect.element(group).toBeVisible();
+  const scroller = group.element();
 
   scroller.scrollTop = 80;
 
@@ -200,4 +203,66 @@ test('matches the row heights in the design', async () => {
   expect(await height(oneLine, 'compact')).toBe(37);
   expect(await height(oneLine, 'default')).toBe(43);
   expect(await height(columns, 'default')).toBe(51);
+});
+
+test('can be scrolled sideways with the keyboard when it is too wide', async () => {
+  const plain: TableColumn<Account>[] = [
+    { key: 'name', title: 'Account' },
+    { key: 'owner', title: 'Owner' },
+    { key: 'seats', title: 'Seats' },
+  ];
+  const table = (width: number) => (
+    <div style={{ width }}>
+      <Table label="Accounts" columns={plain} data={accounts} rowKey={rowKey} />
+    </div>
+  );
+  const screen = await render(table(240));
+  const scroller = screen.getByRole('group', { name: 'Accounts' });
+  await expect.element(scroller).toBeVisible();
+  await expectAccessible(screen.container);
+
+  await userEvent.tab();
+  await expect.element(scroller).toHaveFocus();
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.poll(() => scroller.element().scrollLeft).toBeGreaterThan(0);
+
+  // With room for every column there is nothing to scroll or focus.
+  await screen.rerender(table(600));
+  await expect.element(scroller).not.toBeInTheDocument();
+});
+
+test('leaves room for a column without a width', async () => {
+  const screen = await render(
+    <div style={{ width: 300 }}>
+      <Table
+        label="Accounts"
+        columns={[
+          { key: 'name', title: 'Account', width: 200 },
+          { key: 'owner', title: 'Owner', width: '50%' },
+          { key: 'seats', title: 'Seats' },
+        ]}
+        data={accounts}
+        rowKey={rowKey}
+      />
+    </div>,
+  );
+
+  const header = screen.getByRole('columnheader', { name: 'Seats' }).element();
+  expect(header.getBoundingClientRect().width).toBeGreaterThanOrEqual(119);
+});
+
+test('greys out the header checkbox when there are no rows', async () => {
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={[]}
+      rowKey={rowKey}
+      selectedKeys={[]}
+    />,
+  );
+  const all = screen.getByRole('checkbox');
+
+  await expect.element(all).toBeDisabled();
+  expect(getComputedStyle(all.element()).cursor).toBe('not-allowed');
 });
