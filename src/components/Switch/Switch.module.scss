@@ -82,7 +82,8 @@
     inset: -6.5px -1px;
   }
 
-  &:hover {
+  // `:where` keeps this as weak as the rules below, so that they override it.
+  &:hover:where(:enabled) {
     box-shadow: var(--cl-focus-ring);
   }
 
@@ -110,7 +111,6 @@
   &:disabled {
     border-color: var(--cl-control-active);
     background: var(--cl-control-active);
-    box-shadow: none;
     cursor: not-allowed;
 
     &::before {

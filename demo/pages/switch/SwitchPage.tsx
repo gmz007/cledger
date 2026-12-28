@@ -36,7 +36,7 @@ export function SwitchPage() {
           <Example
             layout="stack"
             title="Error"
-            description="For a setting that couldn't be changed."
+            description="For a setting that couldn’t be changed."
             code={withErrorCode}
           >
             <WithError />
