@@ -54,6 +54,8 @@ export type {
   StatTile,
   StatTilesProps,
 } from './components/StatTiles/StatTiles.js';
+export { SubNav } from './components/SubNav/SubNav.js';
+export type { SubNavItem, SubNavProps } from './components/SubNav/SubNav.js';
 export { Switch } from './components/Switch/Switch.js';
 export type { SwitchProps } from './components/Switch/Switch.js';
 export { Table } from './components/Table/Table.js';

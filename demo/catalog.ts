@@ -24,6 +24,7 @@ import { SkeletonPage } from './pages/skeleton/SkeletonPage';
 import { AppShellPage } from './pages/app-shell/AppShellPage';
 import { PanelPage } from './pages/panel/PanelPage';
 import { TabsPage } from './pages/tabs/TabsPage';
+import { SubNavPage } from './pages/sub-nav/SubNavPage';
 import { BreadcrumbPage } from './pages/breadcrumb/BreadcrumbPage';
 
 export interface CatalogEntry {
@@ -196,6 +197,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Tabs',
         summary: 'Switches between views of one record.',
         page: { path: '/components/tabs', component: TabsPage },
+      },
+      {
+        name: 'Sub-nav',
+        summary: 'A vertical menu for the sections of a page.',
+        page: { path: '/components/sub-nav', component: SubNavPage },
       },
       {
         name: 'Breadcrumb',
