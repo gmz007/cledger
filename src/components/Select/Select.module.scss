@@ -1,0 +1,91 @@
+@use '../control' as *;
+
+.trigger {
+  @include control;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+
+  &[data-invalid] {
+    @include control-invalid;
+  }
+
+  // The accent border stays while the list is open and holds the focus.
+  &:focus-visible,
+  &[data-popup-open] {
+    @include control-focus;
+  }
+
+  &[data-disabled] {
+    @include control-disabled;
+  }
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-placeholder] {
+    color: var(--cl-faint);
+  }
+}
+
+.caret {
+  color: var(--cl-faint);
+}
+
+.positioner {
+  z-index: var(--cl-layer-dropdown);
+}
+
+.popup {
+  box-sizing: border-box;
+  min-width: var(--anchor-width);
+  max-width: var(--available-width);
+  max-height: min(320px, var(--available-height));
+  padding: 4px 0;
+  overflow-y: auto;
+  border: 1px solid var(--cl-floating-border);
+  outline: none;
+  background: var(--cl-surface);
+  box-shadow: var(--cl-shadow-floating);
+}
+
+.option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 28px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  outline: none;
+  color: var(--cl-body);
+  font: 400 12px var(--cl-font-sans);
+  cursor: pointer;
+
+  &[data-highlighted] {
+    background: var(--cl-control-hover);
+  }
+
+  &[data-disabled] {
+    color: var(--cl-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.check {
+  color: var(--cl-accent);
+}
+
+@media (forced-colors: active) {
+  .option[data-highlighted] {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+}

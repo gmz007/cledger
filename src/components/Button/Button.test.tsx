@@ -1,9 +1,9 @@
-import axe from 'axe-core';
 import { createRef } from 'react';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Button } from 'cledger';
+import { expectAccessible } from '../../test/accessibility';
 
 test('has no accessibility violations in any variant', async () => {
   const { container } = await render(
@@ -16,9 +16,7 @@ test('has no accessibility violations in any variant', async () => {
     </>,
   );
 
-  const { violations } = await axe.run(container);
-
-  expect(violations).toEqual([]);
+  await expectAccessible(container);
 });
 
 test('works with the keyboard', async () => {

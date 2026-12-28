@@ -1,4 +1,9 @@
 import type { ComponentType } from 'react';
+import { FieldPage } from './pages/field/FieldPage';
+import { InputPage } from './pages/input/InputPage';
+import { SelectPage } from './pages/select/SelectPage';
+import { ModalPage } from './pages/modal/ModalPage';
+import { TablePage } from './pages/table/TablePage';
 import { ButtonPage } from './pages/button/ButtonPage';
 
 export interface CatalogEntry {
@@ -28,10 +33,22 @@ export const catalog: CatalogGroup[] = [
   {
     name: 'Forms',
     entries: [
-      { name: 'Field', summary: 'Label, help text and error for a control.' },
-      { name: 'Input', summary: 'A single line of text.' },
+      {
+        name: 'Field',
+        summary: 'Label, help text and error for a control.',
+        page: { path: '/components/field', component: FieldPage },
+      },
+      {
+        name: 'Input',
+        summary: 'A single line of text.',
+        page: { path: '/components/input', component: InputPage },
+      },
       { name: 'Textarea', summary: 'Several lines of text.' },
-      { name: 'Select', summary: 'Picks one option from a list.' },
+      {
+        name: 'Select',
+        summary: 'Picks one option from a list.',
+        page: { path: '/components/select', component: SelectPage },
+      },
       { name: 'Checkbox', summary: 'Turns an option on, or selects rows.' },
       { name: 'Toggle', summary: 'Switches a setting on or off.' },
     ],
@@ -39,7 +56,11 @@ export const catalog: CatalogGroup[] = [
   {
     name: 'Data',
     entries: [
-      { name: 'Table', summary: 'Dense rows with sorting and selection.' },
+      {
+        name: 'Table',
+        summary: 'Dense rows with sorting and selection.',
+        page: { path: '/components/table', component: TablePage },
+      },
       { name: 'Pagination', summary: 'Moves through a long list.' },
       { name: 'Badge', summary: 'Shows the status of a record.' },
       { name: 'Stat tile', summary: 'One headline number with its change.' },
@@ -49,7 +70,11 @@ export const catalog: CatalogGroup[] = [
   {
     name: 'Overlays',
     entries: [
-      { name: 'Modal', summary: 'A focused task above the page.' },
+      {
+        name: 'Modal',
+        summary: 'A focused task above the page.',
+        page: { path: '/components/modal', component: ModalPage },
+      },
       { name: 'Confirm dialog', summary: 'Guards a destructive action.' },
       { name: 'Drawer', summary: 'Record detail beside the list.' },
       { name: 'Toast', summary: 'Reports the result of an action.' },

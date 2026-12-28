@@ -1,4 +1,5 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import { classNames } from '../classNames';
 import styles from './Button.module.scss';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'destructive' | 'text';
@@ -15,10 +16,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     { variant = 'secondary', type = 'button', className, ...props },
     ref,
   ) {
-    const classes = [styles.button, styles[variant], className]
-      .filter(Boolean)
-      .join(' ');
-
-    return <button ref={ref} type={type} className={classes} {...props} />;
+    return (
+      <button
+        ref={ref}
+        type={type}
+        className={classNames(styles.button, styles[variant], className)}
+        {...props}
+      />
+    );
   },
 );

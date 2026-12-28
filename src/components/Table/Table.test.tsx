@@ -1,0 +1,203 @@
+import { useState } from 'react';
+import { expect, test } from 'vitest';
+import { render } from 'vitest-browser-react';
+import { Table, type TableColumn } from 'cledger';
+import { expectAccessible } from '../../test/accessibility';
+
+interface Account {
+  id: string;
+  name: string;
+  owner: string | null;
+  seats: number;
+}
+
+const accounts: Account[] = [
+  { id: 'ACC-1', name: 'Halliwell Freight', owner: 'J. Okafor', seats: 312 },
+  { id: 'ACC-2', name: 'Ardent Health', owner: null, seats: 1840 },
+  { id: 'ACC-3', name: 'Corbel Retail', owner: 'R. Sandoval', seats: 96 },
+  { id: 'ACC-4', name: 'Vantage Municipal', owner: 'J. Okafor', seats: 540 },
+];
+
+const columns: TableColumn<Account>[] = [
+  { key: 'name', title: 'Account', secondary: (account) => account.id },
+  { key: 'owner', title: 'Owner' },
+  {
+    key: 'seats',
+    title: 'Seats',
+    mono: true,
+    compare: (a, b) => a.seats - b.seats,
+    render: (account) => account.seats.toLocaleString('en-US'),
+  },
+];
+
+const rowKey = (account: Account) => account.id;
+
+function SelectableTable({ initial = [] }: { initial?: string[] }) {
+  const [selected, setSelected] = useState(initial);
+  return (
+    <>
+      <Table
+        label="Accounts"
+        columns={columns}
+        data={accounts}
+        rowKey={rowKey}
+        selectedKeys={selected}
+        onSelectionChange={setSelected}
+      />
+      <output>{[...selected].sort().join(' ')}</output>
+    </>
+  );
+}
+
+test('shows the rows, with a dash for missing values', async () => {
+  const screen = await render(<SelectableTable />);
+
+  await expect
+    .element(screen.getByRole('table', { name: 'Accounts' }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole('row', { name: /Ardent Health/ }))
+    .toHaveTextContent('Ardent HealthACC-2—1,840');
+  await expectAccessible(screen.container);
+});
+
+test('sorting goes from ascending to descending to the default order', async () => {
+  const screen = await render(<SelectableTable />);
+  const header = screen.getByRole('columnheader', { name: 'Seats' });
+  const sort = screen.getByRole('button', { name: 'Seats' });
+  const firstCell = () =>
+    screen.container.querySelector('tbody tr')!.textContent;
+
+  await sort.click();
+  await expect.element(header).toHaveAttribute('aria-sort', 'ascending');
+  expect(firstCell()).toContain('Corbel');
+
+  await sort.click();
+  await expect.element(header).toHaveAttribute('aria-sort', 'descending');
+  expect(firstCell()).toContain('Ardent');
+
+  await sort.click();
+  await expect.element(header).toHaveAttribute('aria-sort', 'none');
+  expect(firstCell()).toContain('Halliwell');
+});
+
+test('Shift+click selects a range in the order shown', async () => {
+  const screen = await render(<SelectableTable />);
+  // Ascending by seats: ACC-3, ACC-1, ACC-4, ACC-2.
+  await screen.getByRole('button', { name: 'Seats' }).click();
+
+  await screen.getByRole('checkbox', { name: 'Select row ACC-3' }).click();
+  await screen
+    .getByRole('checkbox', { name: 'Select row ACC-4' })
+    .click({ modifiers: ['Shift'] });
+
+  await expect
+    .element(screen.getByRole('status'))
+    .toHaveTextContent('ACC-1 ACC-3 ACC-4');
+});
+
+test('the header checkbox selects and clears every row in view', async () => {
+  // OTHER-9 stands for a selected row on another page.
+  const screen = await render(
+    <SelectableTable initial={['ACC-1', 'OTHER-9']} />,
+  );
+  const all = screen.getByRole('checkbox', { name: 'Select all rows' });
+  const output = screen.getByRole('status');
+  await expect.element(all).toBePartiallyChecked();
+
+  await all.click();
+  await expect.element(all).toBeChecked();
+  await expect
+    .element(output)
+    .toHaveTextContent('ACC-1 ACC-2 ACC-3 ACC-4 OTHER-9');
+
+  await all.click();
+  await expect.element(output).toHaveTextContent('OTHER-9');
+  await expect.element(all).not.toBeChecked();
+});
+
+test('cuts off a long value and shows it in full on hover', async () => {
+  const name = 'Brightwater Utilities and Water Authority of the North';
+  const screen = await render(
+    <div style={{ width: 300 }}>
+      <Table
+        label="Accounts"
+        columns={columns}
+        data={[{ id: 'ACC-9', name, owner: 'A. Lee', seats: 8 }]}
+        rowKey={rowKey}
+      />
+    </div>,
+  );
+
+  await screen.getByText(name).hover();
+  await expect.element(screen.getByText(name)).toHaveAttribute('title', name);
+
+  await screen.getByText('A. Lee').hover();
+  await expect.element(screen.getByText('A. Lee')).toHaveAttribute('title', '');
+});
+
+test('keeps the header in view when the height is limited', async () => {
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={accounts}
+      rowKey={rowKey}
+      maxHeight={120}
+    />,
+  );
+  const scroller = screen.getByRole('group', { name: 'Accounts' }).element();
+
+  scroller.scrollTop = 80;
+
+  const top = (element: Element) => element.getBoundingClientRect().top;
+  const header = screen
+    .getByRole('columnheader', { name: 'Account' })
+    .element();
+  await expect.poll(() => scroller.scrollTop).toBe(80);
+  expect(top(header) - top(scroller)).toBeLessThanOrEqual(1);
+  await expectAccessible(screen.container);
+});
+
+test('says so when there are no rows', async () => {
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={[]}
+      rowKey={rowKey}
+      empty="No accounts yet"
+    />,
+  );
+
+  await expect
+    .element(screen.getByRole('cell', { name: 'No accounts yet' }))
+    .toBeVisible();
+});
+
+test('matches the row heights in the design', async () => {
+  const oneLine = columns.slice(1);
+  const height = async (
+    tableColumns: TableColumn<Account>[],
+    density: 'default' | 'compact',
+  ) => {
+    const { container, unmount } = await render(
+      <Table
+        label="Accounts"
+        columns={tableColumns}
+        data={accounts}
+        rowKey={rowKey}
+        density={density}
+      />,
+    );
+    const { height } = container
+      .querySelector('tbody tr')!
+      .getBoundingClientRect();
+    await unmount();
+    return height;
+  };
+
+  expect(await height(oneLine, 'compact')).toBe(37);
+  expect(await height(oneLine, 'default')).toBe(43);
+  expect(await height(columns, 'default')).toBe(51);
+});

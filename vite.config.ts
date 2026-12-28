@@ -19,7 +19,9 @@ export default defineConfig({
     },
     rolldownOptions: {
       // Everything a consuming app installs for itself stays out of the bundle.
-      external: [/^react($|\/)/, /^react-dom($|\/)/],
+      external: [/^react($|\/)/, /^react-dom($|\/)/, /^@base-ui\/react($|\/)/],
+      // Lets server-rendering frameworks such as Next.js use the components.
+      output: { banner: "'use client';" },
     },
   },
   test: {
