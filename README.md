@@ -9,16 +9,16 @@ A React component library for dense, data-heavy interfaces such as admin dashboa
 - **Ready to use.** Import one stylesheet, with fonts included, and start building.
 - **Accessible.** Components support keyboard navigation, focus management and screen readers.
 - **Typed.** Written in TypeScript, with type definitions included.
-- **Built for data.** Compact controls, and tables with sorting and row selection.
+- **Built for data.** Compact controls, and tables with sorting, row selection and pagination.
 
-Available components: Button, Checkbox, Confirm dialog, Drawer, Dropdown menu, Field, Input, Modal, Select, Switch, Table, Textarea, Toast and Tooltip.
+Available components: Badge, Banner, Button, Checkbox, Confirm dialog, Drawer, Dropdown menu, Empty state, Error state, Field, Input, Modal, Pagination, Progress bar, Select, Skeleton, Stat tiles, Switch, Table, Textarea, Toast and Tooltip.
 
 ## Getting started
 
 cledger requires React 18 or 19 and a bundler that supports CSS imports, such as Vite or Next.js. It is not on npm yet, so install it from GitHub:
 
 ```sh
-npm install --allow-git=root git+https://github.com/gmz007/cledger.git#v0.3.0
+npm install --allow-git=root git+https://github.com/gmz007/cledger.git#v0.4.0
 ```
 
 Newer versions are listed under [Releases](https://github.com/gmz007/cledger/releases). npm 12 and later need the `--allow-git` flag to install from GitHub.

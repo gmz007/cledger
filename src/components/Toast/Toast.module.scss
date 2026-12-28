@@ -1,4 +1,5 @@
 @use '../focus' as *;
+@use '../status' as *;
 
 .viewport {
   position: fixed;
@@ -44,25 +45,7 @@
   }
 }
 
-.success {
-  --status: var(--cl-success);
-}
-
-.info {
-  --status: var(--cl-accent);
-}
-
-.warning {
-  --status: var(--cl-warning);
-}
-
-.error {
-  --status: var(--cl-danger);
-}
-
-.neutral {
-  --status: var(--cl-muted);
-}
+@include status-classes;
 
 .title {
   grid-area: title;

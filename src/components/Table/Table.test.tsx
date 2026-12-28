@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Table, type TableColumn } from 'cledger';
@@ -173,9 +173,7 @@ test('says so when there are no rows', async () => {
     />,
   );
 
-  await expect
-    .element(screen.getByRole('cell', { name: 'No accounts yet' }))
-    .toBeVisible();
+  await expect.element(screen.getByText('No accounts yet')).toBeVisible();
 });
 
 test('matches the row heights in the design', async () => {
@@ -265,4 +263,151 @@ test('greys out the header checkbox when there are no rows', async () => {
 
   await expect.element(all).toBeDisabled();
   expect(getComputedStyle(all.element()).cursor).toBe('not-allowed');
+});
+
+test('sorts across pages and goes back to the first one', async () => {
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={accounts}
+      rowKey={rowKey}
+      pageSize={2}
+    />,
+  );
+  const table = screen.getByRole('table');
+
+  await screen.getByRole('button', { name: 'Next' }).click();
+  await expect.element(table).toMatchTextContent('Vantage Municipal');
+  await expect.element(screen.getByText('Showing 3–4 of 4')).toBeVisible();
+
+  await screen.getByRole('button', { name: 'Seats' }).click();
+  await expect.element(screen.getByText('Showing 1–2 of 4')).toBeVisible();
+  await expect.element(table).toMatchTextContent(/Corbel Retail.*Halliwell/);
+  await expect.element(table).not.toMatchTextContent('Ardent Health');
+  await expectAccessible(screen.container);
+});
+
+test('shows the last page when the page it was on is gone', async () => {
+  const table = (data: Account[]) => (
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={data}
+      rowKey={rowKey}
+      pageSize={2}
+    />
+  );
+  const screen = await render(table(accounts));
+  await screen.getByRole('button', { name: 'Next' }).click();
+
+  await screen.rerender(table(accounts.slice(0, 1)));
+  await expect.element(screen.getByText('Showing 1–1 of 1')).toBeVisible();
+  await expect
+    .element(screen.getByRole('table'))
+    .toMatchTextContent('Halliwell Freight');
+});
+
+test('selects the rows of one page and keeps those of the others', async () => {
+  const onSelectionChange = vi.fn();
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={accounts}
+      rowKey={rowKey}
+      pageSize={2}
+      selectedKeys={['ACC-4']}
+      onSelectionChange={onSelectionChange}
+    />,
+  );
+
+  await screen.getByRole('checkbox', { name: 'Select all rows' }).click();
+  expect(onSelectionChange).toHaveBeenCalledWith(['ACC-4', 'ACC-1', 'ACC-2']);
+});
+
+test('loads without moving anything', async () => {
+  const table = (loading: boolean) => (
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={loading ? [] : accounts}
+      rowKey={rowKey}
+      pageSize={4}
+      loading={loading}
+      selectedKeys={[]}
+    />
+  );
+  const screen = await render(table(true));
+  const height = screen.container.clientHeight;
+
+  await expect
+    .element(screen.getByRole('status'))
+    .toMatchTextContent('Loading Accounts');
+  await expect.element(screen.getByText('No records')).not.toBeInTheDocument();
+  await expectAccessible(screen.container);
+
+  await screen.rerender(table(false));
+  await expect.element(screen.getByText('Halliwell Freight')).toBeVisible();
+  expect(screen.container.clientHeight).toBe(height);
+  await expect
+    .element(screen.getByRole('status'))
+    .not.toMatchTextContent('Loading');
+});
+
+test('keeps the empty message in view in a narrow space', async () => {
+  const screen = await render(
+    <div style={{ width: 300 }}>
+      <Table
+        label="Accounts"
+        columns={columns.map((column) => ({ ...column, width: 300 }))}
+        data={[]}
+        rowKey={rowKey}
+        empty={<button>Add account</button>}
+      />
+    </div>,
+  );
+  const { left, right } = screen
+    .getByRole('button', { name: 'Add account' })
+    .element()
+    .getBoundingClientRect();
+  const frame = screen.container.firstElementChild!.getBoundingClientRect();
+
+  expect((left + right) / 2).toBeCloseTo((frame.left + frame.right) / 2, 0);
+});
+
+test('does not make the page scroll while it loads', async () => {
+  const screen = await render(
+    <div data-testid="box" style={{ height: 100, overflow: 'auto' }}>
+      <div style={{ height: 3000 }} />
+      <Table
+        label="Accounts"
+        columns={columns}
+        data={accounts}
+        rowKey={rowKey}
+        loading
+      />
+    </div>,
+  );
+
+  await expect.element(screen.getByTestId('box')).toBeVisible();
+  expect(document.documentElement.scrollHeight).toBeLessThan(3000);
+});
+
+test('keeps its width in a parent that is as wide as its content', async () => {
+  const screen = await render(
+    <div style={{ display: 'flex', width: 900 }}>
+      <div>
+        <Table
+          label="Accounts"
+          columns={columns}
+          data={accounts}
+          rowKey={rowKey}
+        />
+      </div>
+    </div>,
+  );
+
+  const table = screen.getByRole('table').element();
+  expect(table.getBoundingClientRect().width).toBe(898);
 });

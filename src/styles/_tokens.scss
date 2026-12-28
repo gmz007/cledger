@@ -18,19 +18,21 @@
   --cl-accent-active: #35506e;
   --cl-on-accent: #ffffff;
 
-  // Status
+  // Status. The ink colours are for text on the tint.
   --cl-success: #4a7c59;
   --cl-success-tint: #f2f7f3;
   --cl-success-border: #cfe0d4;
+  --cl-success-ink: #3c6349;
   --cl-info-tint: #f4f7fa;
   --cl-info-border: #cfdae6;
+  --cl-info-ink: #3f5f83;
   --cl-warning: #8a6a2f;
   --cl-warning-tint: #faf7f0;
   --cl-warning-border: #e3d9c4;
+  --cl-warning-ink: #75592a;
   --cl-danger: #a4573c;
   --cl-danger-tint: #fbf7f5;
   --cl-danger-border: #e6d3cc;
-  // For text on the danger tint.
   --cl-danger-ink: #7a4a36;
   --cl-danger-secondary: #8a5c48;
   --cl-destructive-border: #d9b6ab;

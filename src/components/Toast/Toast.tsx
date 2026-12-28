@@ -1,9 +1,10 @@
 import { useMemo, type ReactNode } from 'react';
 import { Toast as BaseToast } from '@base-ui/react/toast';
 import { classNames } from '../classNames.js';
+import type { Status } from '../status.js';
 import styles from './Toast.module.scss';
 
-export type ToastStatus = 'success' | 'info' | 'warning' | 'error' | 'neutral';
+export type ToastStatus = Status;
 
 export interface ToastOptions {
   title: ReactNode;

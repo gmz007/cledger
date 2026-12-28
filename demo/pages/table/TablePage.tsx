@@ -5,6 +5,8 @@ import { Selection } from './demos/Selection';
 import selectionCode from './demos/Selection.tsx?raw';
 import { Compact } from './demos/Compact';
 import compactCode from './demos/Compact.tsx?raw';
+import { Paged } from './demos/Paged';
+import pagedCode from './demos/Paged.tsx?raw';
 import { Empty } from './demos/Empty';
 import emptyCode from './demos/Empty.tsx?raw';
 
@@ -44,6 +46,14 @@ export function TablePage() {
             code={compactCode}
           >
             <Compact />
+          </Example>
+          <Example
+            layout="full"
+            title="Pages and loading"
+            description="Sorting covers all pages. Turn on Loading to see the rows keep their place."
+            code={pagedCode}
+          >
+            <Paged />
           </Example>
           <Example
             layout="full"
@@ -93,7 +103,29 @@ export function TablePage() {
               name: 'empty',
               type: 'ReactNode',
               defaultValue: "'No records'",
-              description: 'Shown when there are no rows.',
+              description:
+                'Shown when there are no rows, such as an EmptyState.',
+            },
+            {
+              name: 'loading',
+              type: 'boolean',
+              description: 'Shows grey bars in place of the rows.',
+            },
+            {
+              name: 'pageSize',
+              type: 'number',
+              description: 'How many rows to show at a time. Adds the pages.',
+            },
+            {
+              name: 'page',
+              type: 'number',
+              description:
+                'The page shown. Set it to go back to page 1 when a filter changes.',
+            },
+            {
+              name: 'onPageChange',
+              type: '(page) => void',
+              description: 'Runs when the page changes.',
             },
             {
               name: 'selectedKeys',
