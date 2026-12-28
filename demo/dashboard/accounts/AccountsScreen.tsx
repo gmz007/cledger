@@ -20,6 +20,8 @@ import { toOptions } from '../shared/toOptions';
 import { namesOfMembersWith, shortName } from '../users/members';
 import type { Workspace } from '../workspace';
 import {
+  isPaying,
+  nextAccountId,
   statusColors,
   totalSeats,
   yearlyRevenue,
@@ -46,7 +48,8 @@ type OpenDialog =
   | { kind: 'delete'; account: Account };
 
 export function AccountsScreen({ workspace }: { workspace: Workspace }) {
-  const { accounts, setAccounts, tickets, members, logEvent } = workspace;
+  const { accounts, setAccounts, tickets, members, events, logEvent } =
+    workspace;
   const actions = useAccountActions(workspace);
   const people = namesOfMembersWith('accounts', members);
   // Someone who left may still have accounts.
@@ -226,7 +229,11 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
               >
                 Change plan
               </Button>
-              <Button variant="text" onClick={() => actions.suspend(selected)}>
+              <Button
+                variant="text"
+                disabled={!selected.some(isPaying)}
+                onClick={() => actions.suspend(selected.filter(isPaying))}
+              >
                 Suspend
               </Button>
             </>
@@ -255,7 +262,7 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
 
       {dialog?.kind === 'add' && (
         <AddAccountModal
-          accounts={accounts}
+          id={nextAccountId(accounts, events)}
           owners={people}
           defaultOwner={shortName(workspace.user)}
           onClose={closeDialog}

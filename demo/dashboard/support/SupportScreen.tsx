@@ -49,8 +49,9 @@ const defaultFilters = {
 export function SupportScreen(props: {
   workspace: Workspace;
   ticketId?: string;
+  onCloseTicket: () => void;
 }) {
-  const { workspace, ticketId } = props;
+  const { workspace, ticketId, onCloseTicket } = props;
   const { accounts, tickets, setTickets, members, user, logEvent } = workspace;
   const [filters, setFilters] = useState(defaultFilters);
   const [page, setPage] = useState(1);
@@ -272,7 +273,7 @@ export function SupportScreen(props: {
           accountName={nameOf(openTicket)}
           author={shortName(user)}
           people={people}
-          onClose={() => openScreen('support')}
+          onClose={onCloseTicket}
           onChange={(change, event = 'ticket.update') =>
             update([openTicket.id], change, event)
           }

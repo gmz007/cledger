@@ -43,13 +43,14 @@ const unpaid: Record<string, string[]> = {
   'ACC-3390': ['2026-07-05'],
   'ACC-3164': ['2026-05-20'],
 };
-const credited: Record<string, string[]> = {
-  // Charged for 291 seats in place of 276.
-  'ACC-3139': ['2026-07-28'],
-};
+/** Charged for more seats than the 276 there are. */
+const credited = { accountId: 'ACC-3139', issued: '2026-07-28', seats: 291 };
+
+const isCredited = (account: Account, issued: string) =>
+  account.id === credited.accountId && issued === credited.issued;
 
 function firstStatus(account: Account, issued: string): Invoice['status'] {
-  if (credited[account.id]?.includes(issued)) return 'Credited';
+  if (isCredited(account, issued)) return 'Credited';
   if (unpaid[account.id]?.includes(issued)) return 'Open';
   // Cards and direct debits are charged at once. A transfer takes a while.
   const isWaiting =
@@ -72,16 +73,19 @@ export const initialInvoices: Invoice[] = initialAccounts
     issueDates(account).map((issued) => ({ account, issued })),
   )
   .sort((a, b) => a.issued.localeCompare(b.issued))
-  .map(({ account, issued }, index) => ({
-    id: `INV-${24_051 + index}`,
-    accountId: account.id,
-    billedTo: account.name,
-    issued,
-    due: addDays(issued, 30),
-    plan: account.plan,
-    seats: account.seats,
-    amount: plans[account.plan].price * account.seats * 3,
-    paymentMethod: account.paymentMethod,
-    status: firstStatus(account, issued),
-  }))
+  .map(({ account, issued }, index) => {
+    const seats = isCredited(account, issued) ? credited.seats : account.seats;
+    return {
+      id: `INV-${24_051 + index}`,
+      accountId: account.id,
+      billedTo: account.name,
+      issued,
+      due: addDays(issued, 30),
+      plan: account.plan,
+      seats,
+      amount: plans[account.plan].price * seats * 3,
+      paymentMethod: account.paymentMethod,
+      status: firstStatus(account, issued),
+    };
+  })
   .reverse();

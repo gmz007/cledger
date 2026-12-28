@@ -1,3 +1,4 @@
+import type { AuditEvent } from '../audit/events';
 import { toOptions } from '../shared/toOptions';
 
 export type Plan = 'Standard' | 'Growth' | 'Enterprise';
@@ -22,6 +23,8 @@ export interface Account {
   since: string;
   renews: string;
   status: AccountStatus;
+  /** What a suspended account goes back to when it is reactivated. */
+  statusBefore?: AccountStatus;
   paymentMethod: PaymentMethod;
   /** Calls to the API this month. */
   apiCalls: number;
@@ -78,6 +81,16 @@ export const totalRevenue = (accounts: Account[]) =>
 
 export const totalSeats = (accounts: Account[]) =>
   accounts.reduce((total, { seats }) => total + seats, 0);
+
+/** An ID that no account has had. The events remember the deleted ones. */
+export function nextAccountId(accounts: Account[], events: AuditEvent[]) {
+  const ids = [
+    ...accounts.map(({ id }) => id),
+    ...events.map(({ accountId }) => accountId ?? ''),
+  ];
+  const numbers = ids.map((id) => Number(id.replace('ACC-', '')));
+  return `ACC-${Math.max(...numbers) + 1}`;
+}
 
 /** The newest first. */
 export const initialAccounts: Account[] = [

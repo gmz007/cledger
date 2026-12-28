@@ -13,14 +13,14 @@ export function useAccountActions(workspace: Workspace) {
   /** Changes accounts and offers to undo it. */
   function update(
     changed: Account[],
-    change: Partial<Account>,
+    change: (account: Account) => Partial<Account>,
     event: EventCode,
     done: string,
   ) {
     const ids = changed.map(({ id }) => id);
     setAccounts((all) =>
       all.map((account) =>
-        ids.includes(account.id) ? { ...account, ...change } : account,
+        ids.includes(account.id) ? { ...account, ...change(account) } : account,
       ),
     );
     for (const { id, name } of changed)
@@ -31,7 +31,7 @@ export function useAccountActions(workspace: Workspace) {
         all.map((account) => {
           const before = changed.find(({ id }) => id === account.id);
           return before
-            ? { ...account, ...pick(before, Object.keys(change)) }
+            ? { ...account, ...pick(before, change(before)) }
             : account;
         }),
       );
@@ -49,22 +49,37 @@ export function useAccountActions(workspace: Workspace) {
 
   return {
     suspend: (accounts: Account[]) =>
-      update(accounts, { status: 'Suspended' }, 'account.suspend', 'suspended'),
+      update(
+        accounts,
+        ({ status }) => ({ status: 'Suspended', statusBefore: status }),
+        'account.suspend',
+        'suspended',
+      ),
     reactivate: (account: Account) =>
       update(
         [account],
-        { status: 'Active' },
+        ({ statusBefore = 'Active' }) => ({ status: statusBefore }),
         'account.reactivate',
         'reactivated',
       ),
     reassign: (accounts: Account[], owner: string) =>
-      update(accounts, { owner }, 'account.update', `reassigned to ${owner}`),
+      update(
+        accounts,
+        () => ({ owner }),
+        'account.update',
+        `reassigned to ${owner}`,
+      ),
     changePlan: (accounts: Account[], plan: Plan) =>
-      update(accounts, { plan }, 'account.change_plan', `moved to ${plan}`),
+      update(
+        accounts,
+        () => ({ plan }),
+        'account.change_plan',
+        `moved to ${plan}`,
+      ),
     renew: (account: Account) =>
       update(
         [account],
-        { status: 'Active', renews: addMonths(account.renews, 12) },
+        ({ renews }) => ({ status: 'Active', renews: addMonths(renews, 12) }),
         'account.renew',
         'renewed for a year',
       ),
@@ -78,8 +93,8 @@ export function useAccountActions(workspace: Workspace) {
   };
 }
 
-/** Only some fields of an account, so that undo keeps any later changes. */
-const pick = (account: Account, fields: string[]): Partial<Account> =>
+/** Only the fields that changed, so that undo keeps any later changes. */
+const pick = (account: Account, change: Partial<Account>): Partial<Account> =>
   Object.fromEntries(
-    Object.entries(account).filter(([field]) => fields.includes(field)),
+    Object.entries(account).filter(([field]) => field in change),
   );

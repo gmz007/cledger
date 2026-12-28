@@ -36,3 +36,10 @@ export const hrefOf = (screen: ScreenId, record?: string) =>
 export function openScreen(screen: ScreenId, record?: string) {
   window.location.hash = hrefOf(screen, record);
 }
+
+/** Goes to an address in place of this one, which Back then skips. */
+export function replaceAddress(href: string) {
+  const address = new URL(window.location.href);
+  address.hash = href;
+  window.location.replace(address);
+}

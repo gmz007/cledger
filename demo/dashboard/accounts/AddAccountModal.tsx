@@ -11,13 +11,14 @@ import {
 } from './accounts';
 
 export function AddAccountModal(props: {
-  accounts: Account[];
+  /** The ID of the new account. */
+  id: string;
   owners: string[];
   defaultOwner: string;
   onClose: () => void;
   onAdd: (account: Account) => void;
 }) {
-  const { accounts, owners, defaultOwner, onClose, onAdd } = props;
+  const { id, owners, defaultOwner, onClose, onAdd } = props;
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [location, setLocation] = useState('');
@@ -54,7 +55,7 @@ export function AddAccountModal(props: {
             return;
           }
           onAdd({
-            id: nextId(accounts),
+            id,
             name: name.trim(),
             about: '',
             location: location.trim(),
@@ -122,10 +123,4 @@ export function AddAccountModal(props: {
       </form>
     </Modal>
   );
-}
-
-/** One more than the highest ID in use. */
-function nextId(accounts: Account[]) {
-  const numbers = accounts.map(({ id }) => Number(id.replace('ACC-', '')));
-  return `ACC-${Math.max(...numbers, 1000) + 1}`;
 }

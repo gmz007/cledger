@@ -129,7 +129,8 @@ export function UsersScreen({ workspace }: { workspace: Workspace }) {
                   onClick: () =>
                     update(
                       member,
-                      { status: 'Active' },
+                      // Someone who never signed in still has the invitation.
+                      { status: member.lastActive ? 'Active' : 'Invited' },
                       'member.reactivate',
                       'reactivated',
                     ),

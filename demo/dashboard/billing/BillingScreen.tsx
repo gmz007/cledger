@@ -10,7 +10,6 @@ import {
   Table,
 } from 'cledger';
 import type { PaymentMethod } from '../accounts/accounts';
-import { openScreen } from '../screens';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
 import { addDays, formatDate, today } from '../shared/dates';
 import { countOf, formatMoney, formatShortMoney } from '../shared/format';
@@ -31,11 +30,11 @@ const quarterStart = '2026-08-01';
 
 /** How long money has been overdue, with the last day of each group. */
 const ages = [
-  { label: 'Not due', until: 0 },
-  { label: '1–30 days', until: 30 },
-  { label: '31–60 days', until: 60 },
-  { label: '61–90 days', until: 90 },
-  { label: 'Over 90 days', until: Infinity },
+  { label: 'Not due', axisLabel: '0', until: 0 },
+  { label: '1–30 days', axisLabel: '1–30', until: 30 },
+  { label: '31–60 days', axisLabel: '31–60', until: 60 },
+  { label: '61–90 days', axisLabel: '61–90', until: 90 },
+  { label: 'Over 90 days', axisLabel: '>90', until: Infinity },
 ];
 
 const paymentMethods: PaymentMethod[] = [
@@ -49,8 +48,9 @@ const noFilters = { query: '', status: 'all', method: 'all' };
 export function BillingScreen(props: {
   workspace: Workspace;
   invoiceId?: string;
+  onCloseInvoice: () => void;
 }) {
-  const { workspace, invoiceId } = props;
+  const { workspace, invoiceId, onCloseInvoice } = props;
   const { accounts, invoices, user } = workspace;
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
@@ -111,11 +111,11 @@ export function BillingScreen(props: {
           note="Days after the due date"
           columnTitle="Age"
           format={formatShortMoney}
-          columns={ages.map(({ label, until }, index) => {
+          columns={ages.map(({ label, axisLabel, until }, index) => {
             const from = ages[index - 1]?.until ?? -1;
             return {
               label,
-              axisLabel: label.replace(' days', ''),
+              axisLabel,
               value: totalAmount(
                 open.filter((invoice) => {
                   const late = daysOverdue(invoice);
@@ -207,7 +207,7 @@ export function BillingScreen(props: {
         <InvoiceDrawer
           invoice={openInvoice}
           workspace={workspace}
-          onClose={() => openScreen('billing')}
+          onClose={onCloseInvoice}
         />
       )}
     </>

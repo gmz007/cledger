@@ -29,7 +29,9 @@ export function InvoiceDrawer(props: {
         other.id === invoice.id ? { ...other, status } : other,
       ),
     );
-    logEvent(event, invoice.billedTo, { accountId: invoice.accountId });
+    logEvent(event, `${invoice.id}, ${invoice.billedTo}`, {
+      accountId: invoice.accountId,
+    });
     onClose();
     toast.show({ status: 'success', title: `${invoice.id} ${done}` });
   }

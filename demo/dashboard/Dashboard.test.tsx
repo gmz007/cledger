@@ -1,10 +1,10 @@
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { ToastProvider } from 'cledger';
-import { expectAccessible } from '../../src/test/accessibility';
+import { expectAccessible as checkAccessible } from '../../src/test/accessibility';
 import { App } from '../App';
-import { initialAccounts } from './accounts/accounts';
+import { initialAccounts, nextAccountId } from './accounts/accounts';
 import { initialEvents } from './audit/events';
 import { initialInvoices } from './billing/invoices';
 import { hrefOf, type ScreenId } from './screens';
@@ -23,6 +23,13 @@ function renderDashboard(path: string) {
     </ToastProvider>,
   );
 }
+
+/**
+ * Tries again for a while, as a table only lets the keyboard scroll it once it
+ * has measured itself, just after it is first shown.
+ */
+const expectAccessible = (element: Element) =>
+  vi.waitFor(() => checkAccessible(element), { timeout: 5000 });
 
 /** Goes to a screen as a link would, and keeps the changes made so far. */
 function open(screen: ScreenId, record?: string) {
@@ -79,6 +86,48 @@ test('renews a contract from the overview', async () => {
   await userEvent.click(screen.getByRole('link', { name: 'Overview' }));
   await expect.element(renewals).toMatchTextContent('Ardent Health Systems');
   await expect.element(renewals).not.toMatchTextContent('Halliwell Freight');
+});
+
+test('reactivates an account with the status it had', async () => {
+  const screen = await renderDashboard('accounts/ACC-4471');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+  await expect
+    .element(screen.getByText('This account is suspended'))
+    .toBeVisible();
+  // The button that was pressed is gone.
+  await expect.element(screen.getByRole('main')).toHaveFocus();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Reactivate' }));
+  await expect
+    .element(screen.getByRole('button', { name: 'Renew contract' }))
+    .toBeVisible();
+});
+
+test('returns from an invoice to the account it was opened from', async () => {
+  const screen = await renderDashboard('accounts/ACC-3402');
+
+  await userEvent.click(screen.getByRole('link', { name: 'INV-24141' }));
+  await userEvent.click(page.getByRole('button', { name: 'Record payment' }));
+  await expect
+    .element(
+      screen.getByRole('heading', { level: 1, name: 'Waypoint Insurance' }),
+    )
+    .toBeVisible();
+
+  // The invoice doesn't open again.
+  const wentBack = new Promise((resolve) =>
+    window.addEventListener('popstate', resolve, { once: true }),
+  );
+  window.history.back();
+  await wentBack;
+  expect(window.location.hash).toBe(hrefOf('accounts', 'ACC-3402'));
+});
+
+test('gives a new account an ID that no deleted one had', () => {
+  const newest = initialAccounts[0]!;
+  const others = initialAccounts.slice(1);
+  expect(nextAccountId(others, initialEvents)).not.toBe(newest.id);
 });
 
 test('records a payment, which lowers the overdue amount', async () => {

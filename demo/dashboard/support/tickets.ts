@@ -136,7 +136,7 @@ export const initialTickets: Ticket[] = [
       {
         author: 'Colin MacRae',
         sentAt: '31 Aug · 08:40',
-        text: 'We added 276 people, but the July invoice charges us for 291 seats.',
+        text: 'Thank you for crediting the July invoice, which charged us for 291 seats. We only added 276 people. Where do the other 15 come from, and when do we get the right invoice?',
       },
     ],
   },

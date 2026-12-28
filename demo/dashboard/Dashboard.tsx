@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { AppShell, Breadcrumb, Button, DropdownMenu } from 'cledger';
 import { componentsIcon } from '../ui/icons';
 import { AboutScreen } from './about/AboutScreen';
@@ -12,6 +12,7 @@ import {
   hrefOf,
   isScreen,
   openScreen,
+  replaceAddress,
   screens,
   type ScreenId,
 } from './screens';
@@ -21,6 +22,7 @@ import { SessionExpired } from './session/SessionExpired';
 import { SignIn } from './session/SignIn';
 import { sections } from './settings/settings';
 import { SettingsScreen } from './settings/SettingsScreen';
+import { focusPageIfLost, useOnChange } from './shared/pageFocus';
 import { SupportScreen } from './support/SupportScreen';
 import { UsageScreen } from './usage/UsageScreen';
 import { canOpen, shortName } from './users/members';
@@ -64,19 +66,32 @@ export function Dashboard({ path }: { path: string }) {
   const screen = isScreen(requested) && !isMissingAccount ? requested : null;
 
   const label = screen ? screens[screen].label : 'Not found';
-  const title = signedIn ? (account?.name ?? label) : 'Sign in';
+  const isExpired = requested === 'session-expired';
+  const title = !signedIn
+    ? 'Sign in'
+    : isExpired
+      ? 'Session expired'
+      : (account?.name ?? label);
   useEffect(() => {
     document.title = `${title} · ${settings.workspaceName}`;
   }, [title, settings.workspaceName]);
 
   // Tickets and invoices open over their list, which stays where it is.
   const isOverlay = screen === 'support' || screen === 'billing';
-  usePageStart(isOverlay ? screen : path);
+  useOnChange(isOverlay ? screen : path, startPage);
+
+  // An invoice or a ticket may have been opened from the page of an account.
+  const openedFrom = useRef<string>(undefined);
+  useEffect(() => {
+    if (!(isOverlay && recordId)) {
+      openedFrom.current = account && hrefOf('accounts', account.id);
+    }
+  });
+  const closeRecord = (list: ScreenId) =>
+    replaceAddress(openedFrom.current ?? hrefOf(list));
 
   if (!signedIn) return <SignIn workspace={workspace} />;
-  if (requested === 'session-expired') {
-    return <SessionExpired workspace={workspace} />;
-  }
+  if (isExpired) return <SessionExpired workspace={workspace} />;
 
   function renderScreen() {
     if (!screen) return <NotFound path={path} />;
@@ -97,11 +112,23 @@ export function Dashboard({ path }: { path: string }) {
           <AccountsScreen workspace={workspace} />
         );
       case 'billing':
-        return <BillingScreen workspace={workspace} invoiceId={recordId} />;
+        return (
+          <BillingScreen
+            workspace={workspace}
+            invoiceId={recordId}
+            onCloseInvoice={() => closeRecord('billing')}
+          />
+        );
       case 'usage':
         return <UsageScreen workspace={workspace} />;
       case 'support':
-        return <SupportScreen workspace={workspace} ticketId={recordId} />;
+        return (
+          <SupportScreen
+            workspace={workspace}
+            ticketId={recordId}
+            onCloseTicket={() => closeRecord('support')}
+          />
+        );
       case 'users':
         return <UsersScreen workspace={workspace} />;
       case 'audit':
@@ -161,18 +188,8 @@ export function Dashboard({ path }: { path: string }) {
   );
 }
 
-/** Starts every page at its top, for the eye and the keyboard. */
-function usePageStart(page: string) {
-  const shownPage = useRef(page);
-
-  // Runs before a screen moves the focus, which may scroll to a field.
-  useLayoutEffect(() => {
-    if (shownPage.current === page) return;
-    shownPage.current = page;
-    window.scrollTo(0, 0);
-    // The link that was followed may have gone with its page.
-    if (document.activeElement === document.body) {
-      document.querySelector('main')?.focus({ preventScroll: true });
-    }
-  }, [page]);
+/** Starts a page at its top, for the eye and the keyboard. */
+function startPage() {
+  window.scrollTo(0, 0);
+  focusPageIfLost();
 }

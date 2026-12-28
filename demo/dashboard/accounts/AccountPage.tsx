@@ -21,6 +21,7 @@ import {
   formatMoney,
   formatStorage,
 } from '../shared/format';
+import { focusPageIfLost, useOnChange } from '../shared/pageFocus';
 import { TicketTable } from '../support/TicketTable';
 import { callQuota, overage, storageQuota } from '../usage/usage';
 import type { Workspace } from '../workspace';
@@ -35,6 +36,9 @@ export function AccountPage(props: { account: Account; workspace: Workspace }) {
   const actions = useAccountActions(workspace);
   const [dialog, setDialog] = useState<'plan' | 'delete' | null>(null);
   const closeDialog = () => setDialog(null);
+
+  // Each status has its own buttons, so the one that was pressed may be gone.
+  useOnChange(account.status, focusPageIfLost);
 
   const isTheirs = (record: { accountId?: string }) =>
     record.accountId === account.id;

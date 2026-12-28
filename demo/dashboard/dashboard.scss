@@ -83,8 +83,8 @@ ul.prose {
 .chart {
   position: relative;
   height: 180px;
-  // Room for the numbers at the left and the names below.
-  margin: 8px 0 24px 52px;
+  // Room for the numbers at the left, the names below and half of the last one.
+  margin: 8px 12px 24px 52px;
 }
 
 .chart-line {
