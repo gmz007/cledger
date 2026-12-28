@@ -31,12 +31,17 @@ export default defineConfig({
     // Tests import from "cledger", as an app would, but run the source.
     alias: { cledger: fileURLToPath(new URL('src/entry.ts', import.meta.url)) },
     include: ['{src,demo}/**/*.test.tsx'],
+    setupFiles: 'src/test/setup.ts',
     browser: {
       enabled: true,
       headless: true,
       // Colours change at once, so no test looks at one halfway.
       provider: playwright({ contextOptions: { reducedMotion: 'reduce' } }),
-      instances: [{ browser: 'chromium' }],
+      instances: [
+        { browser: 'chromium' },
+        { browser: 'firefox' },
+        { browser: 'webkit' },
+      ],
       screenshotFailures: false,
     },
   },
