@@ -17,6 +17,10 @@ import { useScrolls } from './useScrolls.js';
 
 interface ColumnBase<Row> {
   title: string;
+  /** Leaves the title to screen readers, for a column of buttons. */
+  hideTitle?: boolean;
+  /** Makes the value a button, such as one that opens the record. */
+  onClick?: (row: Row) => void;
   /** A second, smaller line under the value, such as a record ID. */
   secondary?: (row: Row) => ReactNode;
   /** Orders two rows, and makes the column sortable. */
@@ -70,6 +74,8 @@ export interface TableProps<Row> {
   /** The keys of the selected rows. Adds the checkbox column. */
   selectedKeys?: readonly string[];
   onSelectionChange?: (keys: string[]) => void;
+  /** Buttons for the selected rows. They can't be used while there are none. */
+  selectionActions?: ReactNode;
 }
 
 export function Table<Row>({
@@ -86,6 +92,7 @@ export function Table<Row>({
   onPageChange,
   selectedKeys,
   onSelectionChange,
+  selectionActions,
 }: TableProps<Row>) {
   const [sort, setSort] = useState<Sort | null>(null);
   const [ownPage, setOwnPage] = useState(1);
@@ -136,6 +143,16 @@ export function Table<Row>({
 
   return (
     <div className={styles.frame}>
+      {selectionActions && (
+        <fieldset
+          className={styles.selectionActions}
+          aria-label="Actions for the selected rows"
+          disabled={selected.size === 0}
+        >
+          <span className={styles.selectedCount}>{selected.size} selected</span>
+          {selectionActions}
+        </fieldset>
+      )}
       <div
         ref={scroller}
         className={styles.scroller}
@@ -175,6 +192,7 @@ export function Table<Row>({
                 <HeaderCell
                   key={column.key}
                   title={column.title}
+                  hideTitle={column.hideTitle}
                   width={column.width}
                   sortable={Boolean(column.compare)}
                   direction={sort?.key === column.key ? sort.direction : null}
@@ -224,7 +242,7 @@ export function Table<Row>({
         <div className={styles.empty}>{empty}</div>
       )}
       {loading !== undefined && (
-        <div className={styles.status} role="status">
+        <div className={styles.srOnly} role="status">
           {loading && `Loading ${label}`}
         </div>
       )}
@@ -248,16 +266,17 @@ export function Table<Row>({
 
 function HeaderCell(props: {
   title: string;
+  hideTitle?: boolean;
   width?: number | string;
   sortable: boolean;
   direction: Sort['direction'] | null;
   onSort: () => void;
 }) {
-  const { title, width, sortable, direction, onSort } = props;
+  const { title, hideTitle, width, sortable, direction, onSort } = props;
   if (!sortable) {
     return (
       <th scope="col" style={{ width }}>
-        {title}
+        {hideTitle ? <span className={styles.srOnly}>{title}</span> : title}
       </th>
     );
   }
@@ -288,6 +307,7 @@ function BodyCell<Row>({
     ? column.render(row)
     : (row[column.key as keyof Row] as ReactNode);
   const isEmpty = value === null || value === undefined || value === '';
+  const { onClick } = column;
 
   return (
     <td>
@@ -295,7 +315,18 @@ function BodyCell<Row>({
         className={classNames(styles.value, column.mono && styles.mono)}
         onMouseEnter={showFullText}
       >
-        {isEmpty ? <span className={styles.none}>—</span> : value}
+        {isEmpty && <span className={styles.none}>—</span>}
+        {!isEmpty && onClick && (
+          <button
+            type="button"
+            className={styles.open}
+            onClick={() => onClick(row)}
+            onMouseEnter={showFullText}
+          >
+            {value}
+          </button>
+        )}
+        {!isEmpty && !onClick && value}
       </div>
       {column.secondary && (
         <div className={styles.secondary} onMouseEnter={showFullText}>

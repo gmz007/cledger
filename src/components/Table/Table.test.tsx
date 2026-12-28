@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { Table, type TableColumn } from 'cledger';
+import { Button, Table, type TableColumn } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
 interface Account {
@@ -410,4 +410,66 @@ test('keeps its width in a parent that is as wide as its content', async () => {
 
   const table = screen.getByRole('table').element();
   expect(table.getBoundingClientRect().width).toBe(898);
+});
+
+test('offers actions for the selected rows', async () => {
+  const onSuspend = vi.fn();
+  function TableWithActions() {
+    const [selected, setSelected] = useState<string[]>([]);
+    return (
+      <Table
+        label="Accounts"
+        columns={columns}
+        data={accounts}
+        rowKey={rowKey}
+        selectedKeys={selected}
+        onSelectionChange={setSelected}
+        selectionActions={
+          <Button variant="text" onClick={() => onSuspend(selected)}>
+            Suspend
+          </Button>
+        }
+      />
+    );
+  }
+  const screen = await render(<TableWithActions />);
+  const suspend = screen.getByRole('button', { name: 'Suspend' });
+
+  await expect.element(screen.getByText('0 selected')).toBeVisible();
+  await expect.element(suspend).toBeDisabled();
+
+  await userEvent.click(
+    screen.getByRole('checkbox', { name: 'Select row ACC-2' }),
+  );
+  await expect.element(screen.getByText('1 selected')).toBeVisible();
+  await userEvent.click(suspend);
+  expect(onSuspend).toHaveBeenCalledWith(['ACC-2']);
+  await expectAccessible(screen.container);
+});
+
+test('opens a record from its value', async () => {
+  const onOpen = vi.fn();
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={[
+        { key: 'name', title: 'Account', onClick: onOpen },
+        {
+          key: 'actions',
+          title: 'Actions',
+          hideTitle: true,
+          render: () => <Button>Archive</Button>,
+        },
+      ]}
+      data={accounts}
+      rowKey={rowKey}
+    />,
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: 'Ardent Health' }));
+  expect(onOpen).toHaveBeenCalledWith(accounts[1]);
+  await expect
+    .element(screen.getByRole('columnheader', { name: 'Actions' }))
+    .toBeInTheDocument();
+  await expectAccessible(screen.container);
 });
