@@ -1,0 +1,226 @@
+import { useState } from 'react';
+import {
+  Button,
+  EmptyState,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+  StatTiles,
+  Table,
+} from 'cledger';
+import type { PaymentMethod } from '../accounts/accounts';
+import { openScreen } from '../screens';
+import { ColumnChartPanel } from '../shared/ColumnChartPanel';
+import { addDays, formatDate, today } from '../shared/dates';
+import { countOf, formatMoney, formatShortMoney } from '../shared/format';
+import { toOptions } from '../shared/toOptions';
+import type { Workspace } from '../workspace';
+import { InvoiceDrawer } from './InvoiceDrawer';
+import {
+  daysOverdue,
+  invoiceStatuses,
+  statusOf,
+  totalAmount,
+  type Invoice,
+} from './invoices';
+import { InvoiceTable } from './InvoiceTable';
+
+/** The financial year starts in February. */
+const quarterStart = '2026-08-01';
+
+/** How long money has been overdue, with the last day of each group. */
+const ages = [
+  { label: 'Not due', until: 0 },
+  { label: '1–30 days', until: 30 },
+  { label: '31–60 days', until: 60 },
+  { label: '61–90 days', until: 90 },
+  { label: 'Over 90 days', until: Infinity },
+];
+
+const paymentMethods: PaymentMethod[] = [
+  'Bank transfer',
+  'Direct debit',
+  'Card',
+];
+
+const noFilters = { query: '', status: 'all', method: 'all' };
+
+export function BillingScreen(props: {
+  workspace: Workspace;
+  invoiceId?: string;
+}) {
+  const { workspace, invoiceId } = props;
+  const { accounts, invoices, user } = workspace;
+  const [filters, setFilters] = useState(noFilters);
+  const [page, setPage] = useState(1);
+
+  const issuedThisQuarter = invoices.filter(
+    ({ issued }) => issued >= quarterStart,
+  );
+  const open = invoices.filter(({ status }) => status === 'Open');
+  const overdue = open.filter((invoice) => daysOverdue(invoice) > 0);
+  const dueSoon = open.filter(
+    ({ due }) => due >= today && due <= addDays(today, 14),
+  );
+  const shown = invoices.filter((invoice) => matches(invoice, filters));
+  const openInvoice = invoices.find(({ id }) => id === invoiceId);
+
+  function filterBy(change: Partial<typeof noFilters>) {
+    setFilters({ ...filters, ...change });
+    setPage(1);
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="Billing"
+        description={`Every account is invoiced for three months at a time · ${countOf(invoices.length, 'invoice')} in the last year`}
+      />
+      <StatTiles
+        items={[
+          {
+            label: 'Invoiced this quarter',
+            value: formatMoney(totalAmount(issuedThisQuarter)),
+            detail: `Since ${formatDate(quarterStart)}`,
+          },
+          {
+            label: 'Outstanding',
+            value: formatMoney(totalAmount(open)),
+            detail: countOf(open.length, 'invoice'),
+          },
+          {
+            label: 'Due within 14 days',
+            value: formatMoney(totalAmount(dueSoon)),
+            detail: countOf(dueSoon.length, 'invoice'),
+          },
+          {
+            label: 'Overdue',
+            value: formatMoney(totalAmount(overdue)),
+            detail: countOf(
+              new Set(overdue.map(({ accountId }) => accountId)).size,
+              'account',
+            ),
+            trend: overdue.length > 0 ? 'bad' : undefined,
+          },
+        ]}
+      />
+      <div className="main-and-side">
+        <ColumnChartPanel
+          title="Outstanding by age"
+          note="Days after the due date"
+          columnTitle="Age"
+          format={formatShortMoney}
+          columns={ages.map(({ label, until }, index) => {
+            const from = ages[index - 1]?.until ?? -1;
+            return {
+              label,
+              axisLabel: label.replace(' days', ''),
+              value: totalAmount(
+                open.filter((invoice) => {
+                  const late = daysOverdue(invoice);
+                  return late > from && late <= until;
+                }),
+              ),
+              highlighted: index > 0,
+            };
+          })}
+        />
+        <Panel title="Payment methods" flush>
+          <Table
+            label="Payment methods"
+            columns={[
+              { key: 'method', title: 'Pays by', width: 114 },
+              { key: 'accounts', title: 'Accounts', mono: true, width: 96 },
+              {
+                key: 'overdue',
+                title: 'Overdue',
+                width: 100,
+                mono: true,
+                render: ({ overdue }) =>
+                  overdue > 0 ? formatMoney(overdue) : null,
+              },
+            ]}
+            data={paymentMethods.map((method) => ({
+              method,
+              accounts: accounts.filter(
+                ({ paymentMethod }) => paymentMethod === method,
+              ).length,
+              overdue: totalAmount(
+                overdue.filter(({ paymentMethod }) => paymentMethod === method),
+              ),
+            }))}
+            rowKey={({ method }) => method}
+          />
+        </Panel>
+      </div>
+      <Panel flush>
+        <div className="filters">
+          <Input
+            type="search"
+            aria-label="Search invoices"
+            placeholder="Search invoice or account…"
+            value={filters.query}
+            onChange={(event) => filterBy({ query: event.target.value })}
+          />
+          <Select
+            aria-label="Status"
+            options={[
+              { value: 'all', label: 'All statuses' },
+              ...toOptions(invoiceStatuses),
+            ]}
+            value={filters.status}
+            onChange={(status) => filterBy({ status })}
+          />
+          <Select
+            aria-label="Payment method"
+            options={[
+              { value: 'all', label: 'All methods' },
+              ...toOptions(paymentMethods),
+            ]}
+            value={filters.method}
+            onChange={(method) => filterBy({ method })}
+          />
+        </div>
+        <InvoiceTable
+          invoices={shown}
+          user={user}
+          page={page}
+          onPageChange={setPage}
+          empty={
+            <EmptyState
+              kind="no-results"
+              title="No invoices match these filters"
+              actions={
+                <Button onClick={() => filterBy(noFilters)}>
+                  Clear all filters
+                </Button>
+              }
+            >
+              Try a different search term, status or method.
+            </EmptyState>
+          }
+        />
+      </Panel>
+
+      {openInvoice && (
+        <InvoiceDrawer
+          invoice={openInvoice}
+          workspace={workspace}
+          onClose={() => openScreen('billing')}
+        />
+      )}
+    </>
+  );
+}
+
+function matches(invoice: Invoice, filters: typeof noFilters) {
+  const query = filters.query.trim().toLowerCase();
+  return (
+    [invoice.id, invoice.billedTo].some((value) =>
+      value.toLowerCase().includes(query),
+    ) &&
+    (filters.status === 'all' || filters.status === statusOf(invoice)) &&
+    (filters.method === 'all' || filters.method === invoice.paymentMethod)
+  );
+}

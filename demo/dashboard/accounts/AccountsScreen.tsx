@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useState } from 'react';
 import {
   Badge,
   Button,
@@ -13,19 +13,23 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { countOf, formatCount, formatDate } from '../format';
-import { people, peopleOptions } from '../people';
-import type { Account, AccountStatus } from './accounts';
+import { hrefOf } from '../screens';
+import { formatDate } from '../shared/dates';
+import { countOf, formatCount, formatShortMoney } from '../shared/format';
+import { toOptions } from '../shared/toOptions';
+import { namesOfMembersWith, shortName } from '../users/members';
+import type { Workspace } from '../workspace';
+import {
+  statusColors,
+  totalSeats,
+  yearlyRevenue,
+  type Account,
+  type AccountStatus,
+} from './accounts';
 import { AddAccountModal } from './AddAccountModal';
 import { ChangePlanModal } from './ChangePlanModal';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
-
-const statusColors = {
-  Active: 'success',
-  Onboarding: 'info',
-  'Renewal due': 'warning',
-  Suspended: 'error',
-} as const;
+import { useAccountActions } from './useAccountActions';
 
 const statuses = Object.keys(statusColors) as AccountStatus[];
 
@@ -34,8 +38,6 @@ const statusOptions = [
   ...statuses.map((status) => ({ value: status, label: status })),
 ];
 
-const ownerOptions = [{ value: 'all', label: 'All owners' }, ...peopleOptions];
-
 const noFilters = { query: '', status: 'all', owner: 'all' };
 
 type OpenDialog =
@@ -43,11 +45,14 @@ type OpenDialog =
   | { kind: 'plan'; accounts: Account[] }
   | { kind: 'delete'; account: Account };
 
-export function AccountsScreen(props: {
-  accounts: Account[];
-  setAccounts: Dispatch<SetStateAction<Account[]>>;
-}) {
-  const { accounts, setAccounts } = props;
+export function AccountsScreen({ workspace }: { workspace: Workspace }) {
+  const { accounts, setAccounts, tickets, members, logEvent } = workspace;
+  const actions = useAccountActions(workspace);
+  const people = namesOfMembersWith('accounts', members);
+  // Someone who left may still have accounts.
+  const owners = [
+    ...new Set([...people, ...accounts.map(({ owner }) => owner)]),
+  ];
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -64,46 +69,16 @@ export function AccountsScreen(props: {
     setPage(1);
   }
 
-  /** Changes accounts and offers to undo it. */
-  function update(changed: Account[], change: Partial<Account>, done: string) {
-    const ids = changed.map(({ id }) => id);
-    setAccounts((all) =>
-      all.map((account) =>
-        ids.includes(account.id) ? { ...account, ...change } : account,
-      ),
-    );
-    toast.show({
-      status: 'success',
-      title: done,
-      actions: [
-        {
-          label: 'Undo',
-          onClick: () =>
-            setAccounts((all) =>
-              all.map((account) => {
-                const before = changed.find(({ id }) => id === account.id);
-                return before
-                  ? { ...account, ...pick(before, Object.keys(change)) }
-                  : account;
-              }),
-            ),
-        },
-      ],
-    });
-  }
-
-  const suspend = (changed: Account[]) =>
-    update(
-      changed,
-      { status: 'Suspended' },
-      `${countOf(changed.length, 'account')} suspended`,
-    );
-
   const columns: TableColumn<Account>[] = [
     {
       key: 'name',
       title: 'Account',
       width: '22%',
+      render: ({ id, name }) => (
+        <a className="record-link" href={hrefOf('accounts', id)}>
+          {name}
+        </a>
+      ),
       secondary: (account) => account.id,
       compare: (a, b) => a.name.localeCompare(b.name),
     },
@@ -123,11 +98,11 @@ export function AccountsScreen(props: {
     },
     {
       key: 'revenue',
-      title: 'ARR',
+      title: 'Yearly',
       width: 92,
       mono: true,
-      render: (account) => `$${account.revenue}K`,
-      compare: (a, b) => a.revenue - b.revenue,
+      render: (account) => formatShortMoney(yearlyRevenue(account)),
+      compare: (a, b) => yearlyRevenue(a) - yearlyRevenue(b),
     },
     {
       key: 'renews',
@@ -166,14 +141,12 @@ export function AccountsScreen(props: {
             account.status === 'Suspended'
               ? {
                   label: 'Reactivate',
-                  onClick: () =>
-                    update(
-                      [account],
-                      { status: 'Active' },
-                      `${account.name} reactivated`,
-                    ),
+                  onClick: () => actions.reactivate(account),
                 }
-              : { label: 'Suspend', onClick: () => suspend([account]) },
+              : {
+                  label: 'Suspend',
+                  onClick: () => actions.suspend([account]),
+                },
             { type: 'divider' },
             {
               label: 'Delete account',
@@ -190,7 +163,7 @@ export function AccountsScreen(props: {
     <>
       <PageHeader
         title="Accounts"
-        description={`${countOf(accounts.length, 'account')} · ${countOf(countSeats(accounts), 'seat')}`}
+        description={`${countOf(accounts.length, 'account')} · ${countOf(totalSeats(accounts), 'seat')}`}
         actions={
           <Button variant="primary" onClick={() => setDialog({ kind: 'add' })}>
             Add account
@@ -208,7 +181,7 @@ export function AccountsScreen(props: {
           <Input
             type="search"
             aria-label="Search accounts"
-            placeholder="Search accounts, owners, IDs…"
+            placeholder="Search name, place or ID…"
             value={filters.query}
             onChange={(event) => filterBy({ query: event.target.value })}
           />
@@ -220,7 +193,10 @@ export function AccountsScreen(props: {
           />
           <Select
             aria-label="Owner"
-            options={ownerOptions}
+            options={[
+              { value: 'all', label: 'All owners' },
+              ...toOptions(owners),
+            ]}
             value={filters.owner}
             onChange={(owner) => filterBy({ owner })}
           />
@@ -241,12 +217,7 @@ export function AccountsScreen(props: {
                 trigger={<Button variant="text">Reassign owner ▾</Button>}
                 items={people.map((owner) => ({
                   label: owner,
-                  onClick: () =>
-                    update(
-                      selected,
-                      { owner },
-                      `${countOf(selected.length, 'account')} reassigned to ${owner}`,
-                    ),
+                  onClick: () => actions.reassign(selected, owner),
                 }))}
               />
               <Button
@@ -255,7 +226,7 @@ export function AccountsScreen(props: {
               >
                 Change plan
               </Button>
-              <Button variant="text" onClick={() => suspend(selected)}>
+              <Button variant="text" onClick={() => actions.suspend(selected)}>
                 Suspend
               </Button>
             </>
@@ -284,12 +255,16 @@ export function AccountsScreen(props: {
 
       {dialog?.kind === 'add' && (
         <AddAccountModal
+          accounts={accounts}
+          owners={people}
+          defaultOwner={shortName(workspace.user)}
           onClose={closeDialog}
           onAdd={(account) => {
             setAccounts([account, ...accounts]);
             // Shows the new account, which is first in the list.
             filterBy(noFilters);
             closeDialog();
+            logEvent('account.create', account.name, { accountId: account.id });
             toast.show({ status: 'success', title: `${account.name} added` });
           }}
         />
@@ -299,11 +274,7 @@ export function AccountsScreen(props: {
           accounts={dialog.accounts}
           onClose={closeDialog}
           onChange={(plan) => {
-            update(
-              dialog.accounts,
-              { plan },
-              `${countOf(dialog.accounts.length, 'account')} moved to ${plan}`,
-            );
+            actions.changePlan(dialog.accounts, plan);
             closeDialog();
           }}
         />
@@ -311,12 +282,11 @@ export function AccountsScreen(props: {
       {dialog?.kind === 'delete' && (
         <DeleteAccountDialog
           account={dialog.account}
+          tickets={tickets}
           onClose={closeDialog}
           onDelete={() => {
-            const { id, name } = dialog.account;
-            setAccounts(accounts.filter((account) => account.id !== id));
+            actions.remove(dialog.account);
             closeDialog();
-            toast.show({ title: `${name} deleted` });
           }}
         />
       )}
@@ -324,20 +294,11 @@ export function AccountsScreen(props: {
   );
 }
 
-/** Only some fields of an account, so that undo keeps any later changes. */
-const pick = (account: Account, fields: string[]): Partial<Account> =>
-  Object.fromEntries(
-    Object.entries(account).filter(([field]) => fields.includes(field)),
-  );
-
-const countSeats = (accounts: Account[]) =>
-  accounts.reduce((total, { seats }) => total + seats, 0);
-
 function matches(account: Account, filters: typeof noFilters) {
-  const { id, name, owner, plan, status } = account;
+  const { id, name, location, owner, plan, status } = account;
   const query = filters.query.trim().toLowerCase();
   return (
-    [id, name, owner, plan, status].some((value) =>
+    [id, name, location, owner, plan, status].some((value) =>
       value.toLowerCase().includes(query),
     ) &&
     (filters.status === 'all' || filters.status === status) &&

@@ -10,7 +10,9 @@ import {
   Textarea,
   useToast,
 } from 'cledger';
-import { currentUser, peopleOptions } from '../people';
+import type { EventCode } from '../audit/events';
+import { Facts } from '../shared/Facts';
+import { toOptions } from '../shared/toOptions';
 import {
   formatTimeLeft,
   isBreachingSoon,
@@ -21,17 +23,21 @@ import {
 
 export function TicketDrawer(props: {
   ticket: Ticket;
+  accountName: string;
+  /** Signs the replies. */
+  author: string;
+  people: string[];
   onClose: () => void;
-  onChange: (change: Partial<Ticket>) => void;
+  onChange: (change: Partial<Ticket>, event?: EventCode) => void;
 }) {
-  const { ticket, onClose, onChange } = props;
+  const { ticket, accountName, author, people, onClose, onChange } = props;
   const [tab, setTab] = useState<'detail' | 'messages'>('detail');
   const [reply, setReply] = useState('');
   const replyBox = useRef<HTMLTextAreaElement>(null);
   const toast = useToast();
 
   function changeStatus(status: Ticket['status']) {
-    onChange({ status });
+    onChange({ status }, status === 'Closed' ? 'ticket.close' : undefined);
     onClose();
     toast.show({
       status: 'success',
@@ -50,12 +56,8 @@ export function TicketDrawer(props: {
       replyBox.current?.focus();
       return;
     }
-    onChange({
-      messages: [
-        ...ticket.messages,
-        { author: currentUser, sentAt: 'Just now', text: reply.trim() },
-      ],
-    });
+    const message = { author, sentAt: 'Just now', text: reply.trim() };
+    onChange({ messages: [...ticket.messages, message] }, 'ticket.reply');
     setReply('');
     toast.show({ status: 'success', title: 'Reply sent' });
   }
@@ -95,7 +97,14 @@ export function TicketDrawer(props: {
           {
             value: 'detail',
             label: 'Detail',
-            content: <Detail ticket={ticket} onChange={onChange} />,
+            content: (
+              <Detail
+                ticket={ticket}
+                accountName={accountName}
+                people={people}
+                onChange={onChange}
+              />
+            ),
           },
           {
             value: 'messages',
@@ -103,7 +112,7 @@ export function TicketDrawer(props: {
             content: (
               <div className="stack">
                 <MessageList messages={ticket.messages} />
-                <Field label="Reply" help={`Sent to ${ticket.account}.`}>
+                <Field label="Reply" help={`Sent to ${accountName}.`}>
                   <Textarea
                     ref={replyBox}
                     rows={5}
@@ -122,9 +131,11 @@ export function TicketDrawer(props: {
 
 function Detail(props: {
   ticket: Ticket;
+  accountName: string;
+  people: string[];
   onChange: (change: Partial<Ticket>) => void;
 }) {
-  const { ticket, onChange } = props;
+  const { ticket, accountName, people, onChange } = props;
   return (
     <div className="stack">
       {ticket.status === 'Open' && isBreachingSoon(ticket) && (
@@ -133,17 +144,23 @@ function Detail(props: {
           title={`The first response is due in ${formatTimeLeft(ticket.minutesLeft)}`}
         />
       )}
-      <dl className="facts">
-        <Fact name="Status" value={ticket.status} />
-        <Fact name="Account" value={ticket.account} />
-        <Fact name="Updated" value={ticket.updated} />
-        <Fact name="SLA" value={formatTimeLeft(ticket.minutesLeft)} />
-      </dl>
+      <Facts
+        items={[
+          { name: 'Status', value: ticket.status },
+          { name: 'Account', value: accountName },
+          { name: 'Updated', value: ticket.updated, mono: true },
+          {
+            name: 'SLA',
+            value: formatTimeLeft(ticket.minutesLeft),
+            mono: true,
+          },
+        ]}
+      />
       <div className="field-pair">
         <Field label="Assignee">
           <Select
             placeholder="Unassigned"
-            options={peopleOptions}
+            options={toOptions(people)}
             value={ticket.assignee}
             onChange={(assignee) => onChange({ assignee })}
           />
@@ -157,15 +174,6 @@ function Detail(props: {
         </Field>
       </div>
       <p>{ticket.messages[0]?.text}</p>
-    </div>
-  );
-}
-
-function Fact({ name, value }: { name: string; value: string }) {
-  return (
-    <div>
-      <dt>{name}</dt>
-      <dd>{value}</dd>
     </div>
   );
 }

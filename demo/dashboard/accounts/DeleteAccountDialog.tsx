@@ -1,13 +1,16 @@
 import { ConfirmDialog } from 'cledger';
-import { formatCount } from '../format';
+import { formatDate } from '../shared/dates';
+import { formatCount } from '../shared/format';
+import type { Ticket } from '../support/tickets';
 import type { Account } from './accounts';
 
 export function DeleteAccountDialog(props: {
   account: Account;
+  tickets: Ticket[];
   onClose: () => void;
   onDelete: () => void;
 }) {
-  const { account, onClose, onDelete } = props;
+  const { account, tickets, onClose, onDelete } = props;
   return (
     <ConfirmDialog
       open
@@ -24,8 +27,15 @@ export function DeleteAccountDialog(props: {
         title: 'Will be deleted',
         items: [
           { label: 'Provisioned seats', value: formatCount(account.seats) },
-          { label: 'API keys', value: 4 },
-          { label: 'Usage history', value: '18 months' },
+          {
+            label: 'Support tickets',
+            value: tickets.filter(({ accountId }) => accountId === account.id)
+              .length,
+          },
+          {
+            label: 'Usage history',
+            value: `From ${formatDate(account.since)}`,
+          },
         ],
       }}
       confirmText={account.name}

@@ -1,22 +1,184 @@
 import { afterEach, expect, test } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { ToastProvider } from 'cledger';
 import { expectAccessible } from '../../src/test/accessibility';
 import { App } from '../App';
+import { initialAccounts } from './accounts/accounts';
+import { initialEvents } from './audit/events';
+import { initialInvoices } from './billing/invoices';
+import { hrefOf, type ScreenId } from './screens';
+import { initialTickets } from './support/tickets';
+import { initialMembers, namesOfMembersWith } from './users/members';
 
 afterEach(() => {
   window.location.hash = '';
 });
 
-function renderDashboard(screen: 'accounts' | 'support' | 'settings') {
-  window.location.hash = `#/dashboard/${screen}`;
+function renderDashboard(path: string) {
+  window.location.hash = `#/dashboard/${path}`;
   return render(
     <ToastProvider>
       <App />
     </ToastProvider>,
   );
 }
+
+/** Goes to a screen as a link would, and keeps the changes made so far. */
+function open(screen: ScreenId, record?: string) {
+  window.location.hash = hrefOf(screen, record);
+}
+
+test('only links records that exist', () => {
+  const accountIds = initialAccounts.map(({ id }) => id);
+  const linked = [...initialInvoices, ...initialTickets, ...initialEvents]
+    .map(({ accountId }) => accountId)
+    .filter((id) => id !== undefined);
+  expect(accountIds).toEqual(expect.arrayContaining(linked));
+
+  const owners = initialAccounts.map(({ owner }) => owner);
+  expect(namesOfMembersWith('accounts', initialMembers)).toEqual(
+    expect.arrayContaining(owners),
+  );
+  const assignees = initialTickets
+    .map(({ assignee }) => assignee)
+    .filter((name) => name !== null);
+  expect(namesOfMembersWith('support', initialMembers)).toEqual(
+    expect.arrayContaining(assignees),
+  );
+});
+
+test.each([
+  ['', 'Overview'],
+  ['accounts/ACC-3402', 'Waypoint Insurance'],
+  ['billing', 'Billing'],
+  ['usage', 'Usage'],
+  ['users', 'Users & roles'],
+  ['audit', 'Audit log'],
+  ['about', 'About Meridian'],
+  ['accounts/ACC-9911', 'That page doesn’t exist'],
+  ['session-expired', 'Your session expired'],
+])('shows /dashboard/%s', async (path, title) => {
+  const screen = await renderDashboard(path);
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: title }))
+    .toBeVisible();
+  await expectAccessible(screen.container);
+});
+
+test('renews a contract from the overview', async () => {
+  const screen = await renderDashboard('overview');
+  const renewals = screen.getByRole('table', { name: 'Renewals at risk' });
+
+  await userEvent.click(
+    renewals.getByRole('link', { name: 'Halliwell Freight' }),
+  );
+  await userEvent.click(screen.getByRole('button', { name: 'Renew contract' }));
+  await expect.element(screen.getByText('12 Sep 2027')).toBeVisible();
+
+  await userEvent.click(screen.getByRole('link', { name: 'Overview' }));
+  await expect.element(renewals).toMatchTextContent('Ardent Health Systems');
+  await expect.element(renewals).not.toMatchTextContent('Halliwell Freight');
+});
+
+test('records a payment, which lowers the overdue amount', async () => {
+  const screen = await renderDashboard('billing');
+  await expect.element(screen.getByText('5 accounts')).toBeVisible();
+
+  await userEvent.fill(screen.getByRole('searchbox'), 'beacon');
+  await userEvent.click(screen.getByRole('combobox', { name: 'Status' }));
+  await userEvent.click(page.getByRole('option', { name: 'Overdue' }));
+  await userEvent.click(screen.getByRole('link', { name: /^INV-/ }));
+  await userEvent.click(page.getByRole('button', { name: 'Record payment' }));
+  await expect.element(screen.getByText('4 accounts')).toBeVisible();
+
+  open('audit');
+  await expect
+    .element(screen.getByRole('row', { name: /invoice\.pay/ }).first())
+    .toMatchTextContent('Beacon Rail Partners');
+});
+
+test('deletes an account and its tickets, but not its invoices', async () => {
+  const screen = await renderDashboard('accounts/ACC-3217');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Delete account' }));
+  const dialog = page.getByRole('alertdialog');
+  await userEvent.fill(dialog.getByRole('textbox'), 'Calder & Voss');
+  await userEvent.click(dialog.getByRole('button', { name: 'Delete account' }));
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Accounts' }))
+    .toBeVisible();
+  await expect.element(screen.getByText(/^35 accounts/)).toBeVisible();
+
+  open('support');
+  await expect
+    .element(screen.getByRole('button', { name: /^SAML/ }))
+    .toBeVisible();
+  await expect
+    .element(screen.getByRole('button', { name: /^Invoice PDF/ }))
+    .not.toBeInTheDocument();
+
+  open('billing');
+  await userEvent.fill(screen.getByRole('searchbox'), 'calder');
+  await expect.element(screen.getByText('Showing 1–4 of 4')).toBeVisible();
+});
+
+test('opens only the screens of the role that signs in', async () => {
+  const screen = await renderDashboard('overview');
+
+  await userEvent.click(screen.getByRole('button', { name: /A\. Whitfield/ }));
+  await userEvent.click(page.getByRole('menuitem', { name: 'Sign out' }));
+  const email = screen.getByRole('textbox', { name: /Work email/ });
+  await userEvent.fill(email, 't.ruiz@meridian.example');
+  await userEvent.click(screen.getByRole('button', { name: /Okta/ }));
+  await expect.element(screen.getByText(/member is suspended/)).toBeVisible();
+  await expectAccessible(screen.container);
+
+  await userEvent.fill(email, 's.nakamura@meridian.example');
+  await userEvent.click(screen.getByRole('button', { name: /Okta/ }));
+  await userEvent.click(screen.getByRole('link', { name: 'Billing' }));
+  await expect
+    .element(screen.getByText('You don’t have access to Billing'))
+    .toBeVisible();
+  await expectAccessible(screen.container);
+});
+
+test('invites a member once', async () => {
+  const screen = await renderDashboard('users');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Invite member' }));
+  const dialog = page.getByRole('dialog', { name: 'Invite member' });
+  await userEvent.fill(
+    dialog.getByRole('textbox', { name: /^Name/ }),
+    'Ida Lund',
+  );
+  const email = dialog.getByRole('textbox', { name: /^Email/ });
+  await userEvent.fill(email, 'm.tan');
+  await userEvent.click(
+    dialog.getByRole('button', { name: 'Send invitation' }),
+  );
+  await expect
+    .element(dialog.getByText('Someone already uses this address.'))
+    .toBeVisible();
+
+  await userEvent.fill(email, 'i.lund');
+  await userEvent.click(
+    dialog.getByRole('button', { name: 'Send invitation' }),
+  );
+  await expect
+    .element(screen.getByRole('row', { name: /Ida Lund/ }))
+    .toMatchTextContent('Invited');
+});
+
+test('shows a chart as a table too', async () => {
+  const screen = await renderDashboard('usage');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Show table' }));
+  await expect
+    .element(screen.getByRole('row', { name: /^31 Aug/ }))
+    .toBeInTheDocument();
+  await expectAccessible(screen.container);
+});
 
 test('suspends the filtered accounts, and undoes only that', async () => {
   const screen = await renderDashboard('accounts');
@@ -40,7 +202,7 @@ test('suspends the filtered accounts, and undoes only that', async () => {
 
   await userEvent.click(
     screen
-      .getByRole('dialog', { name: '1 account suspended' })
+      .getByRole('dialog', { name: 'Halliwell Freight suspended' })
       .getByRole('button', { name: 'Undo' }),
   );
   await expect.element(halliwell).toMatchTextContent('Renewal due');

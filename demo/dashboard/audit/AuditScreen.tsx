@@ -1,0 +1,153 @@
+import { useState } from 'react';
+import {
+  Button,
+  EmptyState,
+  Input,
+  PageHeader,
+  Panel,
+  Select,
+  Table,
+  type TableColumn,
+} from 'cledger';
+import { formatTime } from '../shared/dates';
+import { countOf } from '../shared/format';
+import { toOptions } from '../shared/toOptions';
+import type { Workspace } from '../workspace';
+import { eventNames, type AuditEvent } from './events';
+
+/** The kinds of record that events are about, from the start of their code. */
+const areas = [
+  { value: 'all', label: 'All events' },
+  { value: 'account', label: 'Accounts' },
+  { value: 'invoice', label: 'Invoices' },
+  { value: 'payment', label: 'Payments' },
+  { value: 'usage', label: 'Usage' },
+  { value: 'ticket', label: 'Tickets' },
+  { value: 'member', label: 'Members' },
+  { value: 'access', label: 'Access requests' },
+  { value: 'apikey', label: 'API keys' },
+  { value: 'settings', label: 'Settings' },
+  { value: 'auth', label: 'Signing in' },
+];
+
+const resultOptions = [
+  { value: 'all', label: 'All results' },
+  ...toOptions(['Success', 'Failed', 'Denied']),
+];
+
+const columns: TableColumn<AuditEvent & { number: number }>[] = [
+  {
+    key: 'time',
+    title: 'Time (UTC)',
+    mono: true,
+    width: 148,
+    render: ({ time }) => formatTime(time),
+  },
+  { key: 'actor', title: 'Actor' },
+  { key: 'event', title: 'Event', mono: true, width: 176 },
+  { key: 'target', title: 'Target', width: '26%' },
+  {
+    key: 'result',
+    title: 'Result',
+    width: 100,
+    render: ({ result }) =>
+      result === 'Success' ? result : <span className="urgent">{result}</span>,
+  },
+  { key: 'address', title: 'Source IP', mono: true, width: 140 },
+];
+
+const noFilters = { query: '', area: 'all', actor: 'all', result: 'all' };
+
+export function AuditScreen({ workspace }: { workspace: Workspace }) {
+  const { events } = workspace;
+  const [filters, setFilters] = useState(noFilters);
+  const [page, setPage] = useState(1);
+
+  const actors = [...new Set(events.map(({ actor }) => actor))].sort();
+  const shown = events
+    // The place in the log identifies an event, even among others at that time.
+    .map((event, index) => ({ ...event, number: events.length - index }))
+    .filter((event) => matches(event, filters));
+
+  function filterBy(change: Partial<typeof noFilters>) {
+    setFilters({ ...filters, ...change });
+    setPage(1);
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="Audit log"
+        description={`${countOf(events.length, 'event')} since 24 Aug 2026 · what you do here is added`}
+      />
+      <Panel flush>
+        <div className="filters">
+          <Input
+            type="search"
+            aria-label="Search events"
+            placeholder="Search actor, event or target…"
+            value={filters.query}
+            onChange={(event) => filterBy({ query: event.target.value })}
+          />
+          <Select
+            aria-label="Event"
+            options={areas}
+            value={filters.area}
+            onChange={(area) => filterBy({ area })}
+          />
+          <Select
+            aria-label="Actor"
+            options={[
+              { value: 'all', label: 'All actors' },
+              ...toOptions(actors),
+            ]}
+            value={filters.actor}
+            onChange={(actor) => filterBy({ actor })}
+          />
+          <Select
+            aria-label="Result"
+            options={resultOptions}
+            value={filters.result}
+            onChange={(result) => filterBy({ result })}
+          />
+        </div>
+        <Table
+          label="Events"
+          density="compact"
+          columns={columns}
+          data={shown}
+          rowKey={({ number }) => String(number)}
+          pageSize={15}
+          page={page}
+          onPageChange={setPage}
+          empty={
+            <EmptyState
+              kind="no-results"
+              title="No events match these filters"
+              actions={
+                <Button onClick={() => filterBy(noFilters)}>
+                  Clear all filters
+                </Button>
+              }
+            >
+              Try a different search term, actor or result.
+            </EmptyState>
+          }
+        />
+      </Panel>
+    </>
+  );
+}
+
+function matches(entry: AuditEvent, filters: typeof noFilters) {
+  const { actor, event, target, result } = entry;
+  const query = filters.query.trim().toLowerCase();
+  return (
+    [actor, event, eventNames[event], target].some((value) =>
+      value.toLowerCase().includes(query),
+    ) &&
+    (filters.area === 'all' || event.startsWith(`${filters.area}.`)) &&
+    (filters.actor === 'all' || filters.actor === actor) &&
+    (filters.result === 'all' || filters.result === result)
+  );
+}

@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import { Banner, Button, Field, Input, Modal, Select, Textarea } from 'cledger';
-import { countOf } from '../format';
-import { planOptions, type Account, type Plan } from './accounts';
+import { today } from '../shared/dates';
+import { countOf, formatMoney } from '../shared/format';
+import {
+  planOptions,
+  totalRevenue,
+  totalSeats,
+  yearlyRevenue,
+  type Account,
+  type Plan,
+} from './accounts';
 
 const startOptions = [
   { value: 'next-cycle', label: 'Next billing cycle' },
@@ -13,7 +21,7 @@ type Start = (typeof startOptions)[number]['value'];
 
 const startDates: Record<Start, string> = {
   'next-cycle': '2026-10-01',
-  now: '2026-08-31',
+  now: today,
   custom: '2026-11-01',
 };
 
@@ -25,7 +33,7 @@ export function ChangePlanModal(props: {
   const { accounts, onClose, onChange } = props;
   const [plan, setPlan] = useState<Plan>(accounts[0]?.plan ?? 'Standard');
   const [start, setStart] = useState<Start>('next-cycle');
-  const seats = accounts.reduce((total, account) => total + account.seats, 0);
+  const seats = totalSeats(accounts);
 
   return (
     <Modal
@@ -49,7 +57,10 @@ export function ChangePlanModal(props: {
           onChange(plan);
         }}
       >
-        <Field label="New plan">
+        <Field
+          label="New plan"
+          help={`${formatMoney(yearlyRevenue({ plan, seats }))} a year, now ${formatMoney(totalRevenue(accounts))}`}
+        >
           <Select options={planOptions} value={plan} onChange={setPlan} />
         </Field>
         <div className="field-pair">

@@ -1,140 +1,178 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { AppShell, Breadcrumb, Button, DropdownMenu, useToast } from 'cledger';
-import {
-  accountsIcon,
-  componentsIcon,
-  settingsIcon,
-  supportIcon,
-} from '../ui/icons';
-import { initialAccounts } from './accounts/accounts';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import { AppShell, Breadcrumb, Button, DropdownMenu } from 'cledger';
+import { componentsIcon } from '../ui/icons';
+import { AboutScreen } from './about/AboutScreen';
+import { AccountPage } from './accounts/AccountPage';
 import { AccountsScreen } from './accounts/AccountsScreen';
-import { currentUser } from './people';
-import { initialApiKeys, initialSettings, sections } from './settings/settings';
+import { AuditScreen } from './audit/AuditScreen';
+import { BillingScreen } from './billing/BillingScreen';
+import { OverviewScreen } from './overview/OverviewScreen';
+import {
+  adminScreens,
+  hrefOf,
+  isScreen,
+  openScreen,
+  screens,
+  type ScreenId,
+} from './screens';
+import { NoAccess } from './session/NoAccess';
+import { NotFound } from './session/NotFound';
+import { SessionExpired } from './session/SessionExpired';
+import { SignIn } from './session/SignIn';
+import { sections } from './settings/settings';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { SupportScreen } from './support/SupportScreen';
-import { initialTickets } from './support/tickets';
+import { UsageScreen } from './usage/UsageScreen';
+import { canOpen, shortName } from './users/members';
+import { UsersScreen } from './users/UsersScreen';
+import { useWorkspace } from './workspace';
 import './dashboard.scss';
 
-const accountsItem = {
-  label: 'Accounts',
-  href: '#/dashboard/accounts',
-  icon: accountsIcon,
-};
-const supportItem = {
-  label: 'Support queue',
-  href: '#/dashboard/support',
-  icon: supportIcon,
-};
-const settingsItem = {
-  label: 'Settings',
-  href: '#/dashboard/settings',
-  icon: settingsIcon,
-};
+const toItem = (id: ScreenId) => ({ ...screens[id], href: hrefOf(id) });
 
 const navigation = [
-  { items: [accountsItem, supportItem] },
-  { label: 'Admin', items: [settingsItem] },
   {
-    label: 'cledger',
-    items: [{ label: 'All components', href: '#/', icon: componentsIcon }],
+    items: (
+      ['overview', 'accounts', 'billing', 'usage', 'support'] as const
+    ).map(toItem),
+  },
+  { label: 'Admin', items: adminScreens.map(toItem) },
+  {
+    label: 'This example',
+    items: [
+      toItem('about'),
+      { label: 'All components', href: '#/', icon: componentsIcon },
+    ],
   },
 ];
 
 /**
- * A small app built from the library. It keeps its records in memory, so
- * changes last until the page is reloaded.
+ * An app for Meridian, a company that doesn't exist, built from the library.
+ * Its address is /dashboard/<screen>/<record>.
  */
 export function Dashboard({ path }: { path: string }) {
-  const [accounts, setAccounts] = useState(initialAccounts);
-  const [tickets, setTickets] = useState(initialTickets);
-  const [settings, setSettings] = useState(initialSettings);
-  // Kept here so that it survives a visit to another screen.
-  const [settingsDraft, setSettingsDraft] = useState(initialSettings);
-  const [apiKeys, setApiKeys] = useState(initialApiKeys);
-  const toast = useToast();
+  const workspace = useWorkspace();
+  const { accounts, user, settings, signedIn, signOut } = workspace;
 
-  const page =
-    [supportItem, settingsItem].find((item) =>
-      `#${path}`.startsWith(item.href),
-    ) ?? accountsItem;
+  const [screenName, recordId] = path.split('/').slice(2);
+  const requested = screenName || 'overview';
+  const account =
+    requested === 'accounts'
+      ? accounts.find(({ id }) => id === recordId)
+      : undefined;
+  const isMissingAccount = requested === 'accounts' && recordId && !account;
+  const screen = isScreen(requested) && !isMissingAccount ? requested : null;
 
-  const settingsSection =
-    sections.find(({ id }) => path === `/dashboard/settings/${id}`)?.id ??
-    'general';
-
+  const label = screen ? screens[screen].label : 'Not found';
+  const title = signedIn ? (account?.name ?? label) : 'Sign in';
   useEffect(() => {
-    document.title = `${page.label} · ${settings.workspaceName}`;
-  }, [page, settings.workspaceName]);
+    document.title = `${title} · ${settings.workspaceName}`;
+  }, [title, settings.workspaceName]);
 
-  // Runs before a screen moves the focus, which may scroll to a field.
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, [path]);
+  // Tickets and invoices open over their list, which stays where it is.
+  const isOverlay = screen === 'support' || screen === 'billing';
+  usePageStart(isOverlay ? screen : path);
 
-  function resetWorkspace() {
-    setAccounts(initialAccounts);
-    setTickets(initialTickets);
-    setSettings(initialSettings);
-    setSettingsDraft(initialSettings);
-    setApiKeys(initialApiKeys);
-    toast.show({
-      title: 'Workspace deleted',
-      description: 'The demo starts again with its first records.',
-    });
+  if (!signedIn) return <SignIn workspace={workspace} />;
+  if (requested === 'session-expired') {
+    return <SessionExpired workspace={workspace} />;
   }
+
+  function renderScreen() {
+    if (!screen) return <NotFound path={path} />;
+    if (!canOpen(user, screen)) {
+      return <NoAccess screen={screen} workspace={workspace} />;
+    }
+    switch (screen) {
+      case 'overview':
+        return <OverviewScreen workspace={workspace} />;
+      case 'accounts':
+        return account ? (
+          <AccountPage
+            key={account.id}
+            account={account}
+            workspace={workspace}
+          />
+        ) : (
+          <AccountsScreen workspace={workspace} />
+        );
+      case 'billing':
+        return <BillingScreen workspace={workspace} invoiceId={recordId} />;
+      case 'usage':
+        return <UsageScreen workspace={workspace} />;
+      case 'support':
+        return <SupportScreen workspace={workspace} ticketId={recordId} />;
+      case 'users':
+        return <UsersScreen workspace={workspace} />;
+      case 'audit':
+        return <AuditScreen workspace={workspace} />;
+      case 'settings':
+        return (
+          <SettingsScreen
+            section={
+              sections.find(({ id }) => id === recordId)?.id ?? 'general'
+            }
+            workspace={workspace}
+          />
+        );
+      case 'about':
+        return <AboutScreen workspace={workspace} />;
+    }
+  }
+
+  const isAdminScreen = screen && adminScreens.includes(screen);
 
   return (
     <AppShell
       name="Meridian"
       navigation={navigation}
-      currentHref={page.href}
+      currentHref={screen ? hrefOf(screen) : undefined}
       breadcrumb={
         <Breadcrumb
           items={[
             { label: 'Workspace' },
-            ...(page === settingsItem ? [{ label: 'Admin' }] : []),
-            { label: page.label },
+            ...(isAdminScreen ? [{ label: 'Admin' }] : []),
+            { label, href: screen ? hrefOf(screen) : undefined },
+            ...(account ? [{ label: account.name }] : []),
           ]}
         />
       }
       tools={
         <DropdownMenu
           align="end"
-          trigger={<Button variant="text">{currentUser} ▾</Button>}
+          trigger={<Button variant="text">{shortName(user)} ▾</Button>}
           items={[
             {
               label: 'Workspace settings',
-              onClick: () => (window.location.hash = settingsItem.href),
+              onClick: () => openScreen('settings'),
             },
+            { label: 'Sign out', onClick: signOut },
             { type: 'divider' },
             {
-              label: 'Leave the demo',
+              label: 'Leave the example',
               onClick: () => (window.location.hash = '#/'),
             },
           ]}
         />
       }
     >
-      {page === accountsItem && (
-        <AccountsScreen accounts={accounts} setAccounts={setAccounts} />
-      )}
-      {page === supportItem && (
-        <SupportScreen tickets={tickets} setTickets={setTickets} />
-      )}
-      {page === settingsItem && (
-        <SettingsScreen
-          section={settingsSection}
-          saved={settings}
-          draft={settingsDraft}
-          onChange={setSettingsDraft}
-          onSave={setSettings}
-          apiKeys={apiKeys}
-          onRevokeApiKey={(revoked) =>
-            setApiKeys(apiKeys.filter((key) => key !== revoked))
-          }
-          onDeleteWorkspace={resetWorkspace}
-        />
-      )}
+      {renderScreen()}
     </AppShell>
   );
+}
+
+/** Starts every page at its top, for the eye and the keyboard. */
+function usePageStart(page: string) {
+  const shownPage = useRef(page);
+
+  // Runs before a screen moves the focus, which may scroll to a field.
+  useLayoutEffect(() => {
+    if (shownPage.current === page) return;
+    shownPage.current = page;
+    window.scrollTo(0, 0);
+    // The link that was followed may have gone with its page.
+    if (document.activeElement === document.body) {
+      document.querySelector('main')?.focus({ preventScroll: true });
+    }
+  }, [page]);
 }

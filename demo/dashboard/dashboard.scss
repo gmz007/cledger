@@ -13,7 +13,223 @@
   gap: 10px;
 }
 
-// Accounts and Support queue
+.halves,
+.main-and-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+
+  // Panels side by side end at the same line.
+  > section {
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 960px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.main-and-side {
+  @media (min-width: 960px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  }
+}
+
+.mono {
+  font-family: var(--cl-font-mono);
+}
+
+// A link in a table is cut off like any other value, but needs room around it
+// for its outline.
+.record-link {
+  display: block;
+  max-width: max-content;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+td div:has(> .record-link) {
+  overflow: visible;
+}
+
+.prose {
+  display: grid;
+  gap: 10px;
+  color: var(--cl-body);
+}
+
+ul.prose {
+  padding-left: 16px;
+}
+
+.table-note {
+  padding: 10px 16px;
+  color: var(--cl-secondary);
+}
+
+// Charts
+
+.chart-switch {
+  // Keeps the header as low as that of a panel without a button.
+  margin: -6px -6px -6px 0;
+}
+
+.chart {
+  position: relative;
+  height: 180px;
+  // Room for the numbers at the left and the names below.
+  margin: 8px 0 24px 52px;
+}
+
+.chart-line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--cl-divider);
+
+  span {
+    position: absolute;
+    top: -8px;
+    right: 100%;
+    padding-right: 8px;
+    color: var(--cl-muted);
+    font: 400 10.5px/16px var(--cl-font-mono);
+  }
+}
+
+.chart-columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.chart-column {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+
+.chart-bar {
+  position: relative;
+  width: 84%;
+  max-width: 48px;
+  background: var(--cl-control-hover-border);
+  // Keeps the colour in high-contrast mode, where a background is dropped.
+  forced-color-adjust: none;
+
+  &.highlighted {
+    background: var(--cl-accent);
+  }
+
+  .chart-column:hover & {
+    background: var(--cl-accent-active);
+  }
+}
+
+.chart-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding-top: 6px;
+  color: var(--cl-muted);
+  font: 400 10.5px var(--cl-font-mono);
+  white-space: nowrap;
+  transform: translateX(-50%);
+
+  // Leaves out every second name where there are many in little space.
+  @media (max-width: 599px) {
+    .chart-columns:has(> :nth-child(12)) > :nth-last-child(even) > & {
+      display: none;
+    }
+  }
+}
+
+.chart-value {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  z-index: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--cl-floating-border);
+  background: var(--cl-surface);
+  color: var(--cl-secondary);
+  font: 400 11px var(--cl-font-mono);
+  white-space: nowrap;
+  display: none;
+
+  strong {
+    color: var(--cl-ink);
+    font-weight: 500;
+  }
+
+  .chart-column:hover & {
+    display: block;
+  }
+
+  // Keeps it inside the panel in the right half.
+  &.to-left {
+    right: 0;
+    left: auto;
+  }
+}
+
+// Records
+
+.activity {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+
+  span:not(.urgent) {
+    color: var(--cl-muted);
+    font: 400 11px var(--cl-font-mono);
+  }
+}
+
+.quotas {
+  display: grid;
+  gap: 14px;
+}
+
+.quota-name {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.invoice-lines {
+  margin: 0;
+  border: 1px solid var(--cl-panel-border);
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 12px;
+  }
+
+  > div:last-child {
+    border-top: 1px solid var(--cl-panel-border);
+    background: var(--cl-subdued);
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--cl-font-mono);
+  }
+}
 
 .urgent {
   color: var(--cl-danger);
@@ -60,6 +276,48 @@
     color: var(--cl-muted);
     font: 400 11px var(--cl-font-mono);
   }
+}
+
+// Sign in, and messages in place of a page
+
+.session {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.sign-in {
+  display: grid;
+  gap: 16px;
+  width: min(360px, 100%);
+}
+
+.message-page {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 96px 16px;
+  text-align: center;
+
+  p {
+    color: var(--cl-secondary);
+  }
+
+  > .mono {
+    color: var(--cl-muted);
+    font-size: 11px;
+  }
+}
+
+.message-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 12px 0;
 }
 
 // Settings

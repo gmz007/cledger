@@ -1,38 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { Banner, Button, PageHeader, SubNav, useToast } from 'cledger';
+import { hrefOf, openScreen } from '../screens';
+import type { Workspace } from '../workspace';
 import { ApiKeysPanel } from './ApiKeysPanel';
 import { DangerZonePanel } from './DangerZonePanel';
 import {
   findErrors,
   sections,
-  type ApiKey,
   type SectionId,
   type Settings,
 } from './settings';
 import { SettingsFields } from './SettingsFields';
 
-const hrefOf = (section: SectionId) => `#/dashboard/settings/${section}`;
-
-function openSection(section: SectionId) {
-  window.location.hash = hrefOf(section);
-}
-
 const menuItems = sections.map(({ id, label }) => ({
   label,
-  href: hrefOf(id),
+  href: hrefOf('settings', id),
 }));
 
 export function SettingsScreen(props: {
   section: SectionId;
-  saved: Settings;
-  draft: Settings;
-  onChange: (draft: Settings) => void;
-  onSave: (settings: Settings) => void;
-  apiKeys: ApiKey[];
-  onRevokeApiKey: (key: ApiKey) => void;
-  onDeleteWorkspace: () => void;
+  workspace: Workspace;
 }) {
-  const { section, saved, draft, onChange, onSave } = props;
+  const { section, workspace } = props;
+  const { apiKeys, setApiKeys, logEvent } = workspace;
+  const { settings: saved, settingsDraft: draft } = workspace;
+  const onChange = workspace.setSettingsDraft;
   // A field shows its error once it has been left, or after a failed save.
   const [visited, setVisited] = useState<(keyof Settings)[]>([]);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -64,14 +56,15 @@ export function SettingsScreen(props: {
 
   function save() {
     if (isValid) {
-      onSave(draft);
+      workspace.setSettings(draft);
+      logEvent('settings.update', draft.workspaceName);
       clearErrors();
       toast.show({ status: 'success', title: 'Settings saved' });
       return;
     }
     setSaveFailed(true);
     if (!sectionsWithErrors.some(({ id }) => id === section)) {
-      openSection(sectionsWithErrors[0]!.id);
+      openScreen('settings', sectionsWithErrors[0]!.id);
     }
   }
 
@@ -81,7 +74,11 @@ export function SettingsScreen(props: {
         title="Settings"
         description="Applies to every account in the workspace"
       />
-      <SubNav label="Settings" items={menuItems} currentHref={hrefOf(section)}>
+      <SubNav
+        label="Settings"
+        items={menuItems}
+        currentHref={hrefOf('settings', section)}
+      >
         {saveFailed && !isValid && (
           <Banner status="error" title="The settings weren’t saved">
             Correct the marked fields in{' '}
@@ -91,14 +88,24 @@ export function SettingsScreen(props: {
         )}
         {section === 'api-keys' && (
           <ApiKeysPanel
-            apiKeys={props.apiKeys}
-            onRevoke={props.onRevokeApiKey}
+            apiKeys={apiKeys}
+            onRevoke={(revoked) => {
+              setApiKeys(apiKeys.filter((key) => key !== revoked));
+              logEvent('apikey.revoke', revoked.name);
+            }}
           />
         )}
         {section === 'danger-zone' && (
           <DangerZonePanel
             workspaceName={saved.workspaceName}
-            onDeleteWorkspace={props.onDeleteWorkspace}
+            onDeleteWorkspace={() => {
+              workspace.reset();
+              openScreen('overview');
+              toast.show({
+                title: 'Workspace deleted',
+                description: 'The example starts again with its first records.',
+              });
+            }}
           />
         )}
         {/* Always here, so that the save bar works in every section. */}

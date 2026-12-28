@@ -1,0 +1,243 @@
+import { useState } from 'react';
+import {
+  Badge,
+  Banner,
+  Button,
+  PageHeader,
+  Panel,
+  ProgressBar,
+  Tabs,
+} from 'cledger';
+import { ActivityList } from '../audit/ActivityList';
+import { daysOverdue, totalAmount } from '../billing/invoices';
+import { InvoiceTable } from '../billing/InvoiceTable';
+import { openScreen } from '../screens';
+import { daysBetween, formatDate, today } from '../shared/dates';
+import { Facts } from '../shared/Facts';
+import {
+  countOf,
+  formatCount,
+  formatMillions,
+  formatMoney,
+  formatStorage,
+} from '../shared/format';
+import { TicketTable } from '../support/TicketTable';
+import { callQuota, overage, storageQuota } from '../usage/usage';
+import type { Workspace } from '../workspace';
+import { statusColors, yearlyRevenue, type Account } from './accounts';
+import { ChangePlanModal } from './ChangePlanModal';
+import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { useAccountActions } from './useAccountActions';
+
+/** Everything about one account. */
+export function AccountPage(props: { account: Account; workspace: Workspace }) {
+  const { account, workspace } = props;
+  const actions = useAccountActions(workspace);
+  const [dialog, setDialog] = useState<'plan' | 'delete' | null>(null);
+  const closeDialog = () => setDialog(null);
+
+  const isTheirs = (record: { accountId?: string }) =>
+    record.accountId === account.id;
+  const invoices = workspace.invoices.filter(isTheirs);
+  const tickets = workspace.tickets.filter(isTheirs);
+  const events = workspace.events.filter(isTheirs);
+  const overdue = invoices.filter((invoice) => daysOverdue(invoice) > 0);
+
+  return (
+    <>
+      <PageHeader
+        title={account.name}
+        description={account.about}
+        actions={
+          <>
+            <Button variant="destructive" onClick={() => setDialog('delete')}>
+              Delete account
+            </Button>
+            {account.status !== 'Suspended' && (
+              <Button onClick={() => actions.suspend([account])}>
+                Suspend
+              </Button>
+            )}
+            <Button onClick={() => setDialog('plan')}>Change plan</Button>
+            {account.status === 'Suspended' && (
+              <Button
+                variant="primary"
+                onClick={() => actions.reactivate(account)}
+              >
+                Reactivate
+              </Button>
+            )}
+            {account.status === 'Renewal due' && (
+              <Button variant="primary" onClick={() => actions.renew(account)}>
+                Renew contract
+              </Button>
+            )}
+          </>
+        }
+      />
+      {account.status === 'Suspended' && (
+        <Banner status="error" title="This account is suspended">
+          Its people can’t sign in, and it isn’t part of the revenue.
+        </Banner>
+      )}
+      {account.status === 'Renewal due' && (
+        <Banner
+          status="warning"
+          title={`The contract ends in ${countOf(daysBetween(today, account.renews), 'day')}`}
+        >
+          {countOf(account.seats, 'seat')} and{' '}
+          {formatMoney(yearlyRevenue(account))} a year.
+        </Banner>
+      )}
+      {overdue.length > 0 && (
+        <Banner
+          status="warning"
+          title={`${formatMoney(totalAmount(overdue))} is overdue`}
+        >
+          {countOf(overdue.length, 'unpaid invoice')}, the oldest by{' '}
+          {countOf(Math.max(...overdue.map(daysOverdue)), 'day')}.
+        </Banner>
+      )}
+
+      <div className="halves">
+        <Panel title="Contract">
+          <Facts
+            items={[
+              { name: 'ID', value: account.id, mono: true },
+              {
+                name: 'Status',
+                value: (
+                  <Badge status={statusColors[account.status]}>
+                    {account.status}
+                  </Badge>
+                ),
+              },
+              { name: 'Plan', value: account.plan },
+              { name: 'Seats', value: formatCount(account.seats), mono: true },
+              {
+                name: 'Yearly revenue',
+                value: formatMoney(yearlyRevenue(account)),
+                mono: true,
+              },
+              { name: 'Pays by', value: account.paymentMethod },
+              {
+                name: 'Customer since',
+                value: formatDate(account.since),
+                mono: true,
+              },
+              { name: 'Renews', value: formatDate(account.renews), mono: true },
+            ]}
+          />
+        </Panel>
+        <div className="stack">
+          <Panel title="People">
+            <Facts
+              items={[
+                { name: 'Contact', value: account.contact },
+                { name: 'Location', value: account.location },
+                { name: 'Owner at Meridian', value: account.owner },
+              ]}
+            />
+          </Panel>
+          <Panel title="Usage in August">
+            <div className="quotas">
+              <Quota
+                name="API calls"
+                used={account.apiCalls}
+                quota={callQuota(account)}
+                format={formatMillions}
+              />
+              <Quota
+                name="Storage"
+                used={account.storage}
+                quota={storageQuota(account)}
+                format={formatStorage}
+              />
+              {overage(account) > 0 && (
+                <p className="urgent">
+                  {formatMoney(overage(account))} for calls above the quota
+                </p>
+              )}
+            </div>
+          </Panel>
+        </div>
+      </div>
+
+      <Panel>
+        <Tabs
+          label={account.name}
+          items={[
+            {
+              value: 'invoices',
+              label: `Invoices (${invoices.length})`,
+              content: (
+                <InvoiceTable
+                  invoices={invoices}
+                  user={workspace.user}
+                  showAccount={false}
+                />
+              ),
+            },
+            {
+              value: 'tickets',
+              label: `Tickets (${tickets.length})`,
+              content: <TicketTable tickets={tickets} user={workspace.user} />,
+            },
+            {
+              value: 'activity',
+              label: `Activity (${events.length})`,
+              content:
+                events.length > 0 ? (
+                  <ActivityList events={events} />
+                ) : (
+                  <p>Nothing since 24 Aug 2026.</p>
+                ),
+            },
+          ]}
+        />
+      </Panel>
+
+      {dialog === 'plan' && (
+        <ChangePlanModal
+          accounts={[account]}
+          onClose={closeDialog}
+          onChange={(plan) => {
+            actions.changePlan([account], plan);
+            closeDialog();
+          }}
+        />
+      )}
+      {dialog === 'delete' && (
+        <DeleteAccountDialog
+          account={account}
+          tickets={tickets}
+          onClose={closeDialog}
+          onDelete={() => {
+            openScreen('accounts');
+            actions.remove(account);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function Quota(props: {
+  name: string;
+  used: number;
+  quota: number;
+  format: (amount: number) => string;
+}) {
+  const { name, used, quota, format } = props;
+  return (
+    <div>
+      <div className="quota-name">
+        <span>{name}</span>
+        <span className="mono">
+          {format(used)} of {format(quota)}
+        </span>
+      </div>
+      <ProgressBar label={name} value={used} max={quota} />
+    </div>
+  );
+}
