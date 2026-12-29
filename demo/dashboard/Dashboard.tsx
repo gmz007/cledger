@@ -25,6 +25,7 @@ import { SettingsScreen } from './settings/SettingsScreen';
 import {
   focusLinkAfterChange,
   focusPageIfLost,
+  useKeepFocus,
   useOnChange,
 } from './shared/pageFocus';
 import { SupportScreen } from './support/SupportScreen';
@@ -48,14 +49,14 @@ const navigation = [
 
 /**
  * An app for Meridian, a company that doesn't exist, built from the library.
- * Its address is /<screen>/<record>.
+ * Its address is /<screen>/<record>, and for an account also /<tab>.
  */
 export function Dashboard() {
   const path = usePath();
   const workspace = useWorkspace();
   const { accounts, user, settings, signedIn, signOut } = workspace;
 
-  const [screenName, recordId] = path.split('/').slice(1);
+  const [screenName, recordId, tab] = path.split('/').slice(1);
   const requested = screenName || 'overview';
   const account =
     requested === 'accounts'
@@ -77,13 +78,14 @@ export function Dashboard() {
 
   // Tickets and invoices open over their list, which stays where it is.
   const isOverlay = screen === 'support' || screen === 'billing';
-  useOnChange(isOverlay ? screen : path, startPage);
+  useOnChange(isOverlay ? screen : `${requested}/${recordId}`, startPage);
+  useKeepFocus();
 
   // An invoice or a ticket may have been opened from the page of an account.
   const openedFrom = useRef<string>(undefined);
   useEffect(() => {
     if (!(isOverlay && recordId)) {
-      openedFrom.current = account && hrefOf('accounts', account.id);
+      openedFrom.current = account && `#${path}`;
     }
   });
   function closeRecord(list: ScreenId) {
@@ -111,6 +113,7 @@ export function Dashboard() {
           <AccountPage
             key={account.id}
             account={account}
+            tab={tab}
             workspace={workspace}
           />
         ) : (

@@ -10,7 +10,7 @@ import {
 import { plans } from '../accounts/accounts';
 import type { EventCode } from '../audit/events';
 import { hrefOf } from '../screens';
-import { addMonths, formatDate } from '../shared/dates';
+import { addDays, addMonths, formatDate } from '../shared/dates';
 import { countOf, formatCount, formatMoney } from '../shared/format';
 import type { Workspace } from '../workspace';
 import { daysOverdue, type Invoice } from './invoices';
@@ -28,6 +28,7 @@ export function InvoiceDrawer(props: {
 
   const account = accounts.find(({ id }) => id === invoice.accountId);
   const late = daysOverdue(invoice);
+  const lastDay = addDays(addMonths(invoice.issued, 3), -1);
 
   function record(event: EventCode, done: string, status = invoice.status) {
     setInvoices((all) =>
@@ -92,7 +93,7 @@ export function InvoiceDrawer(props: {
             { label: 'Pays by', value: invoice.paymentMethod },
             {
               label: 'For',
-              value: `${formatDate(invoice.issued)} to ${formatDate(addMonths(invoice.issued, 3))}`,
+              value: `${formatDate(invoice.issued)} to ${formatDate(lastDay)}`,
             },
           ]}
         />

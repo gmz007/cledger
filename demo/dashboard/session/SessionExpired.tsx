@@ -6,7 +6,7 @@ import { MessagePage } from './MessagePage';
 export function SessionExpired({ workspace }: { workspace: Workspace }) {
   const { user, settings, signOut } = workspace;
   return (
-    <main className="session">
+    <main className="session" tabIndex={-1}>
       <MessagePage
         title="Your session expired"
         footnote={user.email}

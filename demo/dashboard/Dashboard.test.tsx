@@ -127,18 +127,47 @@ test('returns from an invoice to the account it was opened from', async () => {
   expect(window.location.hash).toBe(hrefOf('accounts', 'ACC-3402'));
 });
 
-test('returns to the page of the account when it has no link to focus', async () => {
+test('returns from a ticket to the tab of the account it was opened from', async () => {
   const screen = await renderDashboard('accounts/ACC-3402');
 
   await userEvent.click(screen.getByRole('tab', { name: /^Tickets/ }));
-  await userEvent.click(screen.getByRole('link', { name: /^Card declined/ }));
+  const ticket = screen.getByRole('link', { name: /^Card declined/ });
+  await userEvent.click(ticket);
   await expect
     .element(page.getByRole('dialog', { name: /^Card declined/ }))
     .toBeVisible();
   await userEvent.keyboard('{Escape}');
+  await expect.element(ticket).toHaveFocus();
+});
+
+test('changes the plan of an account only to another one', async () => {
+  const screen = await renderDashboard('accounts/ACC-3402');
+  await userEvent.click(screen.getByRole('button', { name: 'Change plan' }));
+  const dialog = page.getByRole('dialog', { name: 'Change plan' });
+  const change = dialog.getByRole('button', { name: 'Change plan' });
+  const plan = dialog.getByRole('combobox', { name: 'New plan' });
+
+  await userEvent.click(change);
   await expect
-    .element(screen.getByRole('button', { name: 'Delete account' }))
+    .element(dialog.getByText(/^Waypoint Insurance is already on/))
     .toBeVisible();
+  await expect.element(plan).toHaveFocus();
+
+  await userEvent.click(plan);
+  await userEvent.click(page.getByRole('option', { selected: false }).first());
+  await userEvent.click(change);
+  await expect.element(dialog).not.toBeInTheDocument();
+  await expect
+    .element(page.getByText(/^Waypoint Insurance moved to/))
+    .toBeVisible();
+});
+
+test('focuses the page when the row that was used is gone', async () => {
+  const screen = await renderDashboard('settings/api-keys');
+  const revoke = screen.getByRole('button', { name: /^Revoke/ }).first();
+
+  await userEvent.click(revoke);
+  await userEvent.click(page.getByRole('button', { name: 'Revoke key' }));
   await expect.element(screen.getByRole('main')).toHaveFocus();
 });
 
