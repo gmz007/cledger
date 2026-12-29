@@ -29,8 +29,8 @@ export function DangerZonePanel(props: {
           title: 'This cannot be undone',
           description: 'In this example, it brings back the first records.',
         }}
-        confirmText={workspaceName}
-        confirmTextLabel="Type the workspace name to confirm"
+        textToType={workspaceName}
+        textToTypeLabel="Type the workspace name to confirm"
         confirmLabel="Delete workspace"
       />
     </Panel>

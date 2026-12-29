@@ -22,7 +22,7 @@ export function ApiKeysPanel(props: {
       key: 'name',
       title: 'Name',
       width: '30%',
-      secondary: (key) => `${key.prefix}…`,
+      detail: (key) => `${key.prefix}…`,
     },
     { key: 'scopes', title: 'Scopes', mono: true },
     { key: 'lastUsed', title: 'Last used', width: 132 },

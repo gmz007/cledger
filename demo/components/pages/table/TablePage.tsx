@@ -25,7 +25,7 @@ export function TablePage() {
           <li>Use it for records that people scan and compare.</li>
           <li>Use compact for logs and other long lists of single lines.</li>
           <li>
-            Put the ID under the name with secondary, and use mono for numbers.
+            Put the ID under the name with detail, and use mono for numbers.
           </li>
         </ul>
       </section>
@@ -198,7 +198,7 @@ export function TablePage() {
               description: 'Shows something other than the plain value.',
             },
             {
-              name: 'secondary',
+              name: 'detail',
               type: '(row) => ReactNode',
               description: 'A smaller second line, such as an ID.',
             },

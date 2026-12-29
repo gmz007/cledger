@@ -38,8 +38,8 @@ export function DeleteAccountDialog(props: {
           },
         ],
       }}
-      confirmText={account.name}
-      confirmTextLabel="Type the account name to confirm"
+      textToType={account.name}
+      textToTypeLabel="Type the account name to confirm"
       confirmLabel="Delete account"
     />
   );
