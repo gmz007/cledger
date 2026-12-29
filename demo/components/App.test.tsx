@@ -27,9 +27,10 @@ test('scrolls the sidebar and the page independently', async () => {
   expect(window.scrollY).toBe(200);
 
   // Opening a page starts it at its top, and leaves the sidebar where it was.
-  await screen.getByRole('link', { name: 'Tooltip', exact: true }).click();
+  // The last link is in full view, so clicking it doesn't scroll the sidebar.
+  await screen.getByRole('link', { name: 'Breadcrumb', exact: true }).click();
   await expect
-    .element(screen.getByRole('heading', { level: 1, name: 'Tooltip' }))
+    .element(screen.getByRole('heading', { level: 1, name: 'Breadcrumb' }))
     .toBeVisible();
   expect(window.scrollY).toBe(0);
   expect(sidebar.scrollTop).toBe(scrollTop);

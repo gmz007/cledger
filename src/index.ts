@@ -19,6 +19,13 @@ export { Button } from './components/Button/Button.js';
 export type { ButtonProps, ButtonVariant } from './components/Button/Button.js';
 export { Checkbox } from './components/Checkbox/Checkbox.js';
 export type { CheckboxProps } from './components/Checkbox/Checkbox.js';
+export { Collapsible } from './components/Collapsible/Collapsible.js';
+export type { CollapsibleProps } from './components/Collapsible/Collapsible.js';
+export { Combobox } from './components/Combobox/Combobox.js';
+export type {
+  ComboboxOption,
+  ComboboxProps,
+} from './components/Combobox/Combobox.js';
 export { ConfirmDialog } from './components/ConfirmDialog/ConfirmDialog.js';
 export type { ConfirmDialogProps } from './components/ConfirmDialog/ConfirmDialog.js';
 export { DescriptionList } from './components/DescriptionList/DescriptionList.js';
