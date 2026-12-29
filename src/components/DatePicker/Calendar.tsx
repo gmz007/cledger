@@ -28,6 +28,8 @@ interface CalendarProps {
   /** The selected days. For a single day, both are the same. */
   from?: string;
   to?: string;
+  /** The day to start at, when that isn't the first selected one. */
+  startDay?: string;
   min?: string;
   max?: string;
   onPick: (date: string) => void;
@@ -41,6 +43,7 @@ export function Calendar({
   monthCount = 1,
   from,
   to,
+  startDay = from ?? today(),
   min,
   max,
   onPick,
@@ -48,11 +51,9 @@ export function Calendar({
   activeDayRef,
 }: CalendarProps) {
   // Tab stops at one day, and the arrow keys move from there.
-  const [activeDay, setActiveDay] = useState(() =>
-    clamp(from ?? today(), min, max),
-  );
+  const [activeDay, setActiveDay] = useState(() => clamp(startDay, min, max));
   const [firstMonth, setFirstMonth] = useState(() =>
-    placeMonths(activeDay, monthOf(activeDay)),
+    placeMonths(activeDay, monthOf(from ?? activeDay)),
   );
   const months = Array.from({ length: monthCount }, (_, index) =>
     addMonths(firstMonth, index),

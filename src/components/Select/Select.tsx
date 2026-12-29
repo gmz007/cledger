@@ -61,8 +61,8 @@ function SelectWithRef<Value extends string>(
   const formInput = useRef<HTMLInputElement>(null);
   const {
     popupRef,
-    handleTriggerBlur,
-    handleTriggerFocus,
+    handleControlBlur,
+    handleControlFocus,
     handlePopupFocusOut,
   } = usePopupBlur(onBlur);
   useFormReset(
@@ -96,10 +96,10 @@ function SelectWithRef<Value extends string>(
           // Firefox shows its message about a missing choice until the form
           // input loses focus. Select holds the focus for it, so pass this on.
           formInput.current?.dispatchEvent(new Event('blur'));
-          handleTriggerBlur(event);
+          handleControlBlur(event);
         }}
         onFocus={(event) => {
-          handleTriggerFocus();
+          handleControlFocus();
           onFocus?.(event);
         }}
         {...props}

@@ -42,7 +42,7 @@ export function DatePickerPage() {
           <Example
             layout="stack"
             title="A range"
-            description="Click the first day, then the last."
+            description="Click From or To to choose that day. An earlier To than From swaps them."
             code={periodCode}
           >
             <Period />
@@ -157,7 +157,7 @@ export function DatePickerPage() {
               name: 'onChange',
               type: '(value) => void',
               description:
-                'Runs once both days are chosen. The value is null when the range is cleared.',
+                'Runs when a whole range is chosen or changed. The value is null when it is cleared.',
             },
             {
               name: 'min',
@@ -172,8 +172,8 @@ export function DatePickerPage() {
             {
               name: 'placeholder',
               type: 'string',
-              defaultValue: "'Choose dates'",
-              description: 'Shown while nothing is chosen.',
+              defaultValue: "'Choose a date'",
+              description: 'Shown in each half without a date.',
             },
             {
               name: 'disabled',
@@ -206,7 +206,8 @@ export function DatePickerPage() {
             {
               name: 'className',
               type: 'string',
-              description: 'Applies to the button, for setting its width.',
+              description:
+                'Applies to the outer element, for setting its width.',
             },
           ]}
         />
@@ -230,8 +231,9 @@ export function DatePickerPage() {
         />
         <p>
           Dates are text in the form 2026-09-12, without a time or time zone.
-          Both pickers also accept a ref and every other attribute of the HTML
-          button element, such as id and onBlur.
+          Both pickers also accept a ref and other HTML attributes, such as id
+          and onBlur. In DatePicker they go to the button, and in
+          DateRangePicker to the element around both halves.
         </p>
       </section>
     </>

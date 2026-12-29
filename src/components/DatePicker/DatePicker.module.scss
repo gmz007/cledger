@@ -1,0 +1,41 @@
+@use '../control' as *;
+@use '../focus' as *;
+
+.trigger {
+  @include control;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+
+  &[data-invalid] {
+    @include control-invalid;
+  }
+
+  // The accent border stays while the calendar is open and holds the focus.
+  &:focus-visible,
+  &[data-popup-open] {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    @include control-disabled;
+  }
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-placeholder] {
+    color: var(--cl-faint);
+  }
+}
+
+.caret {
+  color: var(--cl-faint);
+}

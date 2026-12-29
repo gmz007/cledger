@@ -1,48 +1,52 @@
 import { useRef, type FocusEvent, type FocusEventHandler } from 'react';
 
-type TriggerFocusEvent = FocusEvent<HTMLButtonElement>;
-
 /**
  * Calls `onBlur` once focus has left a control and its popup. Opening the popup
- * moves focus from the trigger into it, so the trigger's own blur event isn't
+ * moves focus from the control into it, so the control's own blur event isn't
  * the same as leaving.
  */
-export function usePopupBlur(
-  onBlur: FocusEventHandler<HTMLButtonElement> | undefined,
+export function usePopupBlur<Control extends HTMLElement>(
+  onBlur: FocusEventHandler<Control> | undefined,
 ) {
   const popupRef = useRef<HTMLDivElement>(null);
-  /** The trigger's blur event, held back while focus is in the popup. */
-  const heldBlur = useRef<TriggerFocusEvent | null>(null);
+  /** The control's blur event, held back while focus is in the popup. */
+  const held = useRef<{ event: FocusEvent<Control>; control: Control }>(null);
 
-  function handleTriggerBlur(event: TriggerFocusEvent) {
+  function handleControlBlur(event: FocusEvent<Control>) {
+    const control = event.currentTarget;
+    // A control can have several parts that take focus.
+    if (control.contains(event.relatedTarget)) return;
+
     if (popupRef.current?.contains(event.relatedTarget)) {
-      heldBlur.current = event;
+      held.current = { event, control };
     } else {
       onBlur?.(event);
     }
   }
 
-  function handleTriggerFocus() {
-    heldBlur.current = null;
+  function handleControlFocus() {
+    held.current = null;
   }
 
   /** For when the popup closes because focus moved out of it. */
   function handlePopupFocusOut() {
-    const event = heldBlur.current;
-    const focused = document.activeElement;
-    // Shift+Tab closes the popup just before focus moves back to the trigger.
-    const staysInControl =
-      focused === event?.target || popupRef.current?.contains(focused);
-    if (!event || staysInControl) return;
-
-    heldBlur.current = null;
-    onBlur?.(event);
+    if (!held.current) return;
+    const { event, control } = held.current;
+    // Focus is still on its way, and can go back to the control.
+    setTimeout(() => {
+      const focused = document.activeElement;
+      if (control.contains(focused) || popupRef.current?.contains(focused)) {
+        return;
+      }
+      held.current = null;
+      onBlur?.(event);
+    });
   }
 
   return {
     popupRef,
-    handleTriggerBlur,
-    handleTriggerFocus,
+    handleControlBlur,
+    handleControlFocus,
     handlePopupFocusOut,
   };
 }

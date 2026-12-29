@@ -78,8 +78,6 @@ export function weeksOf(month: string) {
 }
 
 const monthName = (date: string) => months[Number(date.slice(5, 7)) - 1]!;
-const dayAndMonth = (date: string) =>
-  `${date.slice(8)} ${monthName(date).slice(0, 3)}`;
 
 /** Turns 2026-09-12 into September 2026. */
 export const formatMonth = (date: string) =>
@@ -87,15 +85,8 @@ export const formatMonth = (date: string) =>
 
 /** Turns 2026-09-12 into 12 Sep 2026. */
 export const formatDate = (date: string) =>
-  `${dayAndMonth(date)} ${date.slice(0, 4)}`;
+  `${date.slice(8)} ${monthName(date).slice(0, 3)} ${date.slice(0, 4)}`;
 
 /** Turns 2026-09-12 into Saturday 12 September 2026. */
 export const formatFullDate = (date: string) =>
   `${weekdays[weekdayOf(date)]} ${dayOf(date)} ${formatMonth(date)}`;
-
-/** Turns a range into 18 Aug – 09 Sep 2026. */
-export function formatRange(from: string, to: string) {
-  if (from === to) return formatDate(from);
-  const sameYear = from.slice(0, 4) === to.slice(0, 4);
-  return `${sameYear ? dayAndMonth(from) : formatDate(from)} – ${formatDate(to)}`;
-}

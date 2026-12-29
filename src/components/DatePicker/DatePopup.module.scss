@@ -1,0 +1,34 @@
+.positioner {
+  z-index: var(--cl-layer-dropdown);
+}
+
+.popup {
+  box-sizing: border-box;
+  max-width: var(--available-width);
+  max-height: var(--available-height);
+  padding: 13px;
+  // A scroll bar takes its room from the padding, not from the calendar.
+  overflow: hidden auto;
+  border: 1px solid var(--cl-floating-border);
+  outline: none;
+  background: var(--cl-surface);
+  box-shadow: var(--cl-shadow-floating);
+}
+
+.footer {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  // As tall as with Clear, which goes away while a range is being chosen.
+  min-height: 37px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cl-divider);
+  color: var(--cl-muted);
+  font: 400 11.5px var(--cl-font-sans);
+}
+
+.clear {
+  margin-left: auto;
+}
