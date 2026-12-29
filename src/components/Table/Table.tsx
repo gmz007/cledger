@@ -110,7 +110,7 @@ export function Table<Row>({
   const scroller = useRef<HTMLDivElement>(null);
   const scrolls = useScrolls(scroller);
   const lastToggledKey = useRef<string | null>(null);
-  const actionsBar = useRef<HTMLFieldSetElement>(null);
+  const actionsHaveFocus = useRef(false);
   const selectAll = useRef<HTMLInputElement>(null);
 
   const sorted = sortRows(data, columns, sort);
@@ -133,9 +133,7 @@ export function Table<Row>({
   // An action that clears the selection also disables its own button, which
   // would lose the focus. The next thing to do is to select again.
   useLayoutEffect(() => {
-    if (!hasSelection && actionsBar.current?.contains(document.activeElement)) {
-      selectAll.current?.focus();
-    }
+    if (!hasSelection && actionsHaveFocus.current) selectAll.current?.focus();
   }, [hasSelection]);
 
   function goToPage(next: number) {
@@ -167,10 +165,17 @@ export function Table<Row>({
     <div className={styles.frame}>
       {selectionActions && (
         <fieldset
-          ref={actionsBar}
           className={styles.selectionActions}
           aria-label="Actions for the selected rows"
           disabled={!hasSelection}
+          onFocus={() => {
+            actionsHaveFocus.current = true;
+          }}
+          onBlur={(event) => {
+            // The browser may take the focus from a disabled button before the
+            // effect above runs. Only a person moving on counts.
+            if (!event.currentTarget.disabled) actionsHaveFocus.current = false;
+          }}
         >
           <span className={styles.selectedCount}>
             {selected.size.toLocaleString('en-US')} selected
