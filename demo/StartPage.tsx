@@ -1,4 +1,5 @@
 import { demos } from './demos';
+import { githubIcon } from './shared/icons';
 
 /** Introduces the library and lists the demos. */
 export function StartPage() {
@@ -14,7 +15,7 @@ export function StartPage() {
           </p>
           <div className="start-page-links">
             <a href="./components/#/getting-started">Getting started</a>
-            <a href="https://github.com/gmz007/cledger">GitHub</a>
+            <a href="https://github.com/gmz007/cledger">{githubIcon} GitHub</a>
           </div>
         </div>
       </header>
