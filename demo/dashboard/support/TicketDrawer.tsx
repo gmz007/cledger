@@ -42,18 +42,26 @@ export function TicketDrawer(props: {
       title: `${ticket.id} ${status === 'Open' ? 'reopened' : status.toLowerCase()}`,
     });
   });
-  const running = update.isPending ? update.variables.changes : {};
+  const newStatus = update.isPending ? update.variables.changes.status : null;
   const send = useChange(replyToTicket, () =>
     toast.show({ status: 'success', title: 'Reply sent' }),
   );
 
-  const change = (changes: TicketChanges) =>
-    update.mutate({ ids: [ticket.id], changes });
+  // Shown until they are saved, also when one is made before another is done.
+  const [unsaved, setUnsaved] = useState<TicketChanges>({});
+  function change(changes: TicketChanges) {
+    setUnsaved({ ...unsaved, ...changes });
+    update.mutate(
+      { ids: [ticket.id], changes },
+      // Only runs for the last one.
+      { onSettled: () => setUnsaved({}) },
+    );
+  }
 
   /** What the buttons that change the status have in common. */
   const buttonFor = (status: Ticket['status']) => ({
-    disabled: running.status !== undefined,
-    loading: running.status === status,
+    disabled: Boolean(newStatus),
+    loading: newStatus === status,
     onClick: () =>
       update.mutate(
         { ids: [ticket.id], changes: { status } },
@@ -115,12 +123,7 @@ export function TicketDrawer(props: {
             label: 'Detail',
             content: (
               <Detail
-                // Shows a choice at once, and not only when it is saved.
-                ticket={{
-                  ...ticket,
-                  assignee: running.assignee ?? ticket.assignee,
-                  priority: running.priority ?? ticket.priority,
-                }}
+                ticket={{ ...ticket, ...unsaved }}
                 accountName={accountName}
                 people={people}
                 onChange={change}

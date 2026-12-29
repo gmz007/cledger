@@ -98,3 +98,32 @@ test('confirms only once while the action is running', async () => {
   await confirm.click({ force: true });
   expect(onConfirm).not.toHaveBeenCalled();
 });
+
+test('keeps the focus on the confirm button while the action is running', async () => {
+  onConfirm.mockClear();
+  function RevokeKey() {
+    const [running, setRunning] = useState(false);
+    return (
+      <DeleteAccount
+        confirmLoading={running}
+        onConfirm={() => {
+          onConfirm();
+          setRunning(true);
+        }}
+      />
+    );
+  }
+  const screen = await render(<RevokeKey />);
+  await screen.getByRole('button', { name: 'Delete' }).click();
+  const confirm = screen.getByRole('button', { name: 'Delete account' });
+  await confirm.click();
+
+  await expect.element(confirm).toHaveAttribute('aria-busy', 'true');
+  await expect.element(confirm).toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+  expect(onConfirm).toHaveBeenCalledOnce();
+
+  // The person can still leave.
+  await userEvent.keyboard('{Escape}');
+  await expect.element(screen.getByRole('alertdialog')).not.toBeInTheDocument();
+});
