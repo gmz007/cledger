@@ -88,3 +88,34 @@ test('passes its ref, class name and other attributes to the button', async () =
   expect(button).toHaveClass('wide');
   expect(button).toHaveAttribute('aria-describedby', 'hint');
 });
+
+test('keeps the focus when it is disabled by its own click', async () => {
+  const onClick = vi.fn();
+  const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+  const form = (disabled: boolean) => (
+    <form onSubmit={onSubmit}>
+      <Button type="submit" disabled={disabled} onClick={onClick}>
+        Send
+      </Button>
+      <Button>Next</Button>
+    </form>
+  );
+  const screen = await render(form(false));
+  const button = screen.getByRole('button', { name: 'Send' });
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}');
+  await screen.rerender(form(true));
+
+  await expect.element(button).toHaveFocus();
+  await expect.element(button).toHaveAttribute('aria-disabled', 'true');
+  await userEvent.keyboard('{Enter}');
+  expect(onClick).toHaveBeenCalledOnce();
+  expect(onSubmit).toHaveBeenCalledOnce();
+
+  // Without the focus it is disabled like any other.
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole('button', { name: 'Next' }))
+    .toHaveFocus();
+  expect(button.element()).toHaveProperty('disabled', true);
+});

@@ -72,6 +72,10 @@ export function PaginationPage() {
             },
           ]}
         />
+        <p>
+          On the first and last page, Previous and Next keep the focus when they
+          turn off, so the keyboard stays in place.
+        </p>
       </section>
     </>
   );

@@ -1,4 +1,10 @@
-import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+} from 'react';
 import { Checkbox } from '../Checkbox/Checkbox.js';
 import { Pagination } from '../Pagination/Pagination.js';
 import { lastPage } from '../Pagination/pages.js';
@@ -104,6 +110,8 @@ export function Table<Row>({
   const scroller = useRef<HTMLDivElement>(null);
   const scrolls = useScrolls(scroller);
   const lastToggledKey = useRef<string | null>(null);
+  const actionsBar = useRef<HTMLFieldSetElement>(null);
+  const selectAll = useRef<HTMLInputElement>(null);
 
   const sorted = sortRows(data, columns, sort);
   const rowsPerPage = pageSize ?? (data.length || 1);
@@ -120,6 +128,15 @@ export function Table<Row>({
   const selected = new Set(selectedKeys);
   const selectedCount = keys.filter((key) => selected.has(key)).length;
   const allSelected = keys.length > 0 && selectedCount === keys.length;
+  const hasSelection = selected.size > 0;
+
+  // An action that clears the selection also disables its own button, which
+  // would lose the focus. The next thing to do is to select again.
+  useLayoutEffect(() => {
+    if (!hasSelection && actionsBar.current?.contains(document.activeElement)) {
+      selectAll.current?.focus();
+    }
+  }, [hasSelection]);
 
   function goToPage(next: number) {
     setOwnPage(next);
@@ -150,9 +167,10 @@ export function Table<Row>({
     <div className={styles.frame}>
       {selectionActions && (
         <fieldset
+          ref={actionsBar}
           className={styles.selectionActions}
           aria-label="Actions for the selected rows"
-          disabled={selected.size === 0}
+          disabled={!hasSelection}
         >
           <span className={styles.selectedCount}>
             {selected.size.toLocaleString('en-US')} selected
@@ -187,6 +205,7 @@ export function Table<Row>({
               {selectedKeys && (
                 <th scope="col" className={styles.selection}>
                   <Checkbox
+                    ref={selectAll}
                     aria-label="Select all rows"
                     checked={allSelected}
                     indeterminate={selectedCount > 0 && !allSelected}

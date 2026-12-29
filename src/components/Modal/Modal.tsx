@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
-import { Dialog } from '@base-ui/react/dialog';
-import { DialogFrame } from '../DialogFrame/DialogFrame.js';
+import { DismissibleDialog } from '../DialogFrame/DismissibleDialog.js';
 
 export interface ModalProps {
   open: boolean;
-  /** Called on Escape, the close button or a click outside. */
+  /**
+   * Called on Escape, the close button or a click outside. A click outside does
+   * nothing once a field has changed.
+   */
   onClose: () => void;
   title: ReactNode;
   /** One line under the title, such as what the change affects. */
@@ -14,10 +16,6 @@ export interface ModalProps {
   children?: ReactNode;
 }
 
-export function Modal({ open, onClose, ...frame }: ModalProps) {
-  return (
-    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogFrame kind="modal" {...frame} />
-    </Dialog.Root>
-  );
+export function Modal(props: ModalProps) {
+  return <DismissibleDialog kind="modal" {...props} />;
 }

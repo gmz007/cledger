@@ -4,6 +4,8 @@ interface Limits {
   accept: string | undefined;
   maxSize: number | undefined;
   multiple: boolean;
+  /** The files that are there already. */
+  current: readonly File[];
 }
 
 /**
@@ -11,7 +13,7 @@ interface Limits {
  * applies `accept` to its file picker, where people can still get around it.
  */
 export function sortFiles(files: File[], limits: Limits) {
-  const { accept, maxSize, multiple } = limits;
+  const { accept, maxSize, multiple, current } = limits;
   if (!multiple && files.length > 1) {
     return { accepted: [], problems: ['Only one file can be added.'] };
   }
@@ -23,11 +25,24 @@ export function sortFiles(files: File[], limits: Limits) {
       problems.push(`${file.name} is not an accepted type of file.`);
     } else if (maxSize !== undefined && file.size > maxSize) {
       problems.push(`${file.name} is larger than ${formatSize(maxSize)}.`);
+    } else if (
+      // A single file is replaced, also by the same one.
+      multiple &&
+      [...current, ...accepted].some((other) => isSameFile(file, other))
+    ) {
+      problems.push(`${file.name} is already in the list.`);
     } else {
       accepted.push(file);
     }
   }
   return { accepted, problems };
+}
+
+/** Compares what the browser knows without reading the files. */
+function isSameFile(a: File, b: File) {
+  return (
+    a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
+  );
 }
 
 /** Reads the `accept` attribute of HTML, such as ".pdf, image/*". */

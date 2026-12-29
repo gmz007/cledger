@@ -6,7 +6,10 @@ import { Field, FileUpload, type FileUploadProps } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
 const pdf = (name: string, size = 1) =>
-  new File(['x'.repeat(size)], name, { type: 'application/pdf' });
+  new File(['x'.repeat(size)], name, {
+    type: 'application/pdf',
+    lastModified: 0,
+  });
 
 /** Keeps the files, as an app would. */
 function Invoices({
@@ -289,4 +292,26 @@ test('a disabled one ignores files, but keeps the browser from opening them', as
     </fieldset>,
   );
   check();
+});
+
+test('leaves out a file that is already in the list', async () => {
+  const onChange = vi.fn();
+  const screen = await render(
+    <Invoices multiple initial={[pdf('march.pdf')]} onChange={onChange} />,
+  );
+  const input = screen.getByLabelText('Invoices').element();
+
+  drag('drop', input, [pdf('march.pdf'), pdf('april.pdf')]);
+  await expect.poll(() => onChange).toHaveBeenCalled();
+  expect(onChange.mock.lastCall![0].map((file: File) => file.name)).toEqual([
+    'march.pdf',
+    'april.pdf',
+  ]);
+  await expect
+    .element(screen.getByText('march.pdf is already in the list.'))
+    .toBeVisible();
+
+  // The same name with other contents is another file.
+  drag('drop', input, [pdf('march.pdf', 2)]);
+  expect(onChange.mock.lastCall![0]).toHaveLength(3);
 });

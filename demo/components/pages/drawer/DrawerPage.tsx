@@ -74,6 +74,13 @@ export function DrawerPage() {
           Tab stays inside while it is open. Closing it returns focus to the
           control that opened it.
         </p>
+        <p>
+          Once a field inside has changed, a click outside does nothing, so a
+          stray click can’t lose what was filled in. Escape and the close button
+          still close it. To ask before closing, open a ConfirmDialog in{' '}
+          <code>onClose</code>.
+        </p>
+        <p>The title and the buttons stay in view while the content scrolls.</p>
       </section>
     </>
   );

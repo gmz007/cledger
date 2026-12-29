@@ -100,6 +100,11 @@ export function FieldPage() {
             },
           ]}
         />
+        <p>
+          An error replaces the help text and gives the control a red border. In
+          high-contrast mode, which has no red, the message starts with an
+          exclamation mark and the border is thicker.
+        </p>
       </section>
     </>
   );

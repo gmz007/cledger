@@ -1,4 +1,4 @@
-import { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import { forwardRef, useState, type ComponentPropsWithoutRef } from 'react';
 import { classNames } from '../classNames.js';
 import styles from './Button.module.scss';
 
@@ -13,15 +13,45 @@ export interface ButtonProps extends ComponentPropsWithoutRef<'button'> {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(
     // The browser default is "submit", which sends a surrounding form by surprise.
-    { variant = 'secondary', type = 'button', className, ...props },
+    {
+      variant = 'secondary',
+      type = 'button',
+      disabled = false,
+      className,
+      onClick,
+      onFocus,
+      onBlur,
+      ...props
+    },
     ref,
   ) {
+    // The browser takes the focus from a disabled button. One that is disabled
+    // while it has the focus, such as Next on the last page, keeps it until the
+    // person moves on, and only then becomes disabled for the browser too.
+    const [hasFocus, setHasFocus] = useState(false);
+    const onlyLooksDisabled = disabled && hasFocus;
+
     return (
       <button
         ref={ref}
         type={type}
         className={classNames(styles.button, styles[variant], className)}
         {...props}
+        disabled={disabled && !onlyLooksDisabled}
+        aria-disabled={onlyLooksDisabled || props['aria-disabled']}
+        onClick={(event) => {
+          // Also stops it from submitting a form.
+          if (onlyLooksDisabled) event.preventDefault();
+          else onClick?.(event);
+        }}
+        onFocus={(event) => {
+          setHasFocus(true);
+          onFocus?.(event);
+        }}
+        onBlur={(event) => {
+          setHasFocus(false);
+          onBlur?.(event);
+        }}
       />
     );
   },

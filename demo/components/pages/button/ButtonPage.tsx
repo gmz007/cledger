@@ -91,6 +91,11 @@ export function ButtonPage() {
           It also accepts a ref and every other attribute of the HTML button
           element.
         </p>
+        <p>
+          A button that becomes disabled while it has the focus, such as Send
+          after a click, keeps the focus until the person moves on. Clicks do
+          nothing in the meantime.
+        </p>
       </section>
     </>
   );

@@ -70,11 +70,11 @@ export function UsersScreen({ workspace }: { workspace: Workspace }) {
     {
       key: 'name',
       title: 'Name',
-      width: '26%',
+      width: '24%',
       detail: ({ email }) => email,
       compare: (a, b) => a.name.localeCompare(b.name),
     },
-    { key: 'job', title: 'Job', width: '22%' },
+    { key: 'job', title: 'Job', width: '20%' },
     { key: 'office', title: 'Office' },
     {
       key: 'role',

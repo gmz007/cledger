@@ -236,6 +236,14 @@ export function TablePage() {
           Missing values, and a render that returns false, show as a dash. Long
           values are cut off and shown in full on hover.
         </p>
+        <p>
+          In a narrow space the table scrolls sideways. A column without a width
+          in pixels keeps at least 120px.
+        </p>
+        <p>
+          When an action clears the selection, the focus moves to the checkbox
+          that selects all rows.
+        </p>
       </section>
     </>
   );

@@ -1,7 +1,13 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render, type RenderResult } from 'vitest-browser-react';
-import { Button, ToastProvider, useToast, type ToastOptions } from 'cledger';
+import {
+  Button,
+  Drawer,
+  ToastProvider,
+  useToast,
+  type ToastOptions,
+} from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
 function ShowButtons({ toasts }: { toasts: ToastOptions[] }) {
@@ -172,4 +178,49 @@ test('keeps the close button on the screen beside a long name', async () => {
   expect(close.element().getBoundingClientRect().right).toBeLessThan(
     toast.element().getBoundingClientRect().right,
   );
+});
+
+test('can be used while a drawer is open, which stays open', async () => {
+  const onClick = vi.fn();
+  function Reply() {
+    const toast = useToast();
+    return (
+      <Drawer
+        open
+        onClose={onClose}
+        title="Ticket"
+        footer={
+          <Button
+            onClick={() =>
+              toast.show({
+                title: 'Reply sent',
+                actions: [{ label: 'Undo', onClick }],
+              })
+            }
+          >
+            Send
+          </Button>
+        }
+      />
+    );
+  }
+  const onClose = vi.fn();
+  const screen = await render(
+    <ToastProvider>
+      <Reply />
+    </ToastProvider>,
+  );
+  const send = screen.getByRole('button', { name: 'Send' });
+  await send.click();
+  const undo = screen.getByRole('button', {
+    name: 'Undo',
+    includeHidden: true,
+  });
+  await expect.element(undo).toBeVisible();
+
+  // The toast doesn't cover the button that showed it.
+  await send.click();
+  await undo.first().click();
+  expect(onClick).toHaveBeenCalledOnce();
+  expect(onClose).not.toHaveBeenCalled();
 });

@@ -593,3 +593,42 @@ test('has links that can be clicked over 28px, but not on the second line', asyn
   expect(below).toBeLessThanOrEqual(3);
   expect(name!.getBoundingClientRect().height).toBe(16);
 });
+
+test('scrolls rather than squeezing a column beside shares of the width', async () => {
+  const mixed: TableColumn<Account>[] = [
+    { key: 'name', title: 'Account', width: '40%' },
+    { key: 'owner', title: 'Owner' },
+    { key: 'seats', title: 'Seats', width: 200 },
+  ];
+  const screen = await render(
+    <div style={{ width: 400 }}>
+      <Table label="Accounts" columns={mixed} data={accounts} rowKey={rowKey} />
+    </div>,
+  );
+  const owner = screen.getByRole('columnheader', { name: 'Owner' }).element();
+  expect(Math.round(owner.getBoundingClientRect().width)).toBe(120);
+});
+
+test('keeps the focus nearby when an action clears the selection', async () => {
+  function Assign() {
+    const [selected, setSelected] = useState(['ACC-1']);
+    return (
+      <Table
+        label="Accounts"
+        columns={columns}
+        data={accounts}
+        rowKey={rowKey}
+        selectedKeys={selected}
+        onSelectionChange={setSelected}
+        selectionActions={
+          <Button onClick={() => setSelected([])}>Assign</Button>
+        }
+      />
+    );
+  }
+  const screen = await render(<Assign />);
+  await screen.getByRole('button', { name: 'Assign' }).click();
+  await expect
+    .element(screen.getByRole('checkbox', { name: 'Select all rows' }))
+    .toHaveFocus();
+});

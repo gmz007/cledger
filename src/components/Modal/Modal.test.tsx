@@ -109,3 +109,47 @@ test('closes on a click outside', async () => {
 
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
 });
+
+test('a click outside does not discard what has been filled in', async () => {
+  const screen = await render(<Example>{form}</Example>);
+  const open = screen.getByRole('button', { name: 'Open' });
+  const modal = screen.getByRole('dialog');
+  const reason = screen.getByRole('textbox', { name: 'Reason' });
+
+  await open.click();
+  await userEvent.type(reason, 'More seats');
+  await userEvent.click(document.body, { position: { x: 5, y: 5 } });
+  await expect.element(reason).toHaveValue('More seats');
+
+  // Back to how it was, there is nothing to lose.
+  await userEvent.clear(reason);
+  await userEvent.click(document.body, { position: { x: 5, y: 5 } });
+  await expect.element(modal).not.toBeInTheDocument();
+
+  await open.click();
+  await screen.getByRole('combobox', { name: 'Plan' }).click();
+  await screen.getByRole('option', { name: 'Growth' }).click();
+  await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+  await userEvent.click(document.body, { position: { x: 5, y: 5 } });
+  await expect.element(modal).toBeVisible();
+
+  await userEvent.keyboard('{Escape}');
+  await expect.element(modal).not.toBeInTheDocument();
+});
+
+test('keeps the title and actions in view while the content scrolls', async () => {
+  const screen = await render(
+    <Example>
+      <div style={{ height: 3000 }}>Terms</div>
+    </Example>,
+  );
+  await screen.getByRole('button', { name: 'Open' }).click();
+  const cancel = screen.getByRole('button', { name: 'Cancel' });
+
+  await expect.element(cancel).toBeInViewport({ ratio: 1 });
+  screen.getByText('Terms').element().scrollIntoView({ block: 'end' });
+  await expect.element(cancel).toBeInViewport({ ratio: 1 });
+  await expect
+    .element(screen.getByRole('heading', { name: 'Change plan' }))
+    .toBeInViewport({ ratio: 1 });
+});

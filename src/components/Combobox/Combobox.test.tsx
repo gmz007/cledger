@@ -300,3 +300,31 @@ test('shows a choice that is cut off in full on hover', async () => {
 
   await expect.element(combobox).toHaveAttribute('title', label);
 });
+
+test('Tab picks the highlighted option after a search only', async () => {
+  const onChange = vi.fn();
+  const screen = await render(
+    <>
+      <Combobox aria-label="Item" options={items} onChange={onChange} />
+      <Button>Next</Button>
+    </>,
+  );
+  const combobox = screen.getByRole('combobox');
+  const next = screen.getByRole('button', { name: 'Next' });
+
+  await combobox.click();
+  await userEvent.keyboard('{ArrowDown}');
+  await userEvent.tab();
+  await expect.element(next).toHaveFocus();
+  expect(onChange).not.toHaveBeenCalled();
+
+  await userEvent.type(combobox, 'tape');
+  await expect
+    .element(screen.getByRole('option'))
+    .toHaveTextContent('Packing tape TP-2201');
+  await userEvent.tab();
+  expect(onChange).toHaveBeenCalledExactlyOnceWith('tp-2201');
+  await expect.element(combobox).toHaveValue('Packing tape');
+  await expect.element(next).toHaveFocus();
+  await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
+});
