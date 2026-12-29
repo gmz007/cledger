@@ -87,3 +87,14 @@ test('stays open on a click outside and closes from Cancel', async () => {
   await screen.getByRole('button', { name: 'Cancel' }).click();
   await expect.element(dialog).not.toBeInTheDocument();
 });
+
+test('confirms only once while the action is running', async () => {
+  onConfirm.mockClear();
+  const screen = await render(<DeleteAccount confirmLoading />);
+  await screen.getByRole('button', { name: 'Delete' }).click();
+  const confirm = screen.getByRole('button', { name: 'Delete account' });
+
+  await expect.element(confirm).toHaveAttribute('aria-busy', 'true');
+  await confirm.click({ force: true });
+  expect(onConfirm).not.toHaveBeenCalled();
+});

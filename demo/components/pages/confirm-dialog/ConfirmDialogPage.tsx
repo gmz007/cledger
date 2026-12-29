@@ -108,7 +108,15 @@ export function ConfirmDialogPage() {
               name: 'confirmDisabled',
               type: 'boolean',
               defaultValue: 'false',
-              description: 'Blocks confirming, such as while the request runs.',
+              description:
+                'Blocks confirming, such as while a field in children is empty.',
+            },
+            {
+              name: 'confirmLoading',
+              type: 'boolean',
+              defaultValue: 'false',
+              description:
+                'Shows that the action is running, and blocks confirming again.',
             },
             {
               name: 'children',

@@ -29,8 +29,10 @@ export interface ConfirmDialogProps {
   textToTypeLabel?: ReactNode;
   /** The action, as a verb: "Delete account". */
   confirmLabel: ReactNode;
-  /** Blocks confirming, such as while the request runs. */
+  /** Blocks confirming, such as while a field in `children` is empty. */
   confirmDisabled?: boolean;
+  /** Shows that the action is running, and blocks confirming again. */
+  confirmLoading?: boolean;
   /** More fields, after the others. */
   children?: ReactNode;
 }
@@ -47,6 +49,7 @@ export function ConfirmDialog({
   textToTypeLabel = 'Type the name to confirm',
   confirmLabel,
   confirmDisabled = false,
+  confirmLoading = false,
   children,
 }: ConfirmDialogProps) {
   const formId = useId();
@@ -75,12 +78,13 @@ export function ConfirmDialog({
         footer={
           <>
             <Button onClick={onClose}>Cancel</Button>
-            {/* While disabled, it also stops Enter from submitting the form. */}
+            {/* While disabled or loading, it also stops Enter from submitting the form. */}
             <Button
               type="submit"
               form={formId}
               variant="destructive"
               disabled={!matches || confirmDisabled}
+              loading={confirmLoading}
             >
               {confirmLabel}
             </Button>

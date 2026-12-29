@@ -155,3 +155,42 @@ test('keeps the focus when the person leaves the window', async () => {
   await expect.element(button).toHaveAttribute('aria-disabled', 'true');
   await expect.element(button).toHaveFocus();
 });
+
+test('blocks clicks while loading, and keeps its name, width and focus', async () => {
+  const onClick = vi.fn();
+  const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+  const form = (loading: boolean) => (
+    <form onSubmit={onSubmit}>
+      <input aria-label="Name" />
+      <Button
+        type="submit"
+        variant="primary"
+        loading={loading}
+        onClick={onClick}
+      >
+        Save changes
+      </Button>
+    </form>
+  );
+  const screen = await render(form(false));
+  const button = screen.getByRole('button', { name: 'Save changes' });
+  const { width } = button.element().getBoundingClientRect();
+  await button.click();
+  await screen.rerender(form(true));
+
+  await expect.element(button).toHaveAttribute('aria-busy', 'true');
+  await expect.element(button).toHaveFocus();
+  expect(button.element().getBoundingClientRect().width).toBe(width);
+  await expectAccessible(screen.container);
+
+  await userEvent.keyboard('{Enter}');
+  // Enter in a field presses the button too.
+  await screen.getByRole('textbox').click();
+  await userEvent.keyboard('{Enter}');
+  expect(onClick).toHaveBeenCalledOnce();
+  expect(onSubmit).toHaveBeenCalledOnce();
+
+  // It can still be reached.
+  await userEvent.tab();
+  await expect.element(button).toHaveFocus();
+});
