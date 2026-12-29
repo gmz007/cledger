@@ -7,7 +7,7 @@ export function Actions() {
   return (
     <>
       <DropdownMenu
-        trigger={<Button>Actions ▾</Button>}
+        trigger={<Button>Actions&ensp;▾</Button>}
         items={[
           { label: 'Change plan', onClick: () => setResult('Change plan') },
           { label: 'Reassign owner', onClick: () => setResult('Reassign') },

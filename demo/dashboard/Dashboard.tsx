@@ -172,7 +172,7 @@ export function Dashboard() {
       tools={
         <DropdownMenu
           align="end"
-          trigger={<Button variant="text">{shortName(user)} ▾</Button>}
+          trigger={<Button variant="text">{shortName(user)}&ensp;▾</Button>}
           items={[
             {
               label: 'Workspace settings',

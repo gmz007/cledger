@@ -11,10 +11,11 @@ export function DemoBar({ currentId }: { currentId: string }) {
       <span>cledger</span>
       <span aria-hidden="true">/</span>
       <DropdownMenu
-        trigger={<Button variant="text">{current.name} ▾</Button>}
+        trigger={<Button variant="text">{current.name}&ensp;▾</Button>}
         items={[
           ...demos.map((demo) => ({
-            label: demo === current ? `${demo.name} ✓` : demo.name,
+            // An en space sets the tick apart, like the arrow of the button.
+            label: demo === current ? `${demo.name}\u2002✓` : demo.name,
             onClick: () => window.location.assign(`../${demo.id}/`),
           })),
           { type: 'divider' },
