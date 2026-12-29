@@ -7,6 +7,7 @@ import { ModalPage } from './pages/modal/ModalPage';
 import { TablePage } from './pages/table/TablePage';
 import { ButtonPage } from './pages/button/ButtonPage';
 import { TextareaPage } from './pages/textarea/TextareaPage';
+import { RadioGroupPage } from './pages/radio-group/RadioGroupPage';
 import { CheckboxPage } from './pages/checkbox/CheckboxPage';
 import { SwitchPage } from './pages/switch/SwitchPage';
 import { SaveBarPage } from './pages/save-bar/SaveBarPage';
@@ -88,6 +89,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Combobox',
         summary: 'Finds one option in a long list as you type.',
         page: { path: '/components/combobox', component: ComboboxPage },
+      },
+      {
+        name: 'Radio group',
+        summary: 'Picks one of a few options that stay in view.',
+        page: { path: '/components/radio-group', component: RadioGroupPage },
       },
       {
         name: 'Checkbox',
