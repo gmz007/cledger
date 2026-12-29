@@ -21,6 +21,13 @@ export { Checkbox } from './components/Checkbox/Checkbox.js';
 export type { CheckboxProps } from './components/Checkbox/Checkbox.js';
 export { ConfirmDialog } from './components/ConfirmDialog/ConfirmDialog.js';
 export type { ConfirmDialogProps } from './components/ConfirmDialog/ConfirmDialog.js';
+export { DatePicker } from './components/DatePicker/DatePicker.js';
+export type { DatePickerProps } from './components/DatePicker/DatePicker.js';
+export { DateRangePicker } from './components/DatePicker/DateRangePicker.js';
+export type {
+  DateRange,
+  DateRangePickerProps,
+} from './components/DatePicker/DateRangePicker.js';
 export { Drawer } from './components/Drawer/Drawer.js';
 export type { DrawerProps } from './components/Drawer/Drawer.js';
 export { DropdownMenu } from './components/DropdownMenu/DropdownMenu.js';

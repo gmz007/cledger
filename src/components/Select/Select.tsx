@@ -1,6 +1,6 @@
 import {
   forwardRef,
-  useEffect,
+  useCallback,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -11,8 +11,9 @@ import {
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { classNames } from '../classNames.js';
 import { showFullText } from '../showFullText.js';
+import { useFormReset } from '../useFormReset.js';
+import { usePopupBlur } from '../usePopupBlur.js';
 import styles from './Select.module.scss';
-import { useSelectBlur } from './useSelectBlur.js';
 
 export interface SelectOption<Value extends string = string> {
   value: Value;
@@ -58,19 +59,16 @@ function SelectWithRef<Value extends string>(
   const initialValue = defaultValue ?? null;
   const [ownValue, setOwnValue] = useState(initialValue);
   const formInput = useRef<HTMLInputElement>(null);
-  const { listRef, handleTriggerBlur, handleTriggerFocus, handleListFocusOut } =
-    useSelectBlur(onBlur);
-
-  // Resetting a form restores its native inputs, so do the same here.
-  useEffect(() => {
-    function restore(event: Event) {
-      if (!event.defaultPrevented && event.target === formInput.current?.form) {
-        setOwnValue(initialValue);
-      }
-    }
-    document.addEventListener('reset', restore);
-    return () => document.removeEventListener('reset', restore);
-  }, [initialValue]);
+  const {
+    popupRef,
+    handleTriggerBlur,
+    handleTriggerFocus,
+    handlePopupFocusOut,
+  } = usePopupBlur(onBlur);
+  useFormReset(
+    formInput,
+    useCallback(() => setOwnValue(initialValue), [initialValue]),
+  );
 
   return (
     <BaseSelect.Root<Value>
@@ -83,7 +81,7 @@ function SelectWithRef<Value extends string>(
         onChange?.(next);
       }}
       onOpenChange={(_open, { reason }) => {
-        if (reason === 'focus-out') handleListFocusOut();
+        if (reason === 'focus-out') handlePopupFocusOut();
       }}
       disabled={disabled}
       name={name}
@@ -115,7 +113,7 @@ function SelectWithRef<Value extends string>(
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
-          ref={listRef}
+          ref={popupRef}
           className={styles.positioner}
           sideOffset={4}
           alignItemWithTrigger={false}
