@@ -19,8 +19,20 @@ export { Button } from './components/Button/Button.js';
 export type { ButtonProps, ButtonVariant } from './components/Button/Button.js';
 export { Checkbox } from './components/Checkbox/Checkbox.js';
 export type { CheckboxProps } from './components/Checkbox/Checkbox.js';
+export { Collapsible } from './components/Collapsible/Collapsible.js';
+export type { CollapsibleProps } from './components/Collapsible/Collapsible.js';
+export { Combobox } from './components/Combobox/Combobox.js';
+export type {
+  ComboboxOption,
+  ComboboxProps,
+} from './components/Combobox/Combobox.js';
 export { ConfirmDialog } from './components/ConfirmDialog/ConfirmDialog.js';
 export type { ConfirmDialogProps } from './components/ConfirmDialog/ConfirmDialog.js';
+export { DescriptionList } from './components/DescriptionList/DescriptionList.js';
+export type {
+  DescriptionListItem,
+  DescriptionListProps,
+} from './components/DescriptionList/DescriptionList.js';
 export { Drawer } from './components/Drawer/Drawer.js';
 export type { DrawerProps } from './components/Drawer/Drawer.js';
 export { DropdownMenu } from './components/DropdownMenu/DropdownMenu.js';
@@ -50,6 +62,8 @@ export type {
   RadioGroupProps,
   RadioOption,
 } from './components/RadioGroup/RadioGroup.js';
+export { SaveBar } from './components/SaveBar/SaveBar.js';
+export type { SaveBarProps } from './components/SaveBar/SaveBar.js';
 export { Select } from './components/Select/Select.js';
 export type { SelectOption, SelectProps } from './components/Select/Select.js';
 export { Skeleton } from './components/Skeleton/Skeleton.js';

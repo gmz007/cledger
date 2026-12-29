@@ -19,7 +19,8 @@ export function FieldPage() {
         <h2>When to use</h2>
         <ul className="guidance">
           <li>
-            Wrap every Input, Textarea, Select or RadioGroup in a form with it.
+            Wrap every Input, Textarea, Select, Combobox or RadioGroup in a form
+            with it.
           </li>
           <li>Say what is wrong in the error, and how to fix it.</li>
           <li>Use a warning when the form can still be saved.</li>
@@ -66,7 +67,8 @@ export function FieldPage() {
               name: 'children',
               required: true,
               type: 'ReactNode',
-              description: 'One Input, Textarea, Select or RadioGroup.',
+              description:
+                'One Input, Textarea, Select, Combobox or RadioGroup.',
             },
             {
               name: 'help',

@@ -3,6 +3,7 @@ import {
   Badge,
   Banner,
   Button,
+  DescriptionList,
   PageHeader,
   Panel,
   ProgressBar,
@@ -13,7 +14,6 @@ import { daysOverdue, totalAmount } from '../billing/invoices';
 import { InvoiceTable } from '../billing/InvoiceTable';
 import { openScreen } from '../screens';
 import { daysBetween, formatDate, today } from '../shared/dates';
-import { Facts } from '../shared/Facts';
 import {
   countOf,
   formatCount,
@@ -103,41 +103,45 @@ export function AccountPage(props: { account: Account; workspace: Workspace }) {
 
       <div className="halves">
         <Panel title="Contract">
-          <Facts
+          <DescriptionList
             items={[
-              { name: 'ID', value: account.id, mono: true },
+              { label: 'ID', value: account.id, mono: true },
               {
-                name: 'Status',
+                label: 'Status',
                 value: (
                   <Badge status={statusColors[account.status]}>
                     {account.status}
                   </Badge>
                 ),
               },
-              { name: 'Plan', value: account.plan },
-              { name: 'Seats', value: formatCount(account.seats), mono: true },
+              { label: 'Plan', value: account.plan },
+              { label: 'Seats', value: formatCount(account.seats), mono: true },
               {
-                name: 'Yearly revenue',
+                label: 'Yearly revenue',
                 value: formatMoney(yearlyRevenue(account)),
                 mono: true,
               },
-              { name: 'Pays by', value: account.paymentMethod },
+              { label: 'Pays by', value: account.paymentMethod },
               {
-                name: 'Customer since',
+                label: 'Customer since',
                 value: formatDate(account.since),
                 mono: true,
               },
-              { name: 'Renews', value: formatDate(account.renews), mono: true },
+              {
+                label: 'Renews',
+                value: formatDate(account.renews),
+                mono: true,
+              },
             ]}
           />
         </Panel>
         <div className="stack">
           <Panel title="People">
-            <Facts
+            <DescriptionList
               items={[
-                { name: 'Contact', value: account.contact },
-                { name: 'Location', value: account.location },
-                { name: 'Owner at Meridian', value: account.owner },
+                { label: 'Contact', value: account.contact },
+                { label: 'Location', value: account.location },
+                { label: 'Owner at Meridian', value: account.owner },
               ]}
             />
           </Panel>
