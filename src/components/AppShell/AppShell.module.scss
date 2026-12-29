@@ -4,7 +4,7 @@
 .shell {
   display: grid;
   grid-template-columns: 216px minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: calc(100vh - var(--cl-app-shell-top));
   background: var(--cl-page);
 
   @include collapsed {
@@ -14,7 +14,7 @@
 
 .skip {
   position: absolute;
-  top: 8px;
+  top: calc(var(--cl-app-shell-top) + 8px);
   left: 8px;
   // Above the sidebar.
   z-index: 6;

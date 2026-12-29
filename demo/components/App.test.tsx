@@ -2,6 +2,8 @@ import { afterEach, expect, test } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { App } from './App';
+import '../shared/base.scss';
+import '../shared/demo-bar.scss';
 import './site.scss';
 
 afterEach(() => {
@@ -17,7 +19,7 @@ test('scrolls the sidebar and the page independently', async () => {
   await document.fonts.ready;
 
   window.scrollTo(0, 200);
-  expect(sidebar.getBoundingClientRect().top).toBe(0);
+  expect(sidebar.getBoundingClientRect().top).toBe(40);
 
   sidebar.scrollTop = sidebar.scrollHeight;
   const { scrollTop } = sidebar;

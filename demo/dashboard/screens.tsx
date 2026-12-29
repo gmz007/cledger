@@ -8,7 +8,7 @@ import {
   supportIcon,
   usageIcon,
   usersIcon,
-} from '../ui/icons';
+} from '../shared/icons';
 
 export const screens = {
   overview: { label: 'Overview', icon: overviewIcon },
@@ -31,7 +31,7 @@ export const isScreen = (id: string): id is ScreenId =>
 
 /** The address of a screen, or of one record or section in it. */
 export const hrefOf = (screen: ScreenId, record?: string) =>
-  `#/dashboard/${screen}${record ? `/${record}` : ''}`;
+  `#/${screen}${record ? `/${record}` : ''}`;
 
 export function openScreen(screen: ScreenId, record?: string) {
   window.location.hash = hrefOf(screen, record);

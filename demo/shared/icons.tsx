@@ -80,9 +80,3 @@ export const storyIcon = (
     <path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13c-3.5 0-6.5.5-8.5 2zM12 6.5v13" />
   </Icon>
 );
-
-export const componentsIcon = (
-  <Icon>
-    <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" />
-  </Icon>
-);

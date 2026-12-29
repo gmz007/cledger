@@ -3,10 +3,10 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { ToastProvider } from 'cledger';
 import { expectAccessible as checkAccessible } from '../../src/test/accessibility';
-import { App } from '../App';
 import { initialAccounts, nextAccountId } from './accounts/accounts';
 import { initialEvents } from './audit/events';
 import { initialInvoices } from './billing/invoices';
+import { Dashboard } from './Dashboard';
 import { hrefOf, type ScreenId } from './screens';
 import { initialTickets } from './support/tickets';
 import { initialMembers, namesOfMembersWith } from './users/members';
@@ -16,10 +16,10 @@ afterEach(() => {
 });
 
 function renderDashboard(path: string) {
-  window.location.hash = `#/dashboard/${path}`;
+  window.location.hash = `#/${path}`;
   return render(
     <ToastProvider>
-      <App />
+      <Dashboard />
     </ToastProvider>,
   );
 }
@@ -65,7 +65,7 @@ test.each([
   ['about', 'About Meridian'],
   ['accounts/ACC-9911', 'That page doesn’t exist'],
   ['session-expired', 'Your session expired'],
-])('shows /dashboard/%s', async (path, title) => {
+])('shows /%s', async (path, title) => {
   const screen = await renderDashboard(path);
   await expect
     .element(screen.getByRole('heading', { level: 1, name: title }))

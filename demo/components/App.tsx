@@ -1,11 +1,10 @@
 import { useEffect, useRef, type ComponentType, type ReactNode } from 'react';
 import { catalog } from './catalog';
-import { Dashboard } from './dashboard/Dashboard';
 import { Basic as AppShellExample } from './pages/app-shell/demos/Basic';
 import { GettingStartedPage } from './pages/GettingStartedPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { OverviewPage } from './pages/OverviewPage';
-import { usePath } from './usePath';
+import { usePath } from '../shared/usePath';
 
 const pages = new Map<string, { title: string; component: ComponentType }>([
   ['/', { title: 'Components', component: OverviewPage }],
@@ -22,9 +21,8 @@ for (const { entries } of catalog) {
 
 export function App() {
   const path = usePath();
-  // These fill the window, so they go without the site around them.
+  // Fills the window, so it goes without the site around it.
   if (path === '/examples/app-shell') return <AppShellExample />;
-  if (path.startsWith('/dashboard')) return <Dashboard path={path} />;
   return <Site path={path} />;
 }
 
@@ -69,9 +67,6 @@ function Site({ path }: { path: string }) {
           </NavLink>
           <NavLink path="/" current={path}>
             All components
-          </NavLink>
-          <NavLink path="/dashboard/overview" current={path}>
-            Example dashboard
           </NavLink>
           {catalog.map(({ name: group, entries }) => (
             <div key={group} className="nav-group">

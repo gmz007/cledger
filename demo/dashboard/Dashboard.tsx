@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AppShell, Breadcrumb, Button, DropdownMenu } from 'cledger';
-import { componentsIcon } from '../ui/icons';
+import { usePath } from '../shared/usePath';
 import { AboutScreen } from './about/AboutScreen';
 import { AccountPage } from './accounts/AccountPage';
 import { AccountsScreen } from './accounts/AccountsScreen';
@@ -43,24 +43,19 @@ const navigation = [
     ).map(toItem),
   },
   { label: 'Admin', items: adminScreens.map(toItem) },
-  {
-    label: 'This example',
-    items: [
-      toItem('about'),
-      { label: 'All components', href: '#/', icon: componentsIcon },
-    ],
-  },
+  { label: 'This example', items: [toItem('about')] },
 ];
 
 /**
  * An app for Meridian, a company that doesn't exist, built from the library.
- * Its address is /dashboard/<screen>/<record>.
+ * Its address is /<screen>/<record>.
  */
-export function Dashboard({ path }: { path: string }) {
+export function Dashboard() {
+  const path = usePath();
   const workspace = useWorkspace();
   const { accounts, user, settings, signedIn, signOut } = workspace;
 
-  const [screenName, recordId] = path.split('/').slice(2);
+  const [screenName, recordId] = path.split('/').slice(1);
   const requested = screenName || 'overview';
   const account =
     requested === 'accounts'
@@ -184,11 +179,6 @@ export function Dashboard({ path }: { path: string }) {
               onClick: () => openScreen('settings'),
             },
             { label: 'Sign out', onClick: signOut },
-            { type: 'divider' },
-            {
-              label: 'Leave the example',
-              onClick: () => (window.location.hash = '#/'),
-            },
           ]}
         />
       }

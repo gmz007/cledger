@@ -1,0 +1,27 @@
+:root {
+  --demo-bar-height: 40px;
+  --cl-app-shell-top: var(--demo-bar-height);
+  // Keeps what gets the focus from hiding under the bar.
+  scroll-padding-top: var(--demo-bar-height);
+}
+
+.demo-bar {
+  position: sticky;
+  top: 0;
+  // Above everything on the page, but below toasts and dialogs.
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--demo-bar-height);
+  padding: 0 20px;
+  border-bottom: 1px solid var(--cl-control-border);
+  background: var(--cl-subdued);
+  color: var(--cl-muted);
+  font-size: 12.5px;
+
+  > :first-child {
+    color: var(--cl-ink);
+    font-weight: 600;
+  }
+}

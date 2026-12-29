@@ -38,7 +38,9 @@ export function SaveBar() {
 
 - **Components** (`src/components`) are React components styled with SCSS modules. [Base UI](https://base-ui.com) provides the behavior of the form controls and overlays.
 - **Design tokens** (`src/styles`) define the shared colors, typography and shadows as CSS variables.
-- **Documentation site** (`demo`) shows each component with live examples and its options, and has an example app built from them, for a fictional company with its own customers, invoices and support tickets. It is not part of the package.
+- **Demos** (`demo`) are separate apps built with the library, and not part of the package:
+  - **Components** shows each component with live examples and its options.
+  - **Meridian dashboard** is an admin app for a fictional company, with its own customers, invoices and support tickets.
 
 ## Development
 
@@ -47,4 +49,4 @@ npm install
 npm run dev
 ```
 
-This starts the documentation site. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, checks and commit conventions.
+This starts the demos, with a page to pick one from. A menu at the top of each demo switches to another. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, checks and commit conventions.

@@ -1,0 +1,9 @@
+.start-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: min(120px, 15vh) 24px 40px;
+
+  .cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  }
+}

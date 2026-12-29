@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -105,4 +105,27 @@ test('lets the page scroll to the end of a long collapsed sidebar', async () => 
   await expect
     .poll(() => last.getBoundingClientRect().bottom)
     .toBeLessThanOrEqual(400);
+});
+
+test('makes room for a bar above it', async () => {
+  await page.viewport(1280, 400);
+  const screen = await render(
+    <div style={{ '--cl-app-shell-top': '40px' } as CSSProperties}>
+      <div style={{ position: 'sticky', top: 0, height: 40 }} />
+      <AppShell name="Meridian" navigation={navigation}>
+        <div data-testid="content" />
+      </AppShell>
+    </div>,
+  );
+  const root = document.documentElement;
+  // The bar and the shell fill the window together.
+  expect(root.scrollHeight).toBe(400);
+
+  screen
+    .getByTestId('content')
+    .element()
+    .setAttribute('style', 'height: 3000px');
+  window.scrollTo(0, 1000);
+  const nav = screen.getByRole('navigation', { name: 'Main' }).element();
+  await expect.poll(() => nav.getBoundingClientRect().top).toBe(40);
 });
