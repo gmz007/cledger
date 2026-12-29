@@ -8,8 +8,10 @@ import { ModalPage } from './pages/modal/ModalPage';
 import { TablePage } from './pages/table/TablePage';
 import { ButtonPage } from './pages/button/ButtonPage';
 import { TextareaPage } from './pages/textarea/TextareaPage';
+import { RadioGroupPage } from './pages/radio-group/RadioGroupPage';
 import { CheckboxPage } from './pages/checkbox/CheckboxPage';
 import { SwitchPage } from './pages/switch/SwitchPage';
+import { FileUploadPage } from './pages/file-upload/FileUploadPage';
 import { SaveBarPage } from './pages/save-bar/SaveBarPage';
 import { DropdownMenuPage } from './pages/dropdown-menu/DropdownMenuPage';
 import { ConfirmDialogPage } from './pages/confirm-dialog/ConfirmDialogPage';
@@ -96,6 +98,11 @@ export const catalog: CatalogGroup[] = [
         page: { path: '/components/date-picker', component: DatePickerPage },
       },
       {
+        name: 'Radio group',
+        summary: 'Picks one of a few options that stay in view.',
+        page: { path: '/components/radio-group', component: RadioGroupPage },
+      },
+      {
         name: 'Checkbox',
         summary: 'Turns an option on, or selects several.',
         page: { path: '/components/checkbox', component: CheckboxPage },
@@ -104,6 +111,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Switch',
         summary: 'Turns a setting on or off.',
         page: { path: '/components/switch', component: SwitchPage },
+      },
+      {
+        name: 'File upload',
+        summary: 'Attaches files, by choosing or dropping them.',
+        page: { path: '/components/file-upload', component: FileUploadPage },
       },
       {
         name: 'Save bar',

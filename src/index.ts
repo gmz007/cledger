@@ -54,6 +54,11 @@ export { ErrorState } from './components/StateMessage/ErrorState.js';
 export type { ErrorStateProps } from './components/StateMessage/ErrorState.js';
 export { Field } from './components/Field/Field.js';
 export type { FieldProps } from './components/Field/Field.js';
+export { FileUpload } from './components/FileUpload/FileUpload.js';
+export type {
+  FileUploadProps,
+  UploadState,
+} from './components/FileUpload/FileUpload.js';
 export { Input } from './components/Input/Input.js';
 export type { InputProps } from './components/Input/Input.js';
 export { Modal } from './components/Modal/Modal.js';
@@ -64,6 +69,11 @@ export { Panel } from './components/Panel/Panel.js';
 export type { PanelProps } from './components/Panel/Panel.js';
 export { ProgressBar } from './components/ProgressBar/ProgressBar.js';
 export type { ProgressBarProps } from './components/ProgressBar/ProgressBar.js';
+export { RadioGroup } from './components/RadioGroup/RadioGroup.js';
+export type {
+  RadioGroupProps,
+  RadioOption,
+} from './components/RadioGroup/RadioGroup.js';
 export { SaveBar } from './components/SaveBar/SaveBar.js';
 export type { SaveBarProps } from './components/SaveBar/SaveBar.js';
 export { Select } from './components/Select/Select.js';

@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useCallback,
   useId,
   useRef,
   useState,
@@ -104,7 +105,10 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       handleControlFocus,
       handlePopupFocusOut,
     } = usePopupBlur(onBlur);
-    useFormReset(formInput, () => setOwnValue(initialValue));
+    useFormReset(
+      formInput,
+      useCallback(() => setOwnValue(initialValue), [initialValue]),
+    );
 
     function openAt(nextEnd: RangeEnd) {
       flushSync(() => {

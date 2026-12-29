@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useCallback,
   useImperativeHandle,
   useRef,
   useState,
@@ -75,7 +76,10 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
       handleControlFocus,
       handlePopupFocusOut,
     } = usePopupBlur(onBlur);
-    useFormReset(formInput, () => setOwnValue(initialValue));
+    useFormReset(
+      formInput,
+      useCallback(() => setOwnValue(initialValue), [initialValue]),
+    );
 
     function choose(next: string | null) {
       setOpen(false);
