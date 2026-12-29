@@ -135,7 +135,12 @@ test('stops a form from being submitted without a required choice', async () => 
   expect(onSubmit).not.toHaveBeenCalled();
   await expect.element(screen.getByRole('radio').first()).toHaveFocus();
 
-  await screen.getByText('Growth').click();
+  // Firefox shows a message on top of the next option, so a click would miss it.
+  // Moving on closes the message, which would cover the button as well.
+  await userEvent.keyboard('{ArrowDown}');
+  await expect
+    .element(screen.getByRole('radio', { name: 'Growth' }))
+    .toBeChecked();
   await screen.getByRole('button', { name: 'Save' }).click();
   await expect.poll(() => onSubmit.mock.calls.length).toBe(1);
 });
