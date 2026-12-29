@@ -10,8 +10,8 @@ import { hrefOf, type ScreenId } from './screens';
 import { initialAccounts } from './server/data/accounts';
 import { initialEvents } from './server/data/events';
 import { initialInvoices } from './server/data/invoices';
-import { initialMembers } from './server/data/members';
 import { initialTickets } from './server/data/tickets';
+import { db, withScreens } from './server/database';
 import { nextAccountId } from './server/server';
 import { namesOfMembersWith } from './users/members';
 
@@ -29,14 +29,15 @@ test('only links records that exist', () => {
     .filter((id) => id !== undefined);
   expect(accountIds).toEqual(expect.arrayContaining(linked));
 
+  const members = db.members.map(withScreens);
   const owners = initialAccounts.map(({ owner }) => owner);
-  expect(namesOfMembersWith('accounts', initialMembers)).toEqual(
+  expect(namesOfMembersWith('accounts', members)).toEqual(
     expect.arrayContaining(owners),
   );
   const assignees = initialTickets
     .map(({ assignee }) => assignee)
     .filter((name) => name !== null);
-  expect(namesOfMembersWith('support', initialMembers)).toEqual(
+  expect(namesOfMembersWith('support', members)).toEqual(
     expect.arrayContaining(assignees),
   );
 });

@@ -11,7 +11,7 @@ import {
   type CreatedApiKey,
   type Scope,
 } from './apiKeys';
-import { CheckboxList } from './CheckboxList';
+import { CheckboxList } from '../shared/CheckboxList';
 
 export function CreateKeyModal(props: {
   onClose: () => void;

@@ -1,7 +1,7 @@
 import type { Account } from '../accounts/accounts';
 import type { AuditEvent, EventCode, EventResult } from '../audit/events';
 import { today } from '../shared/dates';
-import { shortName, type Member } from '../users/members';
+import { shortName, type Member, type Preferences } from '../users/members';
 import { HttpError } from '../../shared/mockServer';
 import { initialAccounts } from './data/accounts';
 import { initialEvents } from './data/events';
@@ -12,7 +12,11 @@ import {
   initialWebhooks,
 } from './data/integrations';
 import { initialInvoices } from './data/invoices';
-import { initialMembers } from './data/members';
+import {
+  initialMembers,
+  initialRoleScreens,
+  type MemberRecord,
+} from './data/members';
 import { initialSettings } from './data/settings';
 import { initialAssignmentRules, initialTickets } from './data/tickets';
 import { initialViews } from './data/views';
@@ -31,6 +35,9 @@ const firstRecords = () => ({
   lastTicketNumber: highestNumber(initialTickets),
   assignmentRules: initialAssignmentRules,
   members: initialMembers,
+  roleScreens: initialRoleScreens,
+  /** By email. Someone who never changed theirs isn't here. */
+  preferences: {} as Record<string, Preferences>,
   events: initialEvents,
   apiKeys: initialApiKeys,
   integrations: initialIntegrations,
@@ -39,6 +46,8 @@ const firstRecords = () => ({
   lastWebhookNumber: initialWebhooks.length,
   deliveries: initialDeliveries,
   settings: initialSettings,
+  /** For how many months events are kept. */
+  auditRetention: 24,
   views: initialViews,
   /** Who is signed in. */
   userEmail: initialMembers[0]!.email as string | null,
@@ -69,8 +78,16 @@ export function ofAccount<Row extends { accountId?: string }>(
   return accountId ? rows.filter((row) => row.accountId === accountId) : rows;
 }
 
-export const currentUser = () =>
-  db.members.find(({ email }) => email === db.userEmail) ?? null;
+/** Adds what the role of a member opens. */
+export const withScreens = (member: MemberRecord): Member => ({
+  ...member,
+  screens: db.roleScreens[member.role],
+});
+
+export function currentUser() {
+  const member = db.members.find(({ email }) => email === db.userEmail);
+  return member ? withScreens(member) : null;
+}
 
 /** Adds what the person did to the audit log. */
 export function logEvent(

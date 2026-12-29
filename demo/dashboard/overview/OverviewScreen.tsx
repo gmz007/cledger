@@ -1,7 +1,8 @@
 import { useQueries } from '@tanstack/react-query';
-import { PageHeader, Panel, Table, type TableColumn } from 'cledger';
+import { Badge, PageHeader, Panel, Table, type TableColumn } from 'cledger';
 import {
   isPaying,
+  statusColors,
   totalRevenue,
   totalSeats,
   yearlyRevenue,
@@ -65,7 +66,11 @@ export function OverviewScreen({ user }: { user: Member }) {
     .filter(({ status }) => status === 'Renewal due')
     .sort((a, b) => a.renews.localeCompare(b.renews));
 
-  const columns: TableColumn<Account>[] = [
+  const topAccounts = [...paying]
+    .sort((a, b) => yearlyRevenue(b) - yearlyRevenue(a))
+    .slice(0, 5);
+
+  const accountColumns: TableColumn<Account>[] = [
     {
       key: 'name',
       title: 'Account',
@@ -81,6 +86,9 @@ export function OverviewScreen({ user }: { user: Member }) {
       mono: true,
       render: (account) => formatShortMoney(yearlyRevenue(account)),
     },
+  ];
+  const renewalColumns: TableColumn<Account>[] = [
+    ...accountColumns,
     {
       key: 'renews',
       title: 'Renews',
@@ -93,6 +101,25 @@ export function OverviewScreen({ user }: { user: Member }) {
       key: 'risk',
       title: 'What is in the way',
       render: ({ id }) => risksOf(id, openTickets, overdue),
+    },
+  ];
+
+  const topAccountColumns: TableColumn<Account>[] = [
+    ...accountColumns,
+    { key: 'plan', title: 'Plan', width: 116 },
+    {
+      key: 'seats',
+      title: 'Seats',
+      width: 92,
+      mono: true,
+      render: ({ seats }) => formatCount(seats),
+    },
+    {
+      key: 'status',
+      title: 'Status',
+      render: ({ status }) => (
+        <Badge status={statusColors[status]}>{status}</Badge>
+      ),
     },
   ];
 
@@ -175,11 +202,29 @@ export function OverviewScreen({ user }: { user: Member }) {
       >
         <Table
           label="Renewals at risk"
-          columns={columns}
+          columns={renewalColumns}
           data={renewals}
           loading={isLoading}
           rowKey={({ id }) => id}
           empty="No renewals at risk. Accounts whose renewal is due appear here."
+        />
+      </Panel>
+      <Panel
+        title="Top accounts"
+        extra={
+          !isLoading &&
+          canOpen(user, 'accounts') && (
+            <a href={hrefOf('accounts')}>View all {accounts.length}</a>
+          )
+        }
+        flush
+      >
+        <Table
+          label="Top accounts"
+          columns={topAccountColumns}
+          data={topAccounts}
+          loading={isLoading}
+          rowKey={({ id }) => id}
         />
       </Panel>
     </>

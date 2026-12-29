@@ -2,13 +2,19 @@ import { useState } from 'react';
 import { Button, Field, Input, Modal, Select, useToast } from 'cledger';
 import { inviteMember } from '../api/api';
 import { fieldError, useChange } from '../api/useChange';
-import { roleOptions, roles, type Role } from './members';
+import {
+  describeScreens,
+  roleOptions,
+  type Role,
+  type RoleScreens,
+} from './members';
 
 export function InviteMemberModal(props: {
+  roles: RoleScreens;
   onClose: () => void;
   onInvited: () => void;
 }) {
-  const { onClose, onInvited } = props;
+  const { roles, onClose, onInvited } = props;
   const [name, setName] = useState('');
   const [emailName, setEmailName] = useState('');
   const [job, setJob] = useState('');
@@ -88,7 +94,7 @@ export function InviteMemberModal(props: {
               onChange={(event) => setJob(event.target.value)}
             />
           </Field>
-          <Field label="Role" help={roles[role].purpose}>
+          <Field label="Role" help={describeScreens(roles[role])}>
             <Select options={roleOptions} value={role} onChange={setRole} />
           </Field>
         </div>

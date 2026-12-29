@@ -1,6 +1,25 @@
-import type { Member } from '../../users/members';
+import { restrictedScreens } from '../../screens';
+import type { Member, Preferences, RoleScreens } from '../../users/members';
 
-export const initialMembers: Member[] = [
+/** A member as it is stored. The screens come from the role. */
+export type MemberRecord = Omit<Member, 'screens'>;
+
+export const initialRoleScreens: RoleScreens = {
+  Administrator: restrictedScreens,
+  Finance: ['overview', 'accounts', 'billing', 'usage'],
+  Support: ['overview', 'accounts', 'usage', 'support'],
+  Engineering: ['overview', 'usage', 'support', 'audit'],
+};
+
+/** What everyone in the example has as a password. */
+export const examplePassword = 'bridge-2016';
+
+export const initialPreferences: Preferences = {
+  startScreen: 'overview',
+  emails: ['ticket-assigned', 'renewal-due'],
+};
+
+export const initialMembers: MemberRecord[] = [
   {
     name: 'Alice Whitfield',
     email: 'a.whitfield@meridian.example',

@@ -4,7 +4,7 @@ import { saveWebhook } from '../api/api';
 import { fieldError, useChange } from '../api/useChange';
 import { eventNames } from '../audit/events';
 import { looksLikeAddress } from '../settings/singleSignOn';
-import { CheckboxList } from './CheckboxList';
+import { CheckboxList } from '../shared/CheckboxList';
 import { webhookEvents, type Webhook } from './webhooks';
 
 const eventOptions = webhookEvents.map((event) => ({

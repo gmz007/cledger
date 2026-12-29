@@ -26,6 +26,11 @@ export type ScreenId = keyof typeof screens;
 
 export const adminScreens: ScreenId[] = ['users', 'audit', 'settings'];
 
+/** The screens that depend on the role. Everyone can read the story. */
+export const restrictedScreens = (Object.keys(screens) as ScreenId[]).filter(
+  (id) => id !== 'about',
+);
+
 export const isScreen = (id: string): id is ScreenId =>
   Object.hasOwn(screens, id);
 

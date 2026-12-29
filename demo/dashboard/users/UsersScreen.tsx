@@ -13,16 +13,17 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { membersQuery, updateMember } from '../api/api';
+import { membersQuery, rolesQuery, updateMember } from '../api/api';
 import { useChange } from '../api/useChange';
 import { countOf } from '../shared/format';
 import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import { InviteMemberModal } from './InviteMemberModal';
+import { ManageRolesModal } from './ManageRolesModal';
 import {
+  describeScreens,
   roleNames,
   roleOptions,
-  roles,
   type Member,
   type MemberChanges,
 } from './members';
@@ -36,12 +37,13 @@ const statusColors = {
 const noFilters = { query: '', role: 'all', status: 'all' };
 
 export function UsersScreen({ user }: { user: Member }) {
-  const queries = useQueries({ queries: [membersQuery] });
+  const queries = useQueries({ queries: [membersQuery, rolesQuery] });
   const { isLoading, failed } = stateOf(queries);
-  const [{ data: members = [] }] = queries;
+  const [{ data: members = [] }, { data: roles }] = queries;
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
   const [inviting, setInviting] = useState(false);
+  const [managingRoles, setManagingRoles] = useState(false);
   const toast = useToast();
 
   const shown = members.filter((member) => matches(member, filters));
@@ -142,9 +144,18 @@ export function UsersScreen({ user }: { user: Member }) {
             : `${countOf(members.length, 'member')} · ${countOf(roleNames.length, 'role')}`
         }
         actions={
-          <Button variant="primary" onClick={() => setInviting(true)}>
-            Invite member
-          </Button>
+          <>
+            <Button disabled={!roles} onClick={() => setManagingRoles(true)}>
+              Manage roles
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!roles}
+              onClick={() => setInviting(true)}
+            >
+              Invite member
+            </Button>
+          </>
         }
       />
       <LoadingTiles
@@ -152,7 +163,7 @@ export function UsersScreen({ user }: { user: Member }) {
         items={roleNames.map((role) => ({
           label: role,
           value: members.filter((member) => member.role === role).length,
-          detail: roles[role].purpose,
+          detail: roles && describeScreens(roles[role]),
         }))}
       />
       <Panel flush>
@@ -204,8 +215,15 @@ export function UsersScreen({ user }: { user: Member }) {
         />
       </Panel>
 
-      {inviting && (
+      {managingRoles && roles && (
+        <ManageRolesModal
+          saved={roles}
+          onClose={() => setManagingRoles(false)}
+        />
+      )}
+      {inviting && roles && (
         <InviteMemberModal
+          roles={roles}
           onClose={() => setInviting(false)}
           onInvited={() => {
             // Shows the new member, who is first in the list.

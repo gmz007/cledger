@@ -38,7 +38,15 @@ import type {
   TicketChanges,
 } from '../support/tickets';
 import type { DailyCalls } from '../usage/usage';
-import type { Member, MemberChanges, NewMember } from '../users/members';
+import type { ScreenId } from '../screens';
+import type {
+  Member,
+  MemberChanges,
+  NewMember,
+  Preferences,
+  Profile,
+  RoleScreens,
+} from '../users/members';
 import type { ListId, NewSavedView, SavedView } from '../views/views';
 
 const request = createClient(server);
@@ -70,7 +78,11 @@ export const ticketsQuery = (accountId?: string) =>
   load<Ticket[]>(`/tickets${ofAccount(accountId)}`);
 export const eventsQuery = (accountId?: string) =>
   load<AuditEvent[]>(`/events${ofAccount(accountId)}`);
+export const auditRetentionQuery = load<{ months: number }>('/audit-retention');
 export const membersQuery = load<Member[]>('/members');
+export const rolesQuery = load<RoleScreens>('/roles');
+/** Of the person who is signed in. */
+export const preferencesQuery = load<Preferences>('/me/preferences');
 export const viewsQuery = (list: ListId) =>
   load<SavedView[]>(`/views?list=${list}`);
 export const settingsQuery = load<Settings>('/settings');
@@ -85,9 +97,14 @@ export const rateLimitQuery = load<RateLimit>('/rate-limit');
 
 // What can be changed. Pass these to useChange.
 
-export const signIn = (email: string) => request('POST', '/session', { email });
+/** Without a password, signs in through the identity provider or a link. */
+export const signIn = (input: { email: string; password?: string }) =>
+  request<{ startScreen: ScreenId }>('POST', '/session', input);
 
 export const signOut = () => request('DELETE', '/session');
+
+export const resetPassword = (email: string) =>
+  request('POST', '/password-resets', { email });
 
 export const requestAccess = (screen: string) =>
   request('POST', '/access-requests', { screen });
@@ -148,6 +165,18 @@ export const updateMember = (input: {
     `/members/${encodeURIComponent(input.member.email)}`,
     input.changes,
   );
+
+export const saveRoles = (roles: RoleScreens) =>
+  request('PUT', '/roles', roles);
+
+export const saveProfile = (profile: Profile) =>
+  request('PATCH', '/me', profile);
+
+export const savePreferences = (preferences: Preferences) =>
+  request('PUT', '/me/preferences', preferences);
+
+export const saveAuditRetention = (months: number) =>
+  request('PUT', '/audit-retention', { months });
 
 export const saveSettings = (settings: Settings) =>
   request('PUT', '/settings', settings);
