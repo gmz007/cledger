@@ -11,27 +11,33 @@ import { ApiError } from '../../shared/apiClient';
 export function useChange<Input = void, Result = void>(
   send: (input: Input) => Promise<Result>,
   onDone?: (result: Result, input: Input) => void,
+  /** For a change that was sent from something that is gone, such as a toast. */
+  { offersRetry = false } = {},
 ) {
   const queryClient = useQueryClient();
   const toast = useToast();
 
-  return useMutation({
+  const change = useMutation({
     mutationFn: (input: Input) => send(input),
     onSuccess: async (result, input) => {
       // Everything, as a change also adds to the audit log and to some totals.
       await queryClient.invalidateQueries();
       onDone?.(result, input);
     },
-    onError: (error) => {
+    onError: (error, input) => {
       // The form shows what is wrong with a field.
       if (fieldError(error)) return;
       toast.show({
         status: 'error',
         title: 'The change wasn’t saved',
         description: `${error.message} Nothing was changed.`,
+        actions: offersRetry
+          ? [{ label: 'Try again', onClick: () => change.mutate(input) }]
+          : [],
       });
     },
   });
+  return change;
 }
 
 /** The same by the name of the field, for a form with more than a few. */
