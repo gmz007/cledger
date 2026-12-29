@@ -67,13 +67,12 @@ export function FileUploadPage() {
           rows={[
             {
               name: 'value',
-              required: true,
               type: 'File[]',
-              description: 'The chosen files.',
+              description:
+                'The chosen files. Leave it out to let the control keep them itself.',
             },
             {
               name: 'onChange',
-              required: true,
               type: '(files) => void',
               description: 'Runs when files are added or removed.',
             },

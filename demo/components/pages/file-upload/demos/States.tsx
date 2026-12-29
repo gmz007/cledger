@@ -14,7 +14,7 @@ export function States() {
         <FileUpload value={files} onChange={setFiles} />
       </Field>
       <Field label="Tax certificate" help="Only owners can change this.">
-        <FileUpload disabled value={[]} onChange={() => {}} />
+        <FileUpload disabled />
       </Field>
     </>
   );

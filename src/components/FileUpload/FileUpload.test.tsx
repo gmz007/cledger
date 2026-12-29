@@ -181,6 +181,61 @@ test('gives a form every file, and a ref to the input', async () => {
   await expect.poll(sent).toEqual(['b.pdf']);
 });
 
+test('keeps the files itself without a value, until the form is reset', async () => {
+  const screen = await render(
+    <form data-testid="form">
+      <FileUpload aria-label="Invoices" name="invoices" accept=".pdf" />
+      <button type="reset">Reset</button>
+    </form>,
+  );
+  const form = screen.getByTestId('form').element() as HTMLFormElement;
+  const input = screen.getByLabelText('Invoices', { exact: true });
+  await userEvent.upload(input, pdf('a.pdf'));
+  await expect.element(screen.getByText('a.pdf')).toBeVisible();
+  drag('drop', input.element(), [new File(['x'], 'notes.txt')]);
+  await expect.element(screen.getByText(/^notes.txt is not/)).toBeVisible();
+
+  await screen.getByRole('button', { name: 'Reset' }).click();
+
+  await expect.element(screen.getByText('a.pdf')).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByText(/^notes.txt is not/))
+    .not.toBeInTheDocument();
+  expect((new FormData(form).get('invoices') as File).name).toBe('');
+});
+
+test('still sends the files of the app after the form is reset', async () => {
+  const screen = await render(
+    <form data-testid="form">
+      <Invoices name="invoices" initial={[pdf('a.pdf')]} />
+      <button type="reset">Reset</button>
+    </form>,
+  );
+  const form = screen.getByTestId('form').element() as HTMLFormElement;
+  const reset = new Promise((resolve) =>
+    form.addEventListener('reset', resolve),
+  );
+
+  await screen.getByRole('button', { name: 'Reset' }).click();
+  await reset;
+
+  await expect.element(screen.getByText('a.pdf')).toBeVisible();
+  await expect
+    .poll(() => (new FormData(form).get('invoices') as File).name)
+    .toBe('a.pdf');
+});
+
+test('renders without DataTransfer, as in jsdom', async () => {
+  vi.stubGlobal('DataTransfer', undefined);
+  try {
+    const screen = await render(<Invoices initial={[pdf('a.pdf')]} />);
+    await expect.element(screen.getByText('a.pdf')).toBeVisible();
+    await screen.unmount();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 test('shows how each upload is going', async () => {
   const sending = pdf('sending.pdf');
   const failed = pdf('failed.pdf');

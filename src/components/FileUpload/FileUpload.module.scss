@@ -23,7 +23,11 @@
 
 .choose {
   color: var(--cl-accent);
-  font-weight: 500;
+
+  .area:hover:not(:has(:disabled)) & {
+    color: var(--cl-accent-active);
+    text-decoration: underline;
+  }
 }
 
 .input {

@@ -1,5 +1,6 @@
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -12,6 +13,7 @@ import {
 import { Field } from '@base-ui/react/field';
 import { classNames } from '../classNames.js';
 import { ErrorText } from '../ErrorText/ErrorText.js';
+import { useFormReset } from '../useFormReset.js';
 import { FileRow } from './FileRow.js';
 import { sortFiles } from './sortFiles.js';
 import styles from './FileUpload.module.scss';
@@ -27,9 +29,9 @@ export interface FileUploadProps extends Omit<
   ComponentPropsWithoutRef<'input'>,
   'type' | 'value' | 'defaultValue' | 'onChange' | 'children'
 > {
-  /** The chosen files. */
-  value: File[];
-  onChange: (files: File[]) => void;
+  /** The chosen files. Leave it out to let the control keep them itself. */
+  value?: File[];
+  onChange?: (files: File[]) => void;
   /** The largest file to accept, in bytes. */
   maxSize?: number;
   /** How the upload of a file is going. The app does the uploading. */
@@ -53,6 +55,8 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     ref,
   ) {
     const input = useRef<HTMLInputElement>(null);
+    const [ownFiles, setOwnFiles] = useState<File[]>([]);
+    const files = value ?? ownFiles;
     const [isDragging, setIsDragging] = useState(false);
     const [problems, setProblems] = useState<string[]>([]);
     useImperativeHandle(ref, () => input.current!);
@@ -60,26 +64,45 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     // The browser's input only knows the files picked last. Give it all of them,
     // for the surrounding form and for screen readers.
     useEffect(() => {
+      // jsdom has no DataTransfer.
+      if (typeof DataTransfer === 'undefined') return;
       const transfer = new DataTransfer();
-      for (const file of value) transfer.items.add(file);
+      for (const file of files) transfer.items.add(file);
       input.current!.files = transfer.files;
     });
 
-    function addFiles(files: File[]) {
-      const { accepted, problems } = sortFiles(files, {
+    useFormReset(
+      input,
+      useCallback(() => {
+        // The browser empties the input after this event. Rendering after that
+        // fills it again if the app keeps the files.
+        setTimeout(() => {
+          setOwnFiles([]);
+          setProblems([]);
+        });
+      }, []),
+    );
+
+    function changeFiles(next: File[]) {
+      setOwnFiles(next);
+      onChange?.(next);
+    }
+
+    function addFiles(added: File[]) {
+      const { accepted, problems } = sortFiles(added, {
         accept,
         maxSize,
         multiple,
       });
       setProblems(problems);
       if (accepted.length > 0) {
-        onChange(multiple ? [...value, ...accepted] : accepted);
+        changeFiles(multiple ? [...files, ...accepted] : accepted);
       }
     }
 
     function removeFile(removed: File) {
       setProblems([]);
-      onChange(value.filter((file) => file !== removed));
+      changeFiles(files.filter((file) => file !== removed));
       // The button that was pressed goes away, and would take the focus with it.
       input.current!.focus();
     }
@@ -129,7 +152,7 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
             <span className={styles.choose}>
               {multiple
                 ? 'Choose files'
-                : value.length > 0
+                : files.length > 0
                   ? 'Choose another file'
                   : 'Choose a file'}
             </span>
@@ -143,9 +166,9 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
             </span>
           ))}
         </ErrorText>
-        {value.length > 0 && (
+        {files.length > 0 && (
           <ul className={styles.files}>
-            {value.map((file, index) => (
+            {files.map((file, index) => (
               <FileRow
                 key={index}
                 file={file}
