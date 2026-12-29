@@ -1,0 +1,162 @@
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentPropsWithoutRef,
+  type DragEvent,
+  type ReactNode,
+} from 'react';
+import { Field } from '@base-ui/react/field';
+import { classNames } from '../classNames.js';
+import { ErrorText } from '../ErrorText/ErrorText.js';
+import { FileRow } from './FileRow.js';
+import { sortFiles } from './sortFiles.js';
+import styles from './FileUpload.module.scss';
+
+export interface UploadState {
+  /** The percentage that is sent. Leave it out once the upload has ended. */
+  progress?: number;
+  /** Why the upload failed. */
+  error?: ReactNode;
+}
+
+export interface FileUploadProps extends Omit<
+  ComponentPropsWithoutRef<'input'>,
+  'type' | 'value' | 'defaultValue' | 'onChange' | 'children'
+> {
+  /** The chosen files. */
+  value: File[];
+  onChange: (files: File[]) => void;
+  /** The largest file to accept, in bytes. */
+  maxSize?: number;
+  /** How the upload of a file is going. The app does the uploading. */
+  uploadState?: (file: File) => UploadState | undefined;
+}
+
+export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
+  function FileUpload(
+    {
+      value,
+      onChange,
+      accept,
+      maxSize,
+      multiple = false,
+      disabled,
+      uploadState,
+      className,
+      style,
+      ...props
+    },
+    ref,
+  ) {
+    const input = useRef<HTMLInputElement>(null);
+    const [isDragging, setIsDragging] = useState(false);
+    const [problems, setProblems] = useState<string[]>([]);
+    useImperativeHandle(ref, () => input.current!);
+
+    // The browser's input only knows the files picked last. Give it all of them,
+    // for the surrounding form and for screen readers.
+    useEffect(() => {
+      const transfer = new DataTransfer();
+      for (const file of value) transfer.items.add(file);
+      input.current!.files = transfer.files;
+    });
+
+    function addFiles(files: File[]) {
+      const { accepted, problems } = sortFiles(files, {
+        accept,
+        maxSize,
+        multiple,
+      });
+      setProblems(problems);
+      if (accepted.length > 0) {
+        onChange(multiple ? [...value, ...accepted] : accepted);
+      }
+    }
+
+    function removeFile(removed: File) {
+      setProblems([]);
+      onChange(value.filter((file) => file !== removed));
+      // The button that was pressed goes away, and would take the focus with it.
+      input.current!.focus();
+    }
+
+    function dragOver(event: DragEvent) {
+      if (!event.dataTransfer.types.includes('Files')) return;
+      // Without this, the browser would leave the page to open the file.
+      event.preventDefault();
+      // A surrounding fieldset can disable the input as well.
+      const isDisabled = input.current!.matches(':disabled');
+      event.dataTransfer.dropEffect = isDisabled ? 'none' : 'copy';
+      setIsDragging(!isDisabled);
+    }
+
+    function drop(event: DragEvent) {
+      if (!event.dataTransfer.types.includes('Files')) return;
+      event.preventDefault();
+      setIsDragging(false);
+      if (input.current!.matches(':disabled')) return;
+      addFiles([...event.dataTransfer.files]);
+    }
+
+    return (
+      <div className={classNames(styles.root, className)} style={style}>
+        <div
+          className={classNames(styles.area, isDragging && styles.dragging)}
+          onDragOver={dragOver}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={drop}
+        >
+          {/* Lies over the text, unseen, so that the whole area opens it. */}
+          <Field.Control
+            ref={input}
+            type="file"
+            className={styles.input}
+            accept={accept}
+            multiple={multiple}
+            disabled={disabled}
+            // Hides the browser's own tooltip, which repeats the file names.
+            title=""
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              addFiles([...(event.target.files ?? [])])
+            }
+            {...props}
+          />
+          <span aria-hidden="true">
+            <span className={styles.choose}>
+              {multiple
+                ? 'Choose files'
+                : value.length > 0
+                  ? 'Choose another file'
+                  : 'Choose a file'}
+            </span>
+            {multiple ? ' or drop them here' : ' or drop it here'}
+          </span>
+        </div>
+        <ErrorText>
+          {problems.map((problem, index) => (
+            <span key={index} className={styles.problem}>
+              {problem}
+            </span>
+          ))}
+        </ErrorText>
+        {value.length > 0 && (
+          <ul className={styles.files}>
+            {value.map((file, index) => (
+              <FileRow
+                key={index}
+                file={file}
+                {...uploadState?.(file)}
+                disabled={disabled}
+                onRemove={() => removeFile(file)}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  },
+);

@@ -8,6 +8,7 @@ import { ButtonPage } from './pages/button/ButtonPage';
 import { TextareaPage } from './pages/textarea/TextareaPage';
 import { CheckboxPage } from './pages/checkbox/CheckboxPage';
 import { SwitchPage } from './pages/switch/SwitchPage';
+import { FileUploadPage } from './pages/file-upload/FileUploadPage';
 import { DropdownMenuPage } from './pages/dropdown-menu/DropdownMenuPage';
 import { ConfirmDialogPage } from './pages/confirm-dialog/ConfirmDialogPage';
 import { DrawerPage } from './pages/drawer/DrawerPage';
@@ -89,6 +90,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Switch',
         summary: 'Turns a setting on or off.',
         page: { path: '/components/switch', component: SwitchPage },
+      },
+      {
+        name: 'File upload',
+        summary: 'Attaches files, by choosing or dropping them.',
+        page: { path: '/components/file-upload', component: FileUploadPage },
       },
     ],
   },
