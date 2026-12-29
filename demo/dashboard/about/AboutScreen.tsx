@@ -1,13 +1,42 @@
-import { PageHeader, Panel, StatTiles, Table } from 'cledger';
+import { useState } from 'react';
+import { useQueries } from '@tanstack/react-query';
+import { PageHeader, Panel, RadioGroup, Table } from 'cledger';
+import {
+  getConnection,
+  setConnection,
+  type Connection,
+} from '../../shared/mockServer';
 import { planNames, plans, totalSeats } from '../accounts/accounts';
+import { accountsQuery, membersQuery } from '../api/api';
 import { hrefOf } from '../screens';
 import { formatCount, formatMoney } from '../shared/format';
+import { LoadingTiles, stateOf } from '../shared/loading';
 import { overagePrice } from '../usage/usage';
-import type { Workspace } from '../workspace';
+
+const connectionOptions = [
+  {
+    value: 'normal',
+    label: 'As usual',
+    help: 'Loading and saving take about half a second.',
+  },
+  {
+    value: 'slow',
+    label: 'Slowly',
+    help: 'Every request takes three seconds, to see screens load.',
+  },
+  {
+    value: 'failing',
+    label: 'Not at all',
+    help: 'Every request fails. Screens keep what they loaded before.',
+  },
+] as const;
 
 /** The story behind the example, and a tour of it. */
-export function AboutScreen({ workspace }: { workspace: Workspace }) {
-  const { accounts, members } = workspace;
+export function AboutScreen() {
+  const queries = useQueries({ queries: [accountsQuery, membersQuery] });
+  const { isLoading } = stateOf(queries);
+  const [{ data: accounts }, { data: members }] = queries;
+  const [connection, chooseConnection] = useState<Connection>(getConnection);
 
   return (
     <>
@@ -15,11 +44,15 @@ export function AboutScreen({ workspace }: { workspace: Workspace }) {
         title="About Meridian"
         description="The company behind this example. It isn’t real, and neither are its customers."
       />
-      <StatTiles
+      <LoadingTiles
+        isLoading={isLoading}
         items={[
-          { label: 'Customers', value: accounts.length },
-          { label: 'Seats', value: formatCount(totalSeats(accounts)) },
-          { label: 'People', value: members.length },
+          { label: 'Customers', value: accounts?.length ?? '—' },
+          {
+            label: 'Seats',
+            value: accounts ? formatCount(totalSeats(accounts)) : '—',
+          },
+          { label: 'People', value: members?.length ?? '—' },
           { label: 'First customer', value: '2017' },
         ]}
       />
@@ -100,7 +133,7 @@ export function AboutScreen({ workspace }: { workspace: Workspace }) {
           data={planNames.map((plan) => ({
             plan,
             ...plans[plan],
-            customers: accounts.filter((account) => account.plan === plan)
+            customers: accounts?.filter((account) => account.plan === plan)
               .length,
           }))}
           rowKey={({ plan }) => plan}
@@ -170,6 +203,23 @@ export function AboutScreen({ workspace }: { workspace: Workspace }) {
           </ul>
         </Panel>
       </div>
+      <Panel title="How requests go">
+        <div className="stack">
+          <p>
+            Every screen loads and saves through an API, with a backend that
+            runs in this page. Choose how it answers.
+          </p>
+          <RadioGroup
+            aria-label="How requests go"
+            options={connectionOptions}
+            value={connection}
+            onChange={(next) => {
+              setConnection(next);
+              chooseConnection(next);
+            }}
+          />
+        </div>
+      </Panel>
     </>
   );
 }

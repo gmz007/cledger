@@ -1,24 +1,18 @@
 import { useState } from 'react';
-import { Button, Field, Input, Modal, Select } from 'cledger';
-import { addDays, today } from '../shared/dates';
+import { Button, Field, Input, Modal, Select, useToast } from 'cledger';
+import { addAccount } from '../api/api';
+import { useChange } from '../api/useChange';
 import { formatMoney } from '../shared/format';
 import { toOptions } from '../shared/toOptions';
-import {
-  planOptions,
-  yearlyRevenue,
-  type Account,
-  type Plan,
-} from './accounts';
+import { planOptions, yearlyRevenue, type Plan } from './accounts';
 
 export function AddAccountModal(props: {
-  /** The ID of the new account. */
-  id: string;
   owners: string[];
   defaultOwner: string;
   onClose: () => void;
-  onAdd: (account: Account) => void;
+  onAdded: () => void;
 }) {
-  const { id, owners, defaultOwner, onClose, onAdd } = props;
+  const { owners, defaultOwner, onClose, onAdded } = props;
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
   const [location, setLocation] = useState('');
@@ -26,6 +20,11 @@ export function AddAccountModal(props: {
   const [owner, setOwner] = useState(defaultOwner);
   const [plan, setPlan] = useState<Plan>('Standard');
   const [showErrors, setShowErrors] = useState(false);
+
+  const toast = useToast();
+  const add = useChange(addAccount, (account) =>
+    toast.show({ status: 'success', title: `${account.name} added` }),
+  );
 
   const nameError = name.trim() === '' && 'Enter the name of the account.';
   const seatsError =
@@ -40,7 +39,12 @@ export function AddAccountModal(props: {
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="add-account" variant="primary">
+          <Button
+            type="submit"
+            form="add-account"
+            variant="primary"
+            loading={add.isPending}
+          >
             Add account
           </Button>
         </>
@@ -54,22 +58,17 @@ export function AddAccountModal(props: {
             setShowErrors(true);
             return;
           }
-          onAdd({
-            id,
-            name: name.trim(),
-            about: '',
-            location: location.trim(),
-            contact: contact.trim(),
-            owner,
-            plan,
-            seats: Number(seats),
-            since: today,
-            renews: addDays(today, 365),
-            status: 'Onboarding',
-            paymentMethod: 'Bank transfer',
-            apiCalls: 0,
-            storage: 0,
-          });
+          add.mutate(
+            {
+              name: name.trim(),
+              contact: contact.trim(),
+              location: location.trim(),
+              owner,
+              plan,
+              seats: Number(seats),
+            },
+            { onSuccess: onAdded },
+          );
         }}
       >
         <Field label="Name" required error={showErrors && nameError}>

@@ -1,4 +1,5 @@
 import { formatTime } from '../shared/dates';
+import { LoadingLine } from '../shared/loading';
 import { eventNames, type AuditEvent } from './events';
 
 /** Events in words, for people who don't need the whole audit log. */
@@ -16,6 +17,23 @@ export function ActivityList({ events }: { events: AuditEvent[] }) {
           <span>
             {actor} · {formatTime(time)}
           </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function LoadingActivity({ count }: { count: number }) {
+  return (
+    <ul className="activity" aria-busy="true">
+      {Array.from({ length: count }, (_, index) => (
+        <li key={index}>
+          <div>
+            <LoadingLine width={200} />
+          </div>
+          <div>
+            <LoadingLine width={140} secondary />
+          </div>
         </li>
       ))}
     </ul>

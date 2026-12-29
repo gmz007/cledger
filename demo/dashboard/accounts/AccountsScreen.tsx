@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Badge,
@@ -8,20 +9,18 @@ import {
   PageHeader,
   Panel,
   Select,
-  StatTiles,
   Table,
-  useToast,
   type TableColumn,
 } from 'cledger';
+import { accountsQuery, membersQuery } from '../api/api';
 import { hrefOf } from '../screens';
 import { formatDate } from '../shared/dates';
 import { countOf, formatCount, formatShortMoney } from '../shared/format';
+import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
-import { namesOfMembersWith, shortName } from '../users/members';
-import type { Workspace } from '../workspace';
+import { namesOfMembersWith, shortName, type Member } from '../users/members';
 import {
   isPaying,
-  nextAccountId,
   statusColors,
   totalSeats,
   yearlyRevenue,
@@ -31,7 +30,7 @@ import {
 import { AddAccountModal } from './AddAccountModal';
 import { ChangePlanModal } from './ChangePlanModal';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
-import { useAccountActions } from './useAccountActions';
+import { useAccountChange } from './useAccountChange';
 
 const statuses = Object.keys(statusColors) as AccountStatus[];
 
@@ -47,10 +46,12 @@ type OpenDialog =
   | { kind: 'plan'; accounts: Account[] }
   | { kind: 'delete'; account: Account };
 
-export function AccountsScreen({ workspace }: { workspace: Workspace }) {
-  const { accounts, setAccounts, tickets, members, events, logEvent } =
-    workspace;
-  const actions = useAccountActions(workspace);
+export function AccountsScreen({ user }: { user: Member }) {
+  const queries = useQueries({ queries: [accountsQuery, membersQuery] });
+  const { isLoading, failed } = stateOf(queries);
+  const [{ data: accounts = [] }, { data: members = [] }] = queries;
+  const change = useAccountChange();
+  const running = change.isPending ? change.variables : null;
   const people = namesOfMembersWith('accounts', members);
   // Someone who left may still have accounts.
   const owners = [
@@ -60,7 +61,6 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
-  const toast = useToast();
 
   const shown = accounts.filter((account) => matches(account, filters));
   // Only rows that match, so that an action can't reach one that is hidden.
@@ -128,7 +128,11 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
         <DropdownMenu
           align="end"
           trigger={
-            <Button variant="text" aria-label={`Actions for ${account.name}`}>
+            <Button
+              variant="text"
+              aria-label={`Actions for ${account.name}`}
+              loading={running?.accountIds.includes(account.id)}
+            >
               ⋯
             </Button>
           }
@@ -140,11 +144,19 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
             account.status === 'Suspended'
               ? {
                   label: 'Reactivate',
-                  onClick: () => actions.reactivate(account),
+                  onClick: () =>
+                    change.mutate({
+                      type: 'reactivate',
+                      accountIds: [account.id],
+                    }),
                 }
               : {
                   label: 'Suspend',
-                  onClick: () => actions.suspend([account]),
+                  onClick: () =>
+                    change.mutate({
+                      type: 'suspend',
+                      accountIds: [account.id],
+                    }),
                 },
             { type: 'divider' },
             {
@@ -158,18 +170,29 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
     },
   ];
 
+  if (failed.length > 0) return <LoadFailed title="Accounts" failed={failed} />;
+
   return (
     <>
       <PageHeader
         title="Accounts"
-        description={`${countOf(accounts.length, 'account')} · ${countOf(totalSeats(accounts), 'seat')}`}
+        description={
+          isLoading
+            ? 'Loading…'
+            : `${countOf(accounts.length, 'account')} · ${countOf(totalSeats(accounts), 'seat')}`
+        }
         actions={
-          <Button variant="primary" onClick={() => setDialog({ kind: 'add' })}>
+          <Button
+            variant="primary"
+            disabled={isLoading}
+            onClick={() => setDialog({ kind: 'add' })}
+          >
             Add account
           </Button>
         }
       />
-      <StatTiles
+      <LoadingTiles
+        isLoading={isLoading}
         items={statuses.map((status) => ({
           label: status,
           value: accounts.filter((account) => account.status === status).length,
@@ -204,6 +227,7 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
           label="Accounts"
           columns={columns}
           data={shown}
+          loading={isLoading}
           rowKey={(account) => account.id}
           pageSize={10}
           page={page}
@@ -213,10 +237,19 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
           selectionActions={
             <>
               <DropdownMenu
-                trigger={<Button variant="text">Reassign owner&ensp;▾</Button>}
+                trigger={
+                  <Button variant="text" loading={running?.type === 'reassign'}>
+                    Reassign owner&ensp;▾
+                  </Button>
+                }
                 items={people.map((owner) => ({
                   label: owner,
-                  onClick: () => actions.reassign(selected, owner),
+                  onClick: () =>
+                    change.mutate({
+                      type: 'reassign',
+                      owner,
+                      accountIds: selected.map(({ id }) => id),
+                    }),
                 }))}
               />
               <Button
@@ -228,7 +261,12 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
               <Button
                 variant="text"
                 disabled={!selected.some(isPaying)}
-                onClick={() => actions.suspend(selected.filter(isPaying))}
+                onClick={() =>
+                  change.mutate({
+                    type: 'suspend',
+                    accountIds: selected.filter(isPaying).map(({ id }) => id),
+                  })
+                }
               >
                 Suspend
               </Button>
@@ -258,40 +296,21 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
 
       {dialog?.kind === 'add' && (
         <AddAccountModal
-          id={nextAccountId(accounts, events)}
           owners={people}
-          defaultOwner={shortName(workspace.user)}
+          defaultOwner={shortName(user)}
           onClose={closeDialog}
-          onAdd={(account) => {
-            setAccounts([account, ...accounts]);
+          onAdded={() => {
             // Shows the new account, which is first in the list.
             filterBy(noFilters);
             closeDialog();
-            logEvent('account.create', account.name, { accountId: account.id });
-            toast.show({ status: 'success', title: `${account.name} added` });
           }}
         />
       )}
       {dialog?.kind === 'plan' && (
-        <ChangePlanModal
-          accounts={dialog.accounts}
-          onClose={closeDialog}
-          onChange={(plan) => {
-            actions.changePlan(dialog.accounts, plan);
-            closeDialog();
-          }}
-        />
+        <ChangePlanModal accounts={dialog.accounts} onClose={closeDialog} />
       )}
       {dialog?.kind === 'delete' && (
-        <DeleteAccountDialog
-          account={dialog.account}
-          tickets={tickets}
-          onClose={closeDialog}
-          onDelete={() => {
-            actions.remove(dialog.account);
-            closeDialog();
-          }}
-        />
+        <DeleteAccountDialog account={dialog.account} onClose={closeDialog} />
       )}
     </>
   );

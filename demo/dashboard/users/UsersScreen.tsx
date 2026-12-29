@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Badge,
@@ -8,22 +9,22 @@ import {
   PageHeader,
   Panel,
   Select,
-  StatTiles,
   Table,
   useToast,
   type TableColumn,
 } from 'cledger';
-import type { EventCode } from '../audit/events';
+import { membersQuery, updateMember } from '../api/api';
+import { useChange } from '../api/useChange';
 import { countOf } from '../shared/format';
+import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
-import type { Workspace } from '../workspace';
 import { InviteMemberModal } from './InviteMemberModal';
 import {
   roleNames,
   roleOptions,
   roles,
-  shortName,
   type Member,
+  type MemberChanges,
 } from './members';
 
 const statusColors = {
@@ -34,8 +35,10 @@ const statusColors = {
 
 const noFilters = { query: '', role: 'all', status: 'all' };
 
-export function UsersScreen({ workspace }: { workspace: Workspace }) {
-  const { members, setMembers, user, logEvent } = workspace;
+export function UsersScreen({ user }: { user: Member }) {
+  const queries = useQueries({ queries: [membersQuery] });
+  const { isLoading, failed } = stateOf(queries);
+  const [{ data: members = [] }] = queries;
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
   const [inviting, setInviting] = useState(false);
@@ -48,23 +51,13 @@ export function UsersScreen({ workspace }: { workspace: Workspace }) {
     setPage(1);
   }
 
-  function update(
-    member: Member,
-    change: Partial<Member>,
-    event: EventCode,
-    done: string,
-  ) {
-    setMembers((all) =>
-      all.map((other) =>
-        other.email === member.email ? { ...other, ...change } : other,
-      ),
-    );
-    logEvent(
-      event,
-      change.role ? `${shortName(member)}, ${change.role}` : shortName(member),
-    );
-    toast.show({ status: 'success', title: `${member.name} ${done}` });
-  }
+  const update = useChange(updateMember, (_, { member, changes }) =>
+    toast.show({
+      status: 'success',
+      title: `${member.name} ${doneText(changes)}`,
+    }),
+  );
+  const changing = update.isPending ? update.variables.member.email : null;
 
   const columns: TableColumn<Member>[] = [
     {
@@ -105,6 +98,7 @@ export function UsersScreen({ workspace }: { workspace: Workspace }) {
               aria-label={`Actions for ${member.name}`}
               // Nobody can lock themselves out.
               disabled={member.email === user.email}
+              loading={member.email === changing}
             >
               ⋯
             </Button>
@@ -114,37 +108,20 @@ export function UsersScreen({ workspace }: { workspace: Workspace }) {
               .filter((role) => role !== member.role)
               .map((role) => ({
                 label: `Change role to ${role}`,
-                onClick: () =>
-                  update(
-                    member,
-                    { role },
-                    'member.change_role',
-                    `now has the role ${role}`,
-                  ),
+                onClick: () => update.mutate({ member, changes: { role } }),
               })),
             { type: 'divider' },
             member.status === 'Suspended'
               ? {
                   label: 'Reactivate',
                   onClick: () =>
-                    update(
-                      member,
-                      // Someone who never signed in still has the invitation.
-                      { status: member.lastActive ? 'Active' : 'Invited' },
-                      'member.reactivate',
-                      'reactivated',
-                    ),
+                    update.mutate({ member, changes: { suspended: false } }),
                 }
               : {
                   label: 'Suspend',
                   destructive: true,
                   onClick: () =>
-                    update(
-                      member,
-                      { status: 'Suspended' },
-                      'member.suspend',
-                      'suspended',
-                    ),
+                    update.mutate({ member, changes: { suspended: true } }),
                 },
           ]}
         />
@@ -152,18 +129,26 @@ export function UsersScreen({ workspace }: { workspace: Workspace }) {
     },
   ];
 
+  if (failed.length > 0)
+    return <LoadFailed title="Users & roles" failed={failed} />;
+
   return (
     <>
       <PageHeader
         title="Users & roles"
-        description={`${countOf(members.length, 'member')} · ${countOf(roleNames.length, 'role')}`}
+        description={
+          isLoading
+            ? 'Loading…'
+            : `${countOf(members.length, 'member')} · ${countOf(roleNames.length, 'role')}`
+        }
         actions={
           <Button variant="primary" onClick={() => setInviting(true)}>
             Invite member
           </Button>
         }
       />
-      <StatTiles
+      <LoadingTiles
+        isLoading={isLoading}
         items={roleNames.map((role) => ({
           label: role,
           value: members.filter((member) => member.role === role).length,
@@ -199,6 +184,7 @@ export function UsersScreen({ workspace }: { workspace: Workspace }) {
           label="Members"
           columns={columns}
           data={shown}
+          loading={isLoading}
           rowKey={({ email }) => email}
           pageSize={10}
           page={page}
@@ -220,15 +206,11 @@ export function UsersScreen({ workspace }: { workspace: Workspace }) {
 
       {inviting && (
         <InviteMemberModal
-          members={members}
           onClose={() => setInviting(false)}
-          onInvite={(member) => {
-            setMembers([member, ...members]);
+          onInvited={() => {
             // Shows the new member, who is first in the list.
             filterBy(noFilters);
             setInviting(false);
-            logEvent('member.invite', shortName(member));
-            toast.show({ status: 'success', title: `${member.name} invited` });
           }}
         />
       )}
@@ -244,4 +226,9 @@ function matches(member: Member, filters: typeof noFilters) {
     (filters.role === 'all' || filters.role === role) &&
     (filters.status === 'all' || filters.status === status)
   );
+}
+
+function doneText(changes: MemberChanges) {
+  if ('role' in changes) return `now has the role ${changes.role}`;
+  return changes.suspended ? 'suspended' : 'reactivated';
 }

@@ -31,6 +31,7 @@ export function InvoiceTable(props: {
   showAccount?: boolean;
   page?: number;
   onPageChange?: (page: number) => void;
+  loading?: boolean;
   empty?: ReactNode;
 }) {
   const { invoices, user, showAccount = true, ...table } = props;

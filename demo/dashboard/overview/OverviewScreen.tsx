@@ -1,22 +1,23 @@
-import { PageHeader, Panel, StatTiles, Table, type TableColumn } from 'cledger';
+import { useQueries } from '@tanstack/react-query';
+import { PageHeader, Panel, Table, type TableColumn } from 'cledger';
 import {
-  initialAccounts,
   isPaying,
   totalRevenue,
   totalSeats,
   yearlyRevenue,
   type Account,
 } from '../accounts/accounts';
-import { ActivityList } from '../audit/ActivityList';
+import {
+  accountsQuery,
+  eventsQuery,
+  invoicesQuery,
+  revenueQuery,
+  ticketsQuery,
+} from '../api/api';
+import { ActivityList, LoadingActivity } from '../audit/ActivityList';
 import { daysOverdue, totalAmount, type Invoice } from '../billing/invoices';
 import { hrefOf } from '../screens';
-import {
-  addMonths,
-  daysBetween,
-  formatDate,
-  monthName,
-  today,
-} from '../shared/dates';
+import { daysBetween, formatDate, monthName, today } from '../shared/dates';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
 import {
   countOf,
@@ -24,29 +25,35 @@ import {
   formatMoney,
   formatShortMoney,
 } from '../shared/format';
+import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { isBreachingSoon, type Ticket } from '../support/tickets';
-import { canOpen } from '../users/members';
-import type { Workspace } from '../workspace';
-
-const lastMonth = addMonths(`${today.slice(0, 7)}-01`, -1);
-
-/** The eleven months that are over. What happens now doesn't change them. */
-const closedMonths = Array.from({ length: 11 }, (_, index) => {
-  const month = addMonths(lastMonth, index - 10);
-  const accounts = initialAccounts.filter(
-    ({ since }) => since.slice(0, 7) <= month.slice(0, 7),
-  );
-  return { month, revenue: totalRevenue(accounts) };
-});
+import { canOpen, type Member } from '../users/members';
 
 const inShort = (month: string) => `${monthName(month)} ${month.slice(0, 4)}`;
 
-export function OverviewScreen({ workspace }: { workspace: Workspace }) {
-  const { accounts, invoices, tickets, events, user } = workspace;
+export function OverviewScreen({ user }: { user: Member }) {
+  const queries = useQueries({
+    queries: [
+      accountsQuery,
+      invoicesQuery(),
+      ticketsQuery(),
+      eventsQuery(),
+      revenueQuery,
+    ],
+  });
+  const { isLoading, failed } = stateOf(queries);
+  const [
+    { data: accounts = [] },
+    { data: invoices = [] },
+    { data: tickets = [] },
+    { data: events = [] },
+    { data: closedMonths = [] },
+  ] = queries;
 
   const paying = accounts.filter(isPaying);
   const revenue = totalRevenue(paying);
-  const growth = revenue / closedMonths.at(-1)!.revenue - 1;
+  const lastMonth = closedMonths.at(-1);
+  const growth = lastMonth ? revenue / lastMonth.revenue - 1 : 0;
   const newSeats = totalSeats(
     paying.filter(({ since }) => since.slice(0, 7) === today.slice(0, 7)),
   );
@@ -89,18 +96,25 @@ export function OverviewScreen({ workspace }: { workspace: Workspace }) {
     },
   ];
 
+  if (failed.length > 0) return <LoadFailed title="Overview" failed={failed} />;
+
   return (
     <>
       <PageHeader
         title="Overview"
-        description={`${formatDate(today)} · ${countOf(accounts.length, 'account')}`}
+        description={
+          isLoading
+            ? 'Loading…'
+            : `${formatDate(today)} · ${countOf(accounts.length, 'account')}`
+        }
       />
-      <StatTiles
+      <LoadingTiles
+        isLoading={isLoading}
         items={[
           {
             label: 'Yearly revenue',
             value: formatShortMoney(revenue),
-            detail: `${growth < 0 ? '−' : '+'}${Math.abs(growth * 100).toFixed(1)}% vs. ${monthName(lastMonth)}`,
+            detail: `${growth < 0 ? '−' : '+'}${Math.abs(growth * 100).toFixed(1)}% vs. ${lastMonth && monthName(lastMonth.month)}`,
             trend: growth < 0 ? 'bad' : 'good',
           },
           {
@@ -125,6 +139,7 @@ export function OverviewScreen({ workspace }: { workspace: Workspace }) {
       />
       <div className="main-and-side">
         <ColumnChartPanel
+          isLoading={isLoading}
           title="Yearly revenue by month"
           note={`${monthName(today)} isn’t over yet`}
           columnTitle="Month"
@@ -144,18 +159,25 @@ export function OverviewScreen({ workspace }: { workspace: Workspace }) {
           ]}
         />
         <Panel title="Recent activity">
-          <ActivityList events={news.slice(0, 4)} />
+          {isLoading ? (
+            <LoadingActivity count={4} />
+          ) : (
+            <ActivityList events={news.slice(0, 4)} />
+          )}
         </Panel>
       </div>
       <Panel
         title="Renewals at risk"
-        extra={`${formatShortMoney(totalRevenue(renewals))} a year`}
+        extra={
+          !isLoading && `${formatShortMoney(totalRevenue(renewals))} a year`
+        }
         flush
       >
         <Table
           label="Renewals at risk"
           columns={columns}
           data={renewals}
+          loading={isLoading}
           rowKey={({ id }) => id}
           empty="No renewals at risk. Accounts whose renewal is due appear here."
         />

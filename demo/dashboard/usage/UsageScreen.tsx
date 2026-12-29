@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -7,24 +8,24 @@ import {
   Panel,
   ProgressBar,
   Select,
-  StatTiles,
   Table,
   type TableColumn,
 } from 'cledger';
 import { planOptions, type Account } from '../accounts/accounts';
+import { accountsQuery, dailyCallsQuery } from '../api/api';
 import { hrefOf } from '../screens';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
+import { formatDate } from '../shared/dates';
+import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import {
   countOf,
   formatMillions,
   formatMoney,
   formatStorage,
 } from '../shared/format';
-import { canOpen } from '../users/members';
-import type { Workspace } from '../workspace';
+import { canOpen, type Member } from '../users/members';
 import {
   callQuota,
-  callsByDay,
   overage,
   quotaUsed,
   storageQuota,
@@ -33,8 +34,10 @@ import {
 
 const noFilters = { query: '', plan: 'all' };
 
-export function UsageScreen({ workspace }: { workspace: Workspace }) {
-  const { accounts, user } = workspace;
+export function UsageScreen({ user }: { user: Member }) {
+  const queries = useQueries({ queries: [accountsQuery, dailyCallsQuery] });
+  const { isLoading, failed } = stateOf(queries);
+  const [{ data: accounts = [] }, { data: days = [] }] = queries;
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
 
@@ -43,7 +46,6 @@ export function UsageScreen({ workspace }: { workspace: Workspace }) {
   const nearQuota = accounts.filter(
     (account) => quotaUsed(account) >= 0.9 && quotaUsed(account) <= 1,
   );
-  const days = callsByDay(accounts);
 
   const shown = accounts
     .filter((account) => matches(account, filters))
@@ -103,13 +105,20 @@ export function UsageScreen({ workspace }: { workspace: Workspace }) {
     },
   ];
 
+  if (failed.length > 0) return <LoadFailed title="Usage" failed={failed} />;
+
   return (
     <>
       <PageHeader
         title="Usage"
-        description={`August 2026 · ${countOf(accounts.length, 'account')} · quotas depend on the plan and seats`}
+        description={
+          isLoading
+            ? 'Loading…'
+            : `August 2026 · ${countOf(accounts.length, 'account')} · quotas depend on the plan and seats`
+        }
       />
-      <StatTiles
+      <LoadingTiles
+        isLoading={isLoading}
         items={[
           {
             label: 'API calls',
@@ -135,12 +144,14 @@ export function UsageScreen({ workspace }: { workspace: Workspace }) {
         ]}
       />
       <ColumnChartPanel
+        isLoading={isLoading}
         title="API calls per day"
         note="31 Aug isn’t over yet"
         columnTitle="Day"
         format={formatMillions}
-        columns={days.map((calls, index) => {
-          const day = `${String(index + 1).padStart(2, '0')} Aug`;
+        columns={days.map(({ date, calls }, index) => {
+          // Without the year.
+          const day = formatDate(date).slice(0, 6);
           return {
             label: day,
             // One for each week, as there is no room for all.
@@ -171,6 +182,7 @@ export function UsageScreen({ workspace }: { workspace: Workspace }) {
           density="compact"
           columns={columns}
           data={shown}
+          loading={isLoading}
           rowKey={({ id }) => id}
           pageSize={10}
           page={page}

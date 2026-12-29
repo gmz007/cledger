@@ -1,25 +1,30 @@
 import { useState } from 'react';
-import { Button, Field, Input, Modal, Select } from 'cledger';
-import { roleOptions, roles, type Member, type Role } from './members';
+import { Button, Field, Input, Modal, Select, useToast } from 'cledger';
+import { inviteMember } from '../api/api';
+import { fieldError, useChange } from '../api/useChange';
+import { roleOptions, roles, type Role } from './members';
 
 export function InviteMemberModal(props: {
-  members: Member[];
   onClose: () => void;
-  onInvite: (member: Member) => void;
+  onInvited: () => void;
 }) {
-  const { members, onClose, onInvite } = props;
+  const { onClose, onInvited } = props;
   const [name, setName] = useState('');
   const [emailName, setEmailName] = useState('');
   const [job, setJob] = useState('');
   const [role, setRole] = useState<Role>('Support');
   const [showErrors, setShowErrors] = useState(false);
 
+  const toast = useToast();
+  const invite = useChange(inviteMember, (_, member) =>
+    toast.show({ status: 'success', title: `${member.name} invited` }),
+  );
+
   const email = `${emailName.trim().toLowerCase()}@meridian.example`;
   const nameError = name.trim() === '' && 'Enter a name.';
-  const emailError = !/^[a-z0-9.-]+$/i.test(emailName.trim())
-    ? 'Enter the part before the @, such as j.okafor.'
-    : members.some((member) => member.email === email) &&
-      'Someone already uses this address.';
+  const emailError =
+    !/^[a-z0-9.-]+$/i.test(emailName.trim()) &&
+    'Enter the part before the @, such as j.okafor.';
 
   return (
     <Modal
@@ -30,7 +35,12 @@ export function InviteMemberModal(props: {
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="invite-member" variant="primary">
+          <Button
+            type="submit"
+            form="invite-member"
+            variant="primary"
+            loading={invite.isPending}
+          >
             Send invitation
           </Button>
         </>
@@ -44,15 +54,10 @@ export function InviteMemberModal(props: {
             setShowErrors(true);
             return;
           }
-          onInvite({
-            name: name.trim(),
-            email,
-            job: job.trim(),
-            office: '',
-            role,
-            lastActive: null,
-            status: 'Invited',
-          });
+          invite.mutate(
+            { name: name.trim(), email, job: job.trim(), role },
+            { onSuccess: onInvited },
+          );
         }}
       >
         <Field label="Name" required error={showErrors && nameError}>
@@ -65,11 +70,15 @@ export function InviteMemberModal(props: {
           label="Email"
           required
           help={`${emailName.trim() || 'Name'}@meridian.example`}
-          error={showErrors && emailError}
+          error={(showErrors && emailError) || fieldError(invite.error)}
         >
           <Input
             value={emailName}
-            onChange={(event) => setEmailName(event.target.value)}
+            onChange={(event) => {
+              setEmailName(event.target.value);
+              // Only the server knows if the new address is taken.
+              if (invite.isError) invite.reset();
+            }}
           />
         </Field>
         <div className="field-pair">

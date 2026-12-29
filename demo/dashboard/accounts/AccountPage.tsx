@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Badge,
@@ -7,12 +8,20 @@ import {
   PageHeader,
   Panel,
   ProgressBar,
+  Skeleton,
   Tabs,
 } from 'cledger';
+import {
+  accountQuery,
+  eventsQuery,
+  invoicesQuery,
+  ticketsQuery,
+} from '../api/api';
+import type { AuditEvent } from '../audit/events';
 import { ActivityList } from '../audit/ActivityList';
-import { daysOverdue, totalAmount } from '../billing/invoices';
+import { daysOverdue, totalAmount, type Invoice } from '../billing/invoices';
 import { InvoiceTable } from '../billing/InvoiceTable';
-import { hrefOf, openScreen, replaceAddress } from '../screens';
+import { hrefOf, replaceAddress } from '../screens';
 import { daysBetween, formatDate, today } from '../shared/dates';
 import {
   countOf,
@@ -21,32 +30,80 @@ import {
   formatMoney,
   formatStorage,
 } from '../shared/format';
+import { LoadFailed, stateOf } from '../shared/loading';
+import type { Ticket } from '../support/tickets';
 import { TicketTable } from '../support/TicketTable';
+import type { Member } from '../users/members';
 import { callQuota, overage, storageQuota } from '../usage/usage';
-import type { Workspace } from '../workspace';
 import { statusColors, yearlyRevenue, type Account } from './accounts';
 import { ChangePlanModal } from './ChangePlanModal';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
-import { useAccountActions } from './useAccountActions';
+import { useAccountChange } from './useAccountChange';
 
 const tabs = ['invoices', 'tickets', 'activity'] as const;
 
 /** Everything about one account. */
 export function AccountPage(props: {
-  account: Account;
+  accountId: string;
   tab?: string;
-  workspace: Workspace;
+  user: Member;
 }) {
-  const { account, tab, workspace } = props;
-  const actions = useAccountActions(workspace);
+  const { accountId, tab, user } = props;
+  const queries = useQueries({
+    queries: [
+      accountQuery(accountId),
+      invoicesQuery(accountId),
+      ticketsQuery(accountId),
+      eventsQuery(accountId),
+    ],
+  });
+  const { failed } = stateOf(queries);
+  const [
+    { data: account },
+    { data: invoices },
+    { data: tickets },
+    { data: events },
+  ] = queries;
+
+  if (failed.length > 0)
+    return <LoadFailed title={accountId} failed={failed} />;
+  // All at once, as banners that come later would push the rest down.
+  if (!account || !invoices || !tickets || !events) {
+    return <LoadingAccount id={accountId} />;
+  }
+  return (
+    <LoadedAccount
+      account={account}
+      invoices={invoices}
+      tickets={tickets}
+      events={events}
+      tab={tab}
+      user={user}
+    />
+  );
+}
+
+function LoadedAccount(props: {
+  account: Account;
+  invoices: Invoice[];
+  tickets: Ticket[];
+  events: AuditEvent[];
+  tab?: string;
+  user: Member;
+}) {
+  const { account, invoices, tickets, events, tab, user } = props;
   const [dialog, setDialog] = useState<'plan' | 'delete' | null>(null);
   const closeDialog = () => setDialog(null);
 
-  const isTheirs = (record: { accountId?: string }) =>
-    record.accountId === account.id;
-  const invoices = workspace.invoices.filter(isTheirs);
-  const tickets = workspace.tickets.filter(isTheirs);
-  const events = workspace.events.filter(isTheirs);
+  const change = useAccountChange();
+  const running = change.isPending ? change.variables.type : null;
+  /** What the buttons that change the account at once have in common. */
+  const buttonFor = (type: 'suspend' | 'reactivate' | 'renew') => ({
+    disabled: running !== null,
+    loading: running === type,
+    onClick: () => change.mutate({ type, accountIds: [account.id] }),
+  });
+
   const overdue = invoices.filter((invoice) => daysOverdue(invoice) > 0);
 
   return (
@@ -60,21 +117,16 @@ export function AccountPage(props: {
               Delete account
             </Button>
             {account.status !== 'Suspended' && (
-              <Button onClick={() => actions.suspend([account])}>
-                Suspend
-              </Button>
+              <Button {...buttonFor('suspend')}>Suspend</Button>
             )}
             <Button onClick={() => setDialog('plan')}>Change plan</Button>
             {account.status === 'Suspended' && (
-              <Button
-                variant="primary"
-                onClick={() => actions.reactivate(account)}
-              >
+              <Button variant="primary" {...buttonFor('reactivate')}>
                 Reactivate
               </Button>
             )}
             {account.status === 'Renewal due' && (
-              <Button variant="primary" onClick={() => actions.renew(account)}>
+              <Button variant="primary" {...buttonFor('renew')}>
                 Renew contract
               </Button>
             )}
@@ -186,7 +238,7 @@ export function AccountPage(props: {
               content: (
                 <InvoiceTable
                   invoices={invoices}
-                  user={workspace.user}
+                  user={user}
                   showAccount={false}
                 />
               ),
@@ -194,7 +246,7 @@ export function AccountPage(props: {
             {
               value: 'tickets',
               label: `Tickets (${tickets.length})`,
-              content: <TicketTable tickets={tickets} user={workspace.user} />,
+              content: <TicketTable tickets={tickets} user={user} />,
             },
             {
               value: 'activity',
@@ -211,26 +263,45 @@ export function AccountPage(props: {
       </Panel>
 
       {dialog === 'plan' && (
-        <ChangePlanModal
-          accounts={[account]}
-          onClose={closeDialog}
-          onChange={(plan) => {
-            actions.changePlan([account], plan);
-            closeDialog();
-          }}
-        />
+        <ChangePlanModal accounts={[account]} onClose={closeDialog} />
       )}
       {dialog === 'delete' && (
-        <DeleteAccountDialog
-          account={account}
-          tickets={tickets}
-          onClose={closeDialog}
-          onDelete={() => {
-            openScreen('accounts');
-            actions.remove(account);
-          }}
-        />
+        <DeleteAccountDialog account={account} onClose={closeDialog} />
       )}
+    </>
+  );
+}
+
+function LoadingAccount({ id }: { id: string }) {
+  const loadingItems = (labels: string[]) =>
+    labels.map((label, index) => ({
+      label,
+      value: <Skeleton width={index % 2 === 0 ? 120 : 88} />,
+    }));
+  return (
+    <>
+      <PageHeader title={id} description="Loading…" />
+      <div className="halves" aria-busy="true">
+        <Panel title="Contract">
+          <DescriptionList
+            items={loadingItems([
+              'ID',
+              'Status',
+              'Plan',
+              'Seats',
+              'Yearly revenue',
+              'Pays by',
+              'Customer since',
+              'Renews',
+            ])}
+          />
+        </Panel>
+        <Panel title="People">
+          <DescriptionList
+            items={loadingItems(['Contact', 'Location', 'Owner at Meridian'])}
+          />
+        </Panel>
+      </div>
     </>
   );
 }

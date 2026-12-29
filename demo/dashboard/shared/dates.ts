@@ -1,14 +1,6 @@
 /** The example takes place on this day, so that its records stay believable. */
 export const today = '2026-08-31';
 
-const openedAt = Date.now();
-
-/** The time in the example: 12:05 when it opens, and moving on from there. */
-export function currentTime() {
-  const time = Date.parse(`${today}T12:05:00Z`) + (Date.now() - openedAt);
-  return new Date(time).toISOString().slice(0, 19);
-}
-
 export function addDays(date: string, days: number) {
   const result = new Date(date);
   result.setUTCDate(result.getUTCDate() + days);

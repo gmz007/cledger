@@ -1,12 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
-import { Banner, Button, PageHeader, SaveBar, SubNav, useToast } from 'cledger';
+import { useQueries } from '@tanstack/react-query';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
+import {
+  Banner,
+  Button,
+  PageHeader,
+  Panel,
+  SaveBar,
+  Skeleton,
+  SubNav,
+  useToast,
+} from 'cledger';
+import { apiKeysQuery, saveSettings, settingsQuery } from '../api/api';
+import { useChange } from '../api/useChange';
 import { hrefOf, openScreen } from '../screens';
-import type { Workspace } from '../workspace';
+import { LoadFailed, stateOf } from '../shared/loading';
 import { ApiKeysPanel } from './ApiKeysPanel';
 import { DangerZonePanel } from './DangerZonePanel';
 import {
   findErrors,
   sections,
+  type ApiKey,
   type SectionId,
   type Settings,
 } from './settings';
@@ -17,14 +36,53 @@ const menuItems = sections.map(({ id, label }) => ({
   href: hrefOf('settings', id),
 }));
 
-export function SettingsScreen(props: {
+interface DraftProps {
   section: SectionId;
-  workspace: Workspace;
-}) {
-  const { section, workspace } = props;
-  const { apiKeys, setApiKeys, logEvent } = workspace;
-  const { settings: saved, settingsDraft: draft } = workspace;
-  const onChange = workspace.setSettingsDraft;
+  /** What isn't saved yet, or null without changes. */
+  draft: Settings | null;
+  onDraftChange: Dispatch<SetStateAction<Settings | null>>;
+}
+
+export function SettingsScreen(props: DraftProps) {
+  const { section } = props;
+  const queries = useQueries({ queries: [settingsQuery, apiKeysQuery] });
+  const { failed } = stateOf(queries);
+  const [{ data: settings }, { data: apiKeys }] = queries;
+
+  if (failed.length > 0) return <LoadFailed title="Settings" failed={failed} />;
+
+  return (
+    <>
+      <PageHeader
+        title="Settings"
+        description="Applies to every account in the workspace"
+      />
+      <SubNav
+        label="Settings"
+        items={menuItems}
+        currentHref={hrefOf('settings', section)}
+      >
+        {settings && apiKeys ? (
+          <SettingsSection {...props} saved={settings} apiKeys={apiKeys} />
+        ) : (
+          <Panel title={sections.find(({ id }) => id === section)?.label}>
+            <div className="settings-fields" aria-busy="true">
+              <Skeleton height={48} />
+              <Skeleton height={48} />
+              <Skeleton height={48} />
+            </div>
+          </Panel>
+        )}
+      </SubNav>
+    </>
+  );
+}
+
+function SettingsSection(
+  props: DraftProps & { saved: Settings; apiKeys: ApiKey[] },
+) {
+  const { section, saved, apiKeys, onDraftChange } = props;
+  const draft = props.draft ?? saved;
   // A field shows its error once it has been left, or after a failed save.
   const [visited, setVisited] = useState<(keyof Settings)[]>([]);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -54,12 +112,19 @@ export function SettingsScreen(props: {
     setSaveFailed(false);
   }
 
-  function save() {
+  const save = useChange(saveSettings, () => {
+    toast.show({ status: 'success', title: 'Settings saved' });
+  });
+
+  function submit() {
     if (isValid) {
-      workspace.setSettings(draft);
-      logEvent('settings.update', draft.workspaceName);
-      clearErrors();
-      toast.show({ status: 'success', title: 'Settings saved' });
+      save.mutate(draft, {
+        onSuccess: () => {
+          // Keeps what was changed in the meantime.
+          onDraftChange((now) => (now === draft ? null : now));
+          clearErrors();
+        },
+      });
       return;
     }
     setSaveFailed(true);
@@ -70,91 +135,68 @@ export function SettingsScreen(props: {
 
   return (
     <>
-      <PageHeader
-        title="Settings"
-        description="Applies to every account in the workspace"
-      />
-      <SubNav
-        label="Settings"
-        items={menuItems}
-        currentHref={hrefOf('settings', section)}
+      {saveFailed && !isValid && (
+        <Banner
+          status="error"
+          title="The settings weren’t saved"
+          description={`Correct the marked fields in ${sectionsWithErrors.map(({ label }) => label).join(' and ')}, then save again.`}
+        />
+      )}
+      {section === 'api-keys' && <ApiKeysPanel apiKeys={apiKeys} />}
+      {section === 'danger-zone' && (
+        <DangerZonePanel
+          workspaceName={saved.workspaceName}
+          onDeleted={() => onDraftChange(null)}
+        />
+      )}
+      {/* Always here, so that the save bar works in every section. */}
+      <form
+        ref={form}
+        id="settings"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
       >
-        {saveFailed && !isValid && (
-          <Banner
-            status="error"
-            title="The settings weren’t saved"
-            description={`Correct the marked fields in ${sectionsWithErrors.map(({ label }) => label).join(' and ')}, then save again.`}
-          />
-        )}
-        {section === 'api-keys' && (
-          <ApiKeysPanel
-            apiKeys={apiKeys}
-            onRevoke={(revoked) => {
-              setApiKeys(apiKeys.filter((key) => key !== revoked));
-              logEvent('apikey.revoke', revoked.name);
-            }}
-          />
-        )}
-        {section === 'danger-zone' && (
-          <DangerZonePanel
-            workspaceName={saved.workspaceName}
-            onDeleteWorkspace={() => {
-              workspace.reset();
-              openScreen('overview');
-              toast.show({
-                title: 'Workspace deleted',
-                description: 'The example starts again with its first records.',
-              });
-            }}
-          />
-        )}
-        {/* Always here, so that the save bar works in every section. */}
-        <form
-          ref={form}
-          id="settings"
-          onSubmit={(event) => {
-            event.preventDefault();
-            save();
-          }}
-        >
-          <SettingsFields
-            section={section}
-            draft={draft}
-            onChange={(part) => onChange({ ...draft, ...part })}
-            onVisit={(name) => setVisited([...visited, name])}
-            errorOf={(name) =>
-              saveFailed || visited.includes(name) ? errors[name] : undefined
-            }
-          />
-        </form>
-        {changeCount > 0 && (
-          <SaveBar
-            description={
-              changeCount === 1 ? '1 setting' : `${changeCount} settings`
-            }
-            actions={
-              <>
-                <Button
-                  onClick={() => {
-                    onChange(saved);
-                    clearErrors();
-                  }}
-                >
-                  Discard
-                </Button>
-                <Button
-                  type="submit"
-                  form="settings"
-                  variant="primary"
-                  disabled={saveFailed && !isValid}
-                >
-                  Save changes
-                </Button>
-              </>
-            }
-          />
-        )}
-      </SubNav>
+        <SettingsFields
+          section={section}
+          draft={draft}
+          onChange={(part) => onDraftChange({ ...draft, ...part })}
+          onVisit={(name) => setVisited([...visited, name])}
+          errorOf={(name) =>
+            saveFailed || visited.includes(name) ? errors[name] : undefined
+          }
+        />
+      </form>
+      {changeCount > 0 && (
+        <SaveBar
+          description={
+            changeCount === 1 ? '1 setting' : `${changeCount} settings`
+          }
+          actions={
+            <>
+              <Button
+                disabled={save.isPending}
+                onClick={() => {
+                  onDraftChange(null);
+                  clearErrors();
+                }}
+              >
+                Discard
+              </Button>
+              <Button
+                type="submit"
+                form="settings"
+                variant="primary"
+                disabled={saveFailed && !isValid}
+                loading={save.isPending}
+              >
+                Save changes
+              </Button>
+            </>
+          }
+        />
+      )}
     </>
   );
 }

@@ -1,15 +1,24 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { ToastProvider } from 'cledger';
 import { expectAccessible as checkAccessible } from '../../src/test/accessibility';
-import { initialAccounts, nextAccountId } from './accounts/accounts';
-import { initialEvents } from './audit/events';
-import { initialInvoices } from './billing/invoices';
+import { setConnection } from '../shared/mockServer';
 import { Dashboard } from './Dashboard';
 import { hrefOf, type ScreenId } from './screens';
-import { initialTickets } from './support/tickets';
-import { initialMembers, namesOfMembersWith } from './users/members';
+import { initialAccounts } from './server/data/accounts';
+import { initialEvents } from './server/data/events';
+import { initialInvoices } from './server/data/invoices';
+import { initialMembers } from './server/data/members';
+import { initialTickets } from './server/data/tickets';
+import { resetDatabase } from './server/database';
+import { nextAccountId } from './server/server';
+import { namesOfMembersWith } from './users/members';
+
+beforeEach(() => {
+  setConnection('instant');
+  resetDatabase();
+});
 
 afterEach(() => {
   window.location.hash = '';
@@ -344,4 +353,51 @@ test('keeps unsaved settings while another screen is open', async () => {
   await userEvent.fill(name, 'Acme');
   await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   await expect.element(screen.getByText('Settings saved')).toBeVisible();
+});
+
+test('says that a change failed, and keeps the form open', async () => {
+  const screen = await renderDashboard('users');
+  await expect.element(screen.getByText(/^16 members/)).toBeVisible();
+  setConnection('failing');
+
+  await userEvent.click(screen.getByRole('button', { name: 'Invite member' }));
+  const dialog = page.getByRole('dialog', { name: 'Invite member' });
+  const name = dialog.getByRole('textbox', { name: /^Name/ });
+  await userEvent.fill(name, 'Ida Lund');
+  await userEvent.fill(
+    dialog.getByRole('textbox', { name: /^Email/ }),
+    'i.lund',
+  );
+  const send = dialog.getByRole('button', { name: 'Send invitation' });
+  await userEvent.click(send);
+  await expect
+    .element(page.getByText('The change wasn’t saved').first())
+    .toBeInTheDocument();
+  await expect.element(name).toHaveValue('Ida Lund');
+
+  setConnection('instant');
+  await userEvent.click(send);
+  await expect
+    .element(screen.getByRole('row', { name: /Ida Lund/ }))
+    .toBeVisible();
+});
+
+test('offers to load a screen again', async () => {
+  const screen = await renderDashboard('users');
+  await expect.element(screen.getByText(/^16 members/)).toBeVisible();
+  setConnection('failing');
+
+  await userEvent.click(screen.getByRole('link', { name: 'Billing' }));
+  await expect.element(screen.getByText('Couldn’t load Billing')).toBeVisible();
+  await expectAccessible(screen.container);
+
+  // What was loaded before is still there.
+  await userEvent.click(screen.getByRole('link', { name: 'Users & roles' }));
+  await expect.element(screen.getByText(/^16 members/)).toBeVisible();
+
+  await userEvent.click(screen.getByRole('link', { name: 'Billing' }));
+  await expect.element(screen.getByText('Couldn’t load Billing')).toBeVisible();
+  setConnection('instant');
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await expect.element(screen.getByText('5 accounts')).toBeVisible();
 });

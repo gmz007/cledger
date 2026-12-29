@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Panel, Table } from 'cledger';
+import { Button, Panel, Skeleton, Table } from 'cledger';
 
 export interface ChartColumn {
   /** Names the column, such as "Aug 2026". */
@@ -23,8 +23,9 @@ export function ColumnChartPanel(props: {
   columnTitle: string;
   columns: ChartColumn[];
   format: (value: number) => string;
+  isLoading: boolean;
 }) {
-  const { title, note, columnTitle, columns, format } = props;
+  const { title, note, columnTitle, columns, format, isLoading } = props;
   const [showsTable, setShowsTable] = useState(false);
 
   return (
@@ -55,8 +56,12 @@ export function ColumnChartPanel(props: {
             },
           ]}
           data={columns}
+          loading={isLoading}
           rowKey={({ label }) => label}
         />
+      ) : isLoading ? (
+        // As tall as the chart with its margins.
+        <Skeleton height={212} />
       ) : (
         <ColumnChart title={title} columns={columns} format={format} />
       )}

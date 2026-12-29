@@ -8,40 +8,40 @@ import {
   useToast,
 } from 'cledger';
 import { plans } from '../accounts/accounts';
-import type { EventCode } from '../audit/events';
+import { updateInvoice } from '../api/api';
+import { useChange } from '../api/useChange';
 import { hrefOf } from '../screens';
 import { addDays, addMonths, formatDate } from '../shared/dates';
 import { countOf, formatCount, formatMoney } from '../shared/format';
-import type { Workspace } from '../workspace';
-import { daysOverdue, type Invoice } from './invoices';
+import { daysOverdue, type Invoice, type InvoiceAction } from './invoices';
 import { InvoiceStatus } from './InvoiceTable';
+
+const doneTexts: Record<InvoiceAction, string> = {
+  pay: 'marked as paid',
+  remind: 'sent as a reminder',
+  credit: 'credited',
+};
 
 export function InvoiceDrawer(props: {
   invoice: Invoice;
-  workspace: Workspace;
+  /** Whether its account is still there. */
+  hasAccount: boolean;
   onClose: () => void;
 }) {
-  const { invoice, workspace, onClose } = props;
-  const { accounts, setInvoices, logEvent } = workspace;
+  const { invoice, hasAccount, onClose } = props;
   const [crediting, setCrediting] = useState(false);
   const toast = useToast();
 
-  const account = accounts.find(({ id }) => id === invoice.accountId);
+  const update = useChange(updateInvoice, (_, { id, action }) =>
+    toast.show({ status: 'success', title: `${id} ${doneTexts[action]}` }),
+  );
+  const running = update.isPending ? update.variables.action : null;
+
   const late = daysOverdue(invoice);
   const lastDay = addDays(addMonths(invoice.issued, 3), -1);
 
-  function record(event: EventCode, done: string, status = invoice.status) {
-    setInvoices((all) =>
-      all.map((other) =>
-        other.id === invoice.id ? { ...other, status } : other,
-      ),
-    );
-    logEvent(event, `${invoice.id}, ${invoice.billedTo}`, {
-      accountId: invoice.accountId,
-    });
-    onClose();
-    toast.show({ status: 'success', title: `${invoice.id} ${done}` });
-  }
+  const start = (action: InvoiceAction) =>
+    update.mutate({ id: invoice.id, action }, { onSuccess: onClose });
 
   return (
     <Drawer
@@ -52,15 +52,24 @@ export function InvoiceDrawer(props: {
       footer={
         invoice.status === 'Open' ? (
           <>
-            <Button onClick={() => setCrediting(true)}>Credit</Button>
             <Button
-              onClick={() => record('invoice.remind', 'sent as a reminder')}
+              disabled={running !== null}
+              onClick={() => setCrediting(true)}
+            >
+              Credit
+            </Button>
+            <Button
+              disabled={running !== null}
+              loading={running === 'remind'}
+              onClick={() => start('remind')}
             >
               Send reminder
             </Button>
             <Button
               variant="primary"
-              onClick={() => record('invoice.pay', 'marked as paid', 'Paid')}
+              disabled={running !== null}
+              loading={running === 'pay'}
+              onClick={() => start('pay')}
             >
               Record payment
             </Button>
@@ -82,8 +91,10 @@ export function InvoiceDrawer(props: {
             { label: 'Status', value: <InvoiceStatus invoice={invoice} /> },
             {
               label: 'Account',
-              value: account ? (
-                <a href={hrefOf('accounts', account.id)}>{account.id}</a>
+              value: hasAccount ? (
+                <a href={hrefOf('accounts', invoice.accountId)}>
+                  {invoice.accountId}
+                </a>
               ) : (
                 'Deleted'
               ),
@@ -123,7 +134,8 @@ export function InvoiceDrawer(props: {
       <ConfirmDialog
         open={crediting}
         onClose={() => setCrediting(false)}
-        onConfirm={() => record('invoice.credit', 'credited', 'Credited')}
+        onConfirm={() => start('credit')}
+        confirmLoading={running === 'credit'}
         title="Credit invoice"
         description={`${invoice.id} · ${invoice.billedTo}`}
         warning={{
