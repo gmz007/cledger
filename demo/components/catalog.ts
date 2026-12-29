@@ -2,15 +2,19 @@ import type { ComponentType } from 'react';
 import { FieldPage } from './pages/field/FieldPage';
 import { InputPage } from './pages/input/InputPage';
 import { SelectPage } from './pages/select/SelectPage';
+import { ComboboxPage } from './pages/combobox/ComboboxPage';
 import { ModalPage } from './pages/modal/ModalPage';
 import { TablePage } from './pages/table/TablePage';
 import { ButtonPage } from './pages/button/ButtonPage';
 import { TextareaPage } from './pages/textarea/TextareaPage';
+import { RadioGroupPage } from './pages/radio-group/RadioGroupPage';
 import { CheckboxPage } from './pages/checkbox/CheckboxPage';
 import { SwitchPage } from './pages/switch/SwitchPage';
 import { FileUploadPage } from './pages/file-upload/FileUploadPage';
+import { SaveBarPage } from './pages/save-bar/SaveBarPage';
 import { DropdownMenuPage } from './pages/dropdown-menu/DropdownMenuPage';
 import { ConfirmDialogPage } from './pages/confirm-dialog/ConfirmDialogPage';
+import { DescriptionListPage } from './pages/description-list/DescriptionListPage';
 import { DrawerPage } from './pages/drawer/DrawerPage';
 import { ToastPage } from './pages/toast/ToastPage';
 import { TooltipPage } from './pages/tooltip/TooltipPage';
@@ -25,6 +29,7 @@ import { SkeletonPage } from './pages/skeleton/SkeletonPage';
 import { AppShellPage } from './pages/app-shell/AppShellPage';
 import { PanelPage } from './pages/panel/PanelPage';
 import { TabsPage } from './pages/tabs/TabsPage';
+import { CollapsiblePage } from './pages/collapsible/CollapsiblePage';
 import { SubNavPage } from './pages/sub-nav/SubNavPage';
 import { BreadcrumbPage } from './pages/breadcrumb/BreadcrumbPage';
 
@@ -82,6 +87,16 @@ export const catalog: CatalogGroup[] = [
         page: { path: '/components/select', component: SelectPage },
       },
       {
+        name: 'Combobox',
+        summary: 'Finds one option in a long list as you type.',
+        page: { path: '/components/combobox', component: ComboboxPage },
+      },
+      {
+        name: 'Radio group',
+        summary: 'Picks one of a few options that stay in view.',
+        page: { path: '/components/radio-group', component: RadioGroupPage },
+      },
+      {
         name: 'Checkbox',
         summary: 'Turns an option on, or selects several.',
         page: { path: '/components/checkbox', component: CheckboxPage },
@@ -95,6 +110,11 @@ export const catalog: CatalogGroup[] = [
         name: 'File upload',
         summary: 'Attaches files, by choosing or dropping them.',
         page: { path: '/components/file-upload', component: FileUploadPage },
+      },
+      {
+        name: 'Save bar',
+        summary: 'Keeps saving in view while there are changes.',
+        page: { path: '/components/save-bar', component: SaveBarPage },
       },
     ],
   },
@@ -110,6 +130,14 @@ export const catalog: CatalogGroup[] = [
         name: 'Pagination',
         summary: 'Moves through a long list.',
         page: { path: '/components/pagination', component: PaginationPage },
+      },
+      {
+        name: 'Description list',
+        summary: 'The names and values of a record.',
+        page: {
+          path: '/components/description-list',
+          component: DescriptionListPage,
+        },
       },
       {
         name: 'Badge',
@@ -203,6 +231,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Tabs',
         summary: 'Switches between views of one record.',
         page: { path: '/components/tabs', component: TabsPage },
+      },
+      {
+        name: 'Collapsible',
+        summary: 'Hides detail until someone asks for it.',
+        page: { path: '/components/collapsible', component: CollapsiblePage },
       },
       {
         name: 'Sub-nav',

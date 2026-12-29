@@ -1,6 +1,6 @@
 import {
   forwardRef,
-  useEffect,
+  useCallback,
   useRef,
   useState,
   type ComponentPropsWithoutRef,
@@ -11,6 +11,7 @@ import {
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { classNames } from '../classNames.js';
 import { showFullText } from '../showFullText.js';
+import { useFormReset } from '../useFormReset.js';
 import styles from './Select.module.scss';
 import { useSelectBlur } from './useSelectBlur.js';
 
@@ -61,16 +62,10 @@ function SelectWithRef<Value extends string>(
   const { listRef, handleTriggerBlur, handleTriggerFocus, handleListFocusOut } =
     useSelectBlur(onBlur);
 
-  // Resetting a form restores its native inputs, so do the same here.
-  useEffect(() => {
-    function restore(event: Event) {
-      if (!event.defaultPrevented && event.target === formInput.current?.form) {
-        setOwnValue(initialValue);
-      }
-    }
-    document.addEventListener('reset', restore);
-    return () => document.removeEventListener('reset', restore);
-  }, [initialValue]);
+  useFormReset(
+    formInput,
+    useCallback(() => setOwnValue(initialValue), [initialValue]),
+  );
 
   return (
     <BaseSelect.Root<Value>

@@ -4,6 +4,7 @@ import { Pagination } from '../Pagination/Pagination.js';
 import { lastPage } from '../Pagination/pages.js';
 import { classNames } from '../classNames.js';
 import { followLink } from '../followLink.js';
+import { isEmpty } from '../isEmpty.js';
 import { showFullText } from '../showFullText.js';
 import { LoadingRows } from './LoadingRows.js';
 import { minTableWidth } from './minTableWidth.js';
@@ -321,12 +322,7 @@ function BodyCell<Row>({
   const value = column.render
     ? column.render(row)
     : (row[column.key as keyof Row] as ReactNode);
-  // What React shows nothing for, such as the false of `count > 0 && …`.
-  const isEmpty =
-    value === null ||
-    value === undefined ||
-    value === '' ||
-    typeof value === 'boolean';
+  const empty = isEmpty(value);
 
   return (
     <td>
@@ -334,8 +330,8 @@ function BodyCell<Row>({
         className={classNames(styles.value, column.mono && styles.mono)}
         onMouseEnter={showFullText}
       >
-        {isEmpty && <span className={styles.none}>—</span>}
-        {!isEmpty && (
+        {empty && <span className={styles.none}>—</span>}
+        {!empty && (
           <CellValue row={row} column={column} onNavigate={onNavigate}>
             {value}
           </CellValue>

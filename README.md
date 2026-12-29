@@ -11,7 +11,7 @@ A React component library for dense, data-heavy interfaces such as admin dashboa
 - **Typed.** Written in TypeScript, with type definitions included.
 - **Built for data.** Compact controls, and tables with sorting, row selection and pagination.
 
-Available components: App shell, Badge, Banner, Breadcrumb, Button, Checkbox, Confirm dialog, Drawer, Dropdown menu, Empty state, Error state, Field, File upload, Input, Modal, Pagination, Panel, Progress bar, Select, Skeleton, Stat tiles, Sub-nav, Switch, Table, Tabs, Textarea, Toast and Tooltip.
+Available components: App shell, Badge, Banner, Breadcrumb, Button, Checkbox, Collapsible, Combobox, Confirm dialog, Description list, Drawer, Dropdown menu, Empty state, Error state, Field, File upload, Input, Modal, Pagination, Panel, Progress bar, Radio group, Save bar, Select, Skeleton, Stat tiles, Sub-nav, Switch, Table, Tabs, Textarea, Toast and Tooltip.
 
 ## Getting started
 
@@ -29,7 +29,7 @@ Import the stylesheet once, then use the components:
 import { Button } from 'cledger';
 import 'cledger/styles.css';
 
-export function SaveBar() {
+export function SaveButton() {
   return <Button variant="primary">Save changes</Button>;
 }
 ```
