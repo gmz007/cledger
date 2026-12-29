@@ -1,9 +1,22 @@
+import { looksLikeAddress, type Certificate } from './singleSignOn';
+
 export interface Settings {
   workspaceName: string;
   region: string;
   fiscalYearStart: string;
   currency: string;
   singleSignOn: boolean;
+  /** The name of the identity provider. */
+  providerName: string;
+  metadataUrl: string;
+  certificate: Certificate;
+  /** Where the identity provider keeps the list of members. */
+  scimUrl: string;
+  /** How often to load that list, in minutes. */
+  directorySync: string;
+  /** In minutes. */
+  sessionLifetime: string;
+  recoveryContact: string;
   twoFactor: boolean;
   personalTokens: boolean;
   sessionTimeout: string;
@@ -12,6 +25,15 @@ export interface Settings {
   weeklyDigest: string;
   billingName: string;
   billingEmail: string;
+}
+
+/** What the fields of a section need. */
+export interface FieldsProps {
+  draft: Settings;
+  onChange: (part: Partial<Settings>) => void;
+  /** Tells that a field has been left, so that it can show its error. */
+  onVisit: (name: keyof Settings) => void;
+  errorOf: (name: keyof Settings) => string | undefined;
 }
 
 export type SectionId =
@@ -30,7 +52,18 @@ export const sections: {
   fields: (keyof Settings)[];
 }[] = [
   { id: 'general', label: 'General', fields: ['workspaceName'] },
-  { id: 'authentication', label: 'Authentication', fields: [] },
+  {
+    id: 'authentication',
+    label: 'Authentication',
+    fields: [
+      'singleSignOn',
+      'providerName',
+      'metadataUrl',
+      'scimUrl',
+      'sessionLifetime',
+      'recoveryContact',
+    ],
+  },
   { id: 'notifications', label: 'Notifications', fields: ['alertRecipient'] },
   { id: 'data-residency', label: 'Data residency', fields: [] },
   { id: 'integrations', label: 'API & integrations', fields: [] },
@@ -79,16 +112,38 @@ export const digestOptions = [
   { value: 'off', label: 'Off' },
 ];
 
+export type SettingsErrors = Partial<Record<keyof Settings, string>>;
+
+export const sectionsWith = (errors: SettingsErrors) =>
+  sections.filter(({ fields }) => fields.some((name) => errors[name]));
+
 const looksLikeEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim());
 
 export function findErrors(settings: Settings) {
-  const errors: Partial<Record<keyof Settings, string>> = {};
+  const errors: SettingsErrors = {};
   if (settings.workspaceName.trim() === '') {
     errors.workspaceName = 'Enter a name for the workspace.';
   }
   if (!looksLikeEmail(settings.alertRecipient)) {
     errors.alertRecipient =
       'Enter an email address, such as ops-leads@meridian.example.';
+  }
+  if (settings.providerName.trim() === '') {
+    errors.providerName = 'Enter the name of the identity provider.';
+  }
+  if (!looksLikeAddress(settings.metadataUrl)) {
+    errors.metadataUrl = 'Enter a full address that starts with https://.';
+  }
+  if (!looksLikeAddress(settings.scimUrl)) {
+    errors.scimUrl = 'Enter a full address that starts with https://.';
+  }
+  const lifetime = Number(settings.sessionLifetime);
+  if (!Number.isInteger(lifetime) || lifetime < 15 || lifetime > 10_080) {
+    errors.sessionLifetime = 'Enter a whole number from 15 to 10,080.';
+  }
+  if (!looksLikeEmail(settings.recoveryContact)) {
+    errors.recoveryContact =
+      'Enter an email address, such as r.adeyemi@meridian.example.';
   }
   if (settings.billingName.trim() === '') {
     errors.billingName = 'Enter the name of the billing contact.';

@@ -1,22 +1,14 @@
-import { Field, Input, Panel, Select, Switch } from 'cledger';
+import { Field, Input, Panel, Select } from 'cledger';
+import { AuthenticationFields } from './AuthenticationFields';
 import {
   currencyOptions,
   digestOptions,
   fiscalYearOptions,
   regionOptions,
   renewalAlertOptions,
-  timeoutOptions,
+  type FieldsProps,
   type SectionId,
-  type Settings,
 } from './settings';
-
-interface FieldsProps {
-  draft: Settings;
-  onChange: (part: Partial<Settings>) => void;
-  /** Tells that a field has been left, so that it can show its error. */
-  onVisit: (name: keyof Settings) => void;
-  errorOf: (name: keyof Settings) => string | undefined;
-}
 
 /** The fields of a section. API & integrations and Danger zone have none. */
 export function SettingsFields(props: FieldsProps & { section: SectionId }) {
@@ -64,50 +56,6 @@ function GeneralFields({ draft, onChange, onVisit, errorOf }: FieldsProps) {
             onChange={(currency) => onChange({ currency })}
           />
         </Field>
-      </div>
-    </Panel>
-  );
-}
-
-function AuthenticationFields({ draft, onChange }: FieldsProps) {
-  return (
-    <Panel title="Access and security">
-      <div className="stack">
-        <Switch
-          checked={draft.singleSignOn}
-          onChange={(event) => onChange({ singleSignOn: event.target.checked })}
-          help="All members sign in with Okta. Passwords stop working."
-        >
-          Enforce single sign-on
-        </Switch>
-        <Switch
-          checked={draft.twoFactor}
-          onChange={(event) => onChange({ twoFactor: event.target.checked })}
-          help="Applies to members with the role Administrator."
-        >
-          Require two-factor for admins
-        </Switch>
-        <Switch
-          checked={draft.personalTokens}
-          onChange={(event) =>
-            onChange({ personalTokens: event.target.checked })
-          }
-          help="Members can create tokens with their own permissions."
-        >
-          Allow personal API tokens
-        </Switch>
-        <div className="settings-fields">
-          <Field
-            label="Session timeout"
-            help="Idle sessions are signed out automatically."
-          >
-            <Select
-              options={timeoutOptions}
-              value={draft.sessionTimeout}
-              onChange={(sessionTimeout) => onChange({ sessionTimeout })}
-            />
-          </Field>
-        </div>
       </div>
     </Panel>
   );

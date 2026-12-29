@@ -3,7 +3,6 @@ import type { Account, AccountChange, NewAccount } from '../accounts/accounts';
 import type { AuditEvent, EventCode } from '../audit/events';
 import type { Invoice } from '../billing/invoices';
 import type { Session } from '../session/session';
-import type { Settings } from '../settings/settings';
 import { addDays, formatTime, today } from '../shared/dates';
 import type { TicketChanges } from '../support/tickets';
 import {
@@ -23,14 +22,16 @@ import {
 } from './database';
 import { callsByDay, closedMonths } from './history';
 import { integrationRoutes } from './integrations';
+import { settingsRoutes } from './settings';
 
 /** The backend of the example, with everything it can be asked. */
 export const server = createServer([
   route('GET', '/session', (): Session => {
-    const { workspaceName, singleSignOn, sessionTimeout } = db.settings;
+    const { workspaceName, singleSignOn, providerName, sessionTimeout } =
+      db.settings;
     return {
       user: currentUser(),
-      workspace: { workspaceName, singleSignOn, sessionTimeout },
+      workspace: { workspaceName, singleSignOn, providerName, sessionTimeout },
     };
   }),
   route<{ email: string }>('POST', '/session', ({ body }) => {
@@ -157,11 +158,7 @@ export const server = createServer([
 
   route('GET', '/events', ({ query }) => ofAccount(db.events, query)),
 
-  route('GET', '/settings', () => db.settings),
-  route<Settings>('PUT', '/settings', ({ body }) => {
-    db.settings = body;
-    logEvent('settings.update', body.workspaceName);
-  }),
+  ...settingsRoutes,
   ...integrationRoutes,
   route('DELETE', '/workspace', () => {
     resetDatabase();

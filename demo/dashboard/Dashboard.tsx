@@ -124,7 +124,7 @@ function App() {
   }
 
   if (workspace && !user) {
-    return <SignIn singleSignOn={workspace.singleSignOn} />;
+    return <SignIn workspace={workspace} />;
   }
   if (workspace && user && isExpired) {
     return <SessionExpired user={user} timeout={workspace.sessionTimeout} />;
