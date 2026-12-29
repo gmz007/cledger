@@ -12,7 +12,7 @@ import {
 import { ActivityList } from '../audit/ActivityList';
 import { daysOverdue, totalAmount } from '../billing/invoices';
 import { InvoiceTable } from '../billing/InvoiceTable';
-import { openScreen } from '../screens';
+import { hrefOf, openScreen, replaceAddress } from '../screens';
 import { daysBetween, formatDate, today } from '../shared/dates';
 import {
   countOf,
@@ -21,7 +21,6 @@ import {
   formatMoney,
   formatStorage,
 } from '../shared/format';
-import { focusPageIfLost, useOnChange } from '../shared/pageFocus';
 import { TicketTable } from '../support/TicketTable';
 import { callQuota, overage, storageQuota } from '../usage/usage';
 import type { Workspace } from '../workspace';
@@ -30,15 +29,18 @@ import { ChangePlanModal } from './ChangePlanModal';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { useAccountActions } from './useAccountActions';
 
+const tabs = ['invoices', 'tickets', 'activity'] as const;
+
 /** Everything about one account. */
-export function AccountPage(props: { account: Account; workspace: Workspace }) {
-  const { account, workspace } = props;
+export function AccountPage(props: {
+  account: Account;
+  tab?: string;
+  workspace: Workspace;
+}) {
+  const { account, tab, workspace } = props;
   const actions = useAccountActions(workspace);
   const [dialog, setDialog] = useState<'plan' | 'delete' | null>(null);
   const closeDialog = () => setDialog(null);
-
-  // Each status has its own buttons, so the one that was pressed may be gone.
-  useOnChange(account.status, focusPageIfLost);
 
   const isTheirs = (record: { accountId?: string }) =>
     record.accountId === account.id;
@@ -172,6 +174,11 @@ export function AccountPage(props: { account: Account; workspace: Workspace }) {
       <Panel>
         <Tabs
           label={account.name}
+          value={tabs.find((id) => id === tab) ?? 'invoices'}
+          // In the address, so that closing a ticket leads back to its tab.
+          onChange={(next) =>
+            replaceAddress(hrefOf('accounts', `${account.id}/${next}`))
+          }
           items={[
             {
               value: 'invoices',

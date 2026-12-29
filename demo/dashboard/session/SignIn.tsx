@@ -23,7 +23,7 @@ export function SignIn({ workspace }: { workspace: Workspace }) {
   }
 
   return (
-    <main className="session">
+    <main className="session" tabIndex={-1}>
       <form
         className="sign-in"
         onSubmit={(event) => {

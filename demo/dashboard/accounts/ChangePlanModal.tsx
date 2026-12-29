@@ -1,5 +1,13 @@
-import { useState } from 'react';
-import { Banner, Button, Field, Input, Modal, Select, Textarea } from 'cledger';
+import { useRef, useState } from 'react';
+import {
+  Banner,
+  Button,
+  DatePicker,
+  Field,
+  Modal,
+  Select,
+  Textarea,
+} from 'cledger';
 import { today } from '../shared/dates';
 import { countOf, formatMoney } from '../shared/format';
 import {
@@ -32,6 +40,8 @@ export function ChangePlanModal(props: {
 }) {
   const { accounts, onClose, onChange } = props;
   const [plan, setPlan] = useState<Plan>(accounts[0]?.plan ?? 'Standard');
+  const [error, setError] = useState('');
+  const planSelect = useRef<HTMLButtonElement>(null);
   const [start, setStart] = useState<Start>('next-cycle');
   const seats = totalSeats(accounts);
 
@@ -54,14 +64,32 @@ export function ChangePlanModal(props: {
         id="change-plan"
         onSubmit={(event) => {
           event.preventDefault();
+          if (accounts.every((account) => account.plan === plan)) {
+            setError(
+              accounts.length === 1
+                ? `${accounts[0]!.name} is already on ${plan}. Choose another plan.`
+                : `These accounts are already on ${plan}. Choose another plan.`,
+            );
+            planSelect.current?.focus();
+            return;
+          }
           onChange(plan);
         }}
       >
         <Field
           label="New plan"
+          error={error}
           help={`${formatMoney(yearlyRevenue({ plan, seats }))} a year, now ${formatMoney(totalRevenue(accounts))}`}
         >
-          <Select options={planOptions} value={plan} onChange={setPlan} />
+          <Select
+            ref={planSelect}
+            options={planOptions}
+            value={plan}
+            onChange={(next) => {
+              setPlan(next);
+              setError('');
+            }}
+          />
         </Field>
         <div className="field-pair">
           <Field
@@ -71,15 +99,13 @@ export function ChangePlanModal(props: {
             <Select options={startOptions} value={start} onChange={setStart} />
           </Field>
           <Field label="Date">
-            <Input
+            <DatePicker
               // Starts again from the date of the chosen option.
               key={start}
-              type="date"
-              mono
               required
               min={startDates.now}
               defaultValue={startDates[start]}
-              readOnly={start !== 'custom'}
+              disabled={start !== 'custom'}
             />
           </Field>
         </div>
