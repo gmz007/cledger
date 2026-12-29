@@ -185,50 +185,9 @@ ul.prose {
   font-size: 12px;
 }
 
-.invoice-lines {
-  margin: 0;
-  border: 1px solid var(--cl-panel-border);
-
-  > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 8px 12px;
-  }
-
-  > div:last-child {
-    border-top: 1px solid var(--cl-panel-border);
-    background: var(--cl-subdued);
-    font-weight: 500;
-  }
-
-  dd {
-    margin: 0;
-    font-family: var(--cl-font-mono);
-  }
-}
-
 .urgent {
   color: var(--cl-danger);
   font-weight: 500;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px 20px;
-  margin: 0;
-
-  dt {
-    color: var(--cl-muted);
-    font: 600 10px var(--cl-font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  dd {
-    margin: 4px 0 0;
-  }
 }
 
 .messages {

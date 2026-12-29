@@ -28,6 +28,11 @@ export type {
 } from './components/Combobox/Combobox.js';
 export { ConfirmDialog } from './components/ConfirmDialog/ConfirmDialog.js';
 export type { ConfirmDialogProps } from './components/ConfirmDialog/ConfirmDialog.js';
+export { DescriptionList } from './components/DescriptionList/DescriptionList.js';
+export type {
+  DescriptionListItem,
+  DescriptionListProps,
+} from './components/DescriptionList/DescriptionList.js';
 export { Drawer } from './components/Drawer/Drawer.js';
 export type { DrawerProps } from './components/Drawer/Drawer.js';
 export { DropdownMenu } from './components/DropdownMenu/DropdownMenu.js';

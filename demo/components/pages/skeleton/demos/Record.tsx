@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Skeleton, Switch } from 'cledger';
+import { DescriptionList, Skeleton, Switch } from 'cledger';
 
 export function Record() {
   const [loading, setLoading] = useState(true);
@@ -12,14 +12,24 @@ export function Record() {
       >
         Loading
       </Switch>
-      <dl className="record" aria-busy={loading}>
-        <dt>Account</dt>
-        <dd>{loading ? <Skeleton width={148} /> : 'Halliwell Freight'}</dd>
-        <dt>Owner</dt>
-        <dd>{loading ? <Skeleton width={76} /> : 'J. Okafor'}</dd>
-        <dt>Plan</dt>
-        <dd>{loading ? <Skeleton width={96} /> : 'Enterprise'}</dd>
-      </dl>
+      <div aria-busy={loading}>
+        <DescriptionList
+          items={[
+            {
+              label: 'Account',
+              value: loading ? <Skeleton width={104} /> : 'Halliwell Freight',
+            },
+            {
+              label: 'Owner',
+              value: loading ? <Skeleton width={56} /> : 'J. Okafor',
+            },
+            {
+              label: 'Plan',
+              value: loading ? <Skeleton width={64} /> : 'Enterprise',
+            },
+          ]}
+        />
+      </div>
     </>
   );
 }
