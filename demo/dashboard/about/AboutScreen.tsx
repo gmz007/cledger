@@ -188,6 +188,11 @@ export function AboutScreen() {
               Enterprise, and see its quota and revenue grow.
             </li>
             <li>
+              Run billing, and send{' '}
+              <a href={hrefOf('accounts', 'ACC-3139')}>Brightwater Utilities</a>{' '}
+              the right invoice for the one that was credited.
+            </li>
+            <li>
               Create an API key in the{' '}
               <a href={hrefOf('settings', 'integrations')}>settings</a>, or send
               the deliveries again that failed this morning.

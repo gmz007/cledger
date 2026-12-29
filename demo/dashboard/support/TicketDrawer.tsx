@@ -13,8 +13,13 @@ import {
 } from 'cledger';
 import { replyToTicket, updateTickets } from '../api/api';
 import { useChange } from '../api/useChange';
+import { hrefOf } from '../screens';
 import { toOptions } from '../shared/toOptions';
+import { canOpen, type Member } from '../users/members';
+import { LinkedRecords } from './LinkedRecords';
+import { TicketHistory } from './TicketHistory';
 import {
+  describeChanges,
   formatTimeLeft,
   isBreachingSoon,
   priorityOptions,
@@ -24,13 +29,14 @@ import {
 } from './tickets';
 
 export function TicketDrawer(props: {
+  user: Member;
   ticket: Ticket;
   accountName: string;
   people: string[];
   onClose: () => void;
 }) {
-  const { ticket, accountName, people, onClose } = props;
-  const [tab, setTab] = useState<'detail' | 'messages'>('detail');
+  const { user, ticket, accountName, people, onClose } = props;
+  const [tab, setTab] = useState<'detail' | 'messages' | 'history'>('detail');
   const [reply, setReply] = useState('');
   const replyBox = useRef<HTMLTextAreaElement>(null);
   const toast = useToast();
@@ -39,7 +45,7 @@ export function TicketDrawer(props: {
     if (!status) return;
     toast.show({
       status: 'success',
-      title: `${ticket.id} ${status === 'Open' ? 'reopened' : status.toLowerCase()}`,
+      title: `${ticket.id} ${describeChanges({ status })}`,
     });
   });
   const running = update.isPending ? update.variables.changes : {};
@@ -124,6 +130,7 @@ export function TicketDrawer(props: {
                 accountName={accountName}
                 people={people}
                 onChange={change}
+                user={user}
               />
             ),
           },
@@ -144,6 +151,11 @@ export function TicketDrawer(props: {
               </div>
             ),
           },
+          {
+            value: 'history',
+            label: 'History',
+            content: <TicketHistory ticket={ticket} />,
+          },
         ]}
       />
     </Drawer>
@@ -151,12 +163,13 @@ export function TicketDrawer(props: {
 }
 
 function Detail(props: {
+  user: Member;
   ticket: Ticket;
   accountName: string;
   people: string[];
   onChange: (changes: TicketChanges) => void;
 }) {
-  const { ticket, accountName, people, onChange } = props;
+  const { user, ticket, accountName, people, onChange } = props;
   return (
     <div className="stack">
       {ticket.status === 'Open' && isBreachingSoon(ticket) && (
@@ -168,7 +181,14 @@ function Detail(props: {
       <DescriptionList
         items={[
           { label: 'Status', value: ticket.status },
-          { label: 'Account', value: accountName },
+          {
+            label: 'Account',
+            value: canOpen(user, 'accounts') ? (
+              <a href={hrefOf('accounts', ticket.accountId)}>{accountName}</a>
+            ) : (
+              accountName
+            ),
+          },
           { label: 'Updated', value: ticket.updated, mono: true },
           {
             label: 'SLA',
@@ -195,6 +215,7 @@ function Detail(props: {
         </Field>
       </div>
       <p>{ticket.messages[0]?.text}</p>
+      <LinkedRecords ticket={ticket} user={user} />
     </div>
   );
 }

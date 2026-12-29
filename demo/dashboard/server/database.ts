@@ -14,15 +14,22 @@ import {
 import { initialInvoices } from './data/invoices';
 import { initialMembers } from './data/members';
 import { initialSettings } from './data/settings';
-import { initialTickets } from './data/tickets';
+import { initialAssignmentRules, initialTickets } from './data/tickets';
 import { initialViews } from './data/views';
+
+/** The number in the ID of the newest record, such as 24169 for INV-24169. */
+const highestNumber = (rows: { id: string }[]) =>
+  Math.max(...rows.map(({ id }) => Number(id.split('-')[1])));
 
 const firstRecords = () => ({
   accounts: initialAccounts,
   /** How accounts were before each change, to undo it. */
   accountChanges: [] as { id: string; before: Partial<Account>[] }[],
   invoices: initialInvoices,
+  lastInvoiceNumber: highestNumber(initialInvoices),
   tickets: initialTickets,
+  lastTicketNumber: highestNumber(initialTickets),
+  assignmentRules: initialAssignmentRules,
   members: initialMembers,
   events: initialEvents,
   apiKeys: initialApiKeys,
@@ -51,6 +58,15 @@ export function find<Row>(rows: Row[], isIt: (row: Row) => boolean) {
   const row = rows.find(isIt);
   if (!row) throw new HttpError(404, 'The record doesn’t exist.');
   return row;
+}
+
+/** The records of the account in `?accountId=`, or all without one. */
+export function ofAccount<Row extends { accountId?: string }>(
+  rows: Row[],
+  query: URLSearchParams,
+) {
+  const accountId = query.get('accountId');
+  return accountId ? rows.filter((row) => row.accountId === accountId) : rows;
 }
 
 export const currentUser = () =>

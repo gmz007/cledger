@@ -14,6 +14,7 @@ export const eventNames = {
   'invoice.credit': 'Invoice credited',
   'payment.retry': 'Card charged again',
   'usage.over_quota': 'Quota exceeded',
+  'ticket.create': 'Ticket opened',
   'ticket.update': 'Ticket updated',
   'ticket.reply': 'Ticket answered',
   'ticket.close': 'Ticket closed',

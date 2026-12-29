@@ -1,4 +1,11 @@
-import type { Ticket } from '../../support/tickets';
+import type { AssignmentRules, Ticket } from '../../support/tickets';
+
+export const initialAssignmentRules: AssignmentRules = {
+  Urgent: 'D. Fournier',
+  Enterprise: 'M. Tan',
+  Growth: 'P. Lindqvist',
+  Standard: null,
+};
 
 export const initialTickets: Ticket[] = [
   {
