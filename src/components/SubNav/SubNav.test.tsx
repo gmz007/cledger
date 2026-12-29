@@ -57,6 +57,17 @@ test('goes above the section in a narrow window', async () => {
   );
 });
 
+test('draws the line of the current item beside a column and below a row', async () => {
+  const screen = await render(<Settings />);
+  const current = screen.getByRole('link', { name: 'General' }).element();
+  const line = () => getComputedStyle(current).borderWidth;
+
+  await page.viewport(1280, 800);
+  expect(line()).toBe('0px 0px 0px 2px');
+  await page.viewport(600, 800);
+  expect(line()).toBe('0px 0px 2px');
+});
+
 test('spaces out its panels and lets a wide table scroll', async () => {
   await page.viewport(390, 800);
   const screen = await render(

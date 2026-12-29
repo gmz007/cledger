@@ -40,7 +40,7 @@ const columns: TableColumn<AuditEvent & { number: number }>[] = [
     key: 'time',
     title: 'Time (UTC)',
     mono: true,
-    width: 148,
+    width: 176,
     render: ({ time }) => formatTime(time),
   },
   { key: 'actor', title: 'Actor' },

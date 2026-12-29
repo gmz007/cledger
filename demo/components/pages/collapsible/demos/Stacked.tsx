@@ -7,7 +7,8 @@ export function Stacked() {
         On the first working day of the month, to the billing contact.
       </Collapsible>
       <Collapsible title="What happens when a payment fails?">
-        We try the card again after three days, then email the billing contact.
+        The card is tried again after three days, then the billing contact gets
+        an email.
       </Collapsible>
       <Collapsible title="Can I change the currency?">
         Only before the first invoice. After that, contact support.

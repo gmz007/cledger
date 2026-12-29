@@ -5,7 +5,7 @@ export function RequestFailed() {
     <ErrorState
       title="Couldn’t load accounts"
       description="The request timed out after 30 seconds. Your filters are preserved."
-      trace="4f19c8ba · 31 Aug 2026 14:02 UTC"
+      trace="4f19c8ba · 31 Aug 2026 · 14:02 UTC"
       actions={
         <>
           <Button>Contact support</Button>

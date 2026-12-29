@@ -87,7 +87,7 @@ export function InvoiceTable(props: {
       data={invoices}
       rowKey={({ id }) => id}
       pageSize={10}
-      empty="No invoices yet"
+      empty="No invoices yet. They appear here once they are issued."
       {...table}
     />
   );

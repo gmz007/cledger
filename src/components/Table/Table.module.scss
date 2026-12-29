@@ -237,7 +237,7 @@
   // Until it has something to say, it gives up its space before the title does.
   flex-shrink: 1000;
   overflow: hidden;
-  color: var(--cl-floating-border);
+  color: var(--cl-muted);
   opacity: 0;
 
   .sort:hover &,

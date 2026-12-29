@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import {
+  Button,
+  EmptyState,
   Input,
   PageHeader,
   Panel,
@@ -29,10 +31,11 @@ import {
   totalCalls,
 } from './usage';
 
+const noFilters = { query: '', plan: 'all' };
+
 export function UsageScreen({ workspace }: { workspace: Workspace }) {
   const { accounts, user } = workspace;
-  const [query, setQuery] = useState('');
-  const [plan, setPlan] = useState('all');
+  const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
 
   const storage = sum(accounts, (account) => account.storage);
@@ -43,12 +46,13 @@ export function UsageScreen({ workspace }: { workspace: Workspace }) {
   const days = callsByDay(accounts);
 
   const shown = accounts
-    .filter(
-      (account) =>
-        account.name.toLowerCase().includes(query.trim().toLowerCase()) &&
-        (plan === 'all' || plan === account.plan),
-    )
+    .filter((account) => matches(account, filters))
     .sort((a, b) => quotaUsed(b) - quotaUsed(a));
+
+  function filterBy(change: Partial<typeof noFilters>) {
+    setFilters({ ...filters, ...change });
+    setPage(1);
+  }
 
   const columns: TableColumn<Account>[] = [
     {
@@ -152,20 +156,14 @@ export function UsageScreen({ workspace }: { workspace: Workspace }) {
             type="search"
             aria-label="Search accounts"
             placeholder="Search accounts…"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setPage(1);
-            }}
+            value={filters.query}
+            onChange={(event) => filterBy({ query: event.target.value })}
           />
           <Select
             aria-label="Plan"
             options={[{ value: 'all', label: 'All plans' }, ...planOptions]}
-            value={plan}
-            onChange={(next) => {
-              setPlan(next);
-              setPage(1);
-            }}
+            value={filters.plan}
+            onChange={(plan) => filterBy({ plan })}
           />
         </div>
         <Table
@@ -177,10 +175,29 @@ export function UsageScreen({ workspace }: { workspace: Workspace }) {
           pageSize={10}
           page={page}
           onPageChange={setPage}
-          empty="No accounts match these filters"
+          empty={
+            <EmptyState
+              kind="no-results"
+              title="No accounts match these filters"
+              description="Try a different search term or plan."
+              actions={
+                <Button onClick={() => filterBy(noFilters)}>
+                  Clear all filters
+                </Button>
+              }
+            />
+          }
         />
       </Panel>
     </>
+  );
+}
+
+function matches({ name, plan }: Account, filters: typeof noFilters) {
+  const query = filters.query.trim().toLowerCase();
+  return (
+    name.toLowerCase().includes(query) &&
+    (filters.plan === 'all' || filters.plan === plan)
   );
 }
 

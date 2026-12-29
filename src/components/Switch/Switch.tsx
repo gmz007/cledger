@@ -13,7 +13,7 @@ export interface SwitchProps extends Omit<
   ComponentPropsWithoutRef<'input'>,
   'type' | 'role'
 > {
-  /** What the setting changes. Shown under the label. */
+  /** What the setting changes. Shown under the label. An error takes its place. */
   help?: ReactNode;
   /** What is wrong. Shown below, and marks the switch as invalid. */
   error?: ReactNode;
@@ -23,7 +23,7 @@ export interface SwitchProps extends Omit<
 
 export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
   {
-    help,
+    help: helpText,
     error,
     className,
     style,
@@ -36,6 +36,7 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function Switch(
 ) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const help = error ? null : helpText;
   const helpId = `${inputId}-help`;
   const errorId = `${inputId}-error`;
 

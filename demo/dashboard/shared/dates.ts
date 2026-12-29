@@ -34,6 +34,6 @@ export const monthName = (date: string) =>
 export const formatDate = (date: string) =>
   `${date.slice(8, 10)} ${monthName(date)} ${date.slice(0, 4)}`;
 
-/** Turns 2026-08-31T09:02:41 into 31 Aug · 09:02. */
+/** Turns 2026-08-31T09:02:41 into 31 Aug 2026 · 09:02. */
 export const formatTime = (time: string) =>
-  `${time.slice(8, 10)} ${monthName(time)} · ${time.slice(11, 16)}`;
+  `${formatDate(time)} · ${time.slice(11, 16)}`;

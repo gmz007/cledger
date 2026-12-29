@@ -59,7 +59,7 @@
 }
 
 .group + .group {
-  margin-top: 22px;
+  margin-top: 20px;
 
   @include collapsed {
     margin-top: 10px;
@@ -70,8 +70,8 @@
   padding: 0 24px 8px;
   // Lighter than the design's 45%, which is too faint for small text.
   color: rgb(255 255 255 / 60%);
-  font: 600 10px var(--cl-font-mono);
-  letter-spacing: 0.08em;
+  font: 600 10.5px var(--cl-font-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 
   // A line takes its place.
