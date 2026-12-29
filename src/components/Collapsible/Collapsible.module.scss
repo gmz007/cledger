@@ -8,7 +8,7 @@
 .trigger {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   box-sizing: border-box;
   width: 100%;
   margin: 0;
@@ -38,19 +38,14 @@
   overflow-wrap: anywhere;
 }
 
-// Two sides of a square, turned to point right, or down when open.
+// The only sign that the row opens, so it is darker than the arrow of Select.
 .arrow {
   flex: none;
-  box-sizing: border-box;
-  width: 6px;
-  height: 6px;
-  border: solid var(--cl-muted);
-  border-width: 1.5px 1.5px 0 0;
-  transform: rotate(45deg);
-  transition: transform var(--cl-transition);
+  color: var(--cl-muted);
 
-  .trigger[data-panel-open] > & {
-    transform: rotate(135deg);
+  // Points right while closed.
+  .trigger:not([data-panel-open]) > & {
+    transform: rotate(-90deg);
   }
 }
 

@@ -22,7 +22,9 @@ export function Collapsible({
       defaultOpen={defaultOpen}
     >
       <BaseCollapsible.Trigger className={styles.trigger}>
-        <span className={styles.arrow} aria-hidden="true" />
+        <span className={styles.arrow} aria-hidden="true">
+          ▾
+        </span>
         <span className={styles.title}>{title}</span>
       </BaseCollapsible.Trigger>
       <BaseCollapsible.Panel keepMounted>
