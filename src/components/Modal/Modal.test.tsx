@@ -176,7 +176,8 @@ test('keeps its header above that of a table', async () => {
   const scroller = title.closest('[role="dialog"]')!.parentElement!;
   scroller.scrollTop = 200;
   scroller.scrollTop += topOf(tableHeader) - topOf(title);
-  expect(topOf(tableHeader)).toBeCloseTo(topOf(title), 0);
+  // Safari scrolls by whole pixels.
+  expect(Math.abs(topOf(tableHeader) - topOf(title))).toBeLessThan(2);
 
   const { left, top, height } = title.getBoundingClientRect();
   expect(document.elementFromPoint(left + 5, top + height / 2)).toBe(title);
