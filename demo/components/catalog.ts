@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { FieldPage } from './pages/field/FieldPage';
 import { InputPage } from './pages/input/InputPage';
 import { SelectPage } from './pages/select/SelectPage';
+import { ComboboxPage } from './pages/combobox/ComboboxPage';
 import { ModalPage } from './pages/modal/ModalPage';
 import { TablePage } from './pages/table/TablePage';
 import { ButtonPage } from './pages/button/ButtonPage';
@@ -25,6 +26,7 @@ import { SkeletonPage } from './pages/skeleton/SkeletonPage';
 import { AppShellPage } from './pages/app-shell/AppShellPage';
 import { PanelPage } from './pages/panel/PanelPage';
 import { TabsPage } from './pages/tabs/TabsPage';
+import { CollapsiblePage } from './pages/collapsible/CollapsiblePage';
 import { SubNavPage } from './pages/sub-nav/SubNavPage';
 import { BreadcrumbPage } from './pages/breadcrumb/BreadcrumbPage';
 
@@ -80,6 +82,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Select',
         summary: 'Picks one option from a list.',
         page: { path: '/components/select', component: SelectPage },
+      },
+      {
+        name: 'Combobox',
+        summary: 'Finds one option in a long list as you type.',
+        page: { path: '/components/combobox', component: ComboboxPage },
       },
       {
         name: 'Checkbox',
@@ -203,6 +210,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Tabs',
         summary: 'Switches between views of one record.',
         page: { path: '/components/tabs', component: TabsPage },
+      },
+      {
+        name: 'Collapsible',
+        summary: 'Hides detail until someone asks for it.',
+        page: { path: '/components/collapsible', component: CollapsiblePage },
       },
       {
         name: 'Sub-nav',
