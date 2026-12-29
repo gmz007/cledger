@@ -88,6 +88,17 @@ a:focus-visible,
 .sidebar {
   background: var(--cl-chrome);
 
+  // Beside the page, it stays in place and scrolls on its own.
+  @media (min-width: 800px) {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    // Keeps the page still when the sidebar reaches its end.
+    overscroll-behavior: contain;
+    scrollbar-color: rgb(255 255 255 / 30%) transparent;
+  }
+
   a {
     color: rgb(255 255 255 / 72%);
     text-decoration: none;
@@ -102,8 +113,6 @@ a:focus-visible,
   }
 
   nav {
-    position: sticky;
-    top: 0;
     padding: 0 12px 20px;
   }
 }
