@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StateMessage } from './StateMessage.js';
+import { StateMessage } from '../StateMessage/StateMessage.js';
 
 export interface ErrorStateProps {
   title: ReactNode;
