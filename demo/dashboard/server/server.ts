@@ -22,6 +22,7 @@ import {
   resetDatabase,
 } from './database';
 import { callsByDay, closedMonths } from './history';
+import { integrationRoutes } from './integrations';
 
 /** The backend of the example, with everything it can be asked. */
 export const server = createServer([
@@ -161,12 +162,7 @@ export const server = createServer([
     db.settings = body;
     logEvent('settings.update', body.workspaceName);
   }),
-  route('GET', '/api-keys', () => db.apiKeys),
-  route('DELETE', '/api-keys/:id', ({ id }) => {
-    const { name } = find(db.apiKeys, ({ prefix }) => prefix === id);
-    db.apiKeys = db.apiKeys.filter(({ prefix }) => prefix !== id);
-    logEvent('apikey.revoke', name);
-  }),
+  ...integrationRoutes,
   route('DELETE', '/workspace', () => {
     resetDatabase();
   }),

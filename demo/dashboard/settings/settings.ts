@@ -19,7 +19,7 @@ export type SectionId =
   | 'authentication'
   | 'notifications'
   | 'data-residency'
-  | 'api-keys'
+  | 'integrations'
   | 'billing-contact'
   | 'danger-zone';
 
@@ -33,7 +33,7 @@ export const sections: {
   { id: 'authentication', label: 'Authentication', fields: [] },
   { id: 'notifications', label: 'Notifications', fields: ['alertRecipient'] },
   { id: 'data-residency', label: 'Data residency', fields: [] },
-  { id: 'api-keys', label: 'API keys', fields: [] },
+  { id: 'integrations', label: 'API & integrations', fields: [] },
   {
     id: 'billing-contact',
     label: 'Billing contact',
@@ -41,14 +41,6 @@ export const sections: {
   },
   { id: 'danger-zone', label: 'Danger zone', fields: [] },
 ];
-
-export interface ApiKey {
-  name: string;
-  /** The start of the key, which is safe to show. */
-  prefix: string;
-  scopes: string;
-  lastUsed: string;
-}
 
 export const regionOptions = [
   { value: 'eu-west', label: 'EU West (Dublin)' },

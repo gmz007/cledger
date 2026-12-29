@@ -28,6 +28,8 @@ const areas = [
   { value: 'member', label: 'Members' },
   { value: 'access', label: 'Access requests' },
   { value: 'apikey', label: 'API keys' },
+  { value: 'integration', label: 'Integrations' },
+  { value: 'webhook', label: 'Webhooks' },
   { value: 'settings', label: 'Settings' },
   { value: 'auth', label: 'Signing in' },
 ];

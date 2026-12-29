@@ -8,9 +8,20 @@ import type {
 } from '../accounts/accounts';
 import type { AuditEvent } from '../audit/events';
 import type { Invoice, InvoiceAction } from '../billing/invoices';
+import type { ApiKey, CreatedApiKey, NewApiKey } from '../integrations/apiKeys';
+import type {
+  Integration,
+  IntegrationSetup,
+} from '../integrations/integrations';
+import type {
+  Delivery,
+  RateLimit,
+  Webhook,
+  WebhookSetup,
+} from '../integrations/webhooks';
 import { server } from '../server/server';
 import type { Session } from '../session/session';
-import type { ApiKey, Settings } from '../settings/settings';
+import type { Settings } from '../settings/settings';
 import type { Ticket, TicketChanges } from '../support/tickets';
 import type { DailyCalls } from '../usage/usage';
 import type { Member, MemberChanges, NewMember } from '../users/members';
@@ -43,6 +54,11 @@ export const eventsQuery = (accountId?: string) =>
 export const membersQuery = load<Member[]>('/members');
 export const settingsQuery = load<Settings>('/settings');
 export const apiKeysQuery = load<ApiKey[]>('/api-keys');
+export const integrationsQuery = load<Integration[]>('/integrations');
+export const webhooksQuery = load<Webhook[]>('/webhooks');
+export const deliveriesQuery = (webhookId: string) =>
+  load<Delivery[]>(`/webhooks/${webhookId}/deliveries`);
+export const rateLimitQuery = load<RateLimit>('/rate-limit');
 
 // What can be changed. Pass these to useChange.
 
@@ -97,7 +113,40 @@ export const updateMember = (input: {
 export const saveSettings = (settings: Settings) =>
   request('PUT', '/settings', settings);
 
+export const createApiKey = (key: NewApiKey) =>
+  request<CreatedApiKey>('POST', '/api-keys', key);
+
+/** Returns a new key. The old one works for one more day. */
+export const rotateApiKey = ({ prefix }: ApiKey) =>
+  request<CreatedApiKey>('POST', `/api-keys/${prefix}/rotate`);
+
 export const revokeApiKey = ({ prefix }: ApiKey) =>
   request('DELETE', `/api-keys/${prefix}`);
+
+/** Connects a service, or changes one that is connected. */
+export const setUpIntegration = (input: { id: string } & IntegrationSetup) => {
+  const { id, ...setup } = input;
+  return request('PUT', `/integrations/${id}`, setup);
+};
+
+export const disconnectIntegration = ({ id }: Integration) =>
+  request('DELETE', `/integrations/${id}`);
+
+/** Without an ID, adds a new one. */
+export const saveWebhook = (input: { id?: string } & WebhookSetup) => {
+  const { id, ...setup } = input;
+  return id
+    ? request('PUT', `/webhooks/${id}`, setup)
+    : request('POST', '/webhooks', setup);
+};
+
+export const deleteWebhook = ({ id }: Webhook) =>
+  request('DELETE', `/webhooks/${id}`);
+
+export const testWebhook = ({ id }: Webhook) =>
+  request('POST', `/webhooks/${id}/test`);
+
+export const resendDelivery = ({ id }: Delivery) =>
+  request('POST', `/deliveries/${id}/resend`);
 
 export const deleteWorkspace = () => request('DELETE', '/workspace');

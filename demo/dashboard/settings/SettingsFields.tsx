@@ -18,7 +18,7 @@ interface FieldsProps {
   errorOf: (name: keyof Settings) => string | undefined;
 }
 
-/** The fields of a section. API keys and Danger zone have none. */
+/** The fields of a section. API & integrations and Danger zone have none. */
 export function SettingsFields(props: FieldsProps & { section: SectionId }) {
   const { section, ...fields } = props;
   switch (section) {

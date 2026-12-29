@@ -1,4 +1,4 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   useEffect,
   useRef,
@@ -16,16 +16,15 @@ import {
   SubNav,
   useToast,
 } from 'cledger';
-import { apiKeysQuery, saveSettings, settingsQuery } from '../api/api';
+import { saveSettings, settingsQuery } from '../api/api';
 import { useChange } from '../api/useChange';
+import { IntegrationsSection } from '../integrations/IntegrationsSection';
 import { hrefOf, openScreen } from '../screens';
-import { LoadFailed, stateOf } from '../shared/loading';
-import { ApiKeysPanel } from './ApiKeysPanel';
+import { LoadFailed } from '../shared/loading';
 import { DangerZonePanel } from './DangerZonePanel';
 import {
   findErrors,
   sections,
-  type ApiKey,
   type SectionId,
   type Settings,
 } from './settings';
@@ -45,11 +44,11 @@ interface DraftProps {
 
 export function SettingsScreen(props: DraftProps) {
   const { section } = props;
-  const queries = useQueries({ queries: [settingsQuery, apiKeysQuery] });
-  const { failed } = stateOf(queries);
-  const [{ data: settings }, { data: apiKeys }] = queries;
+  const query = useQuery(settingsQuery);
+  const { data: settings } = query;
 
-  if (failed.length > 0) return <LoadFailed title="Settings" failed={failed} />;
+  if (query.isLoadingError)
+    return <LoadFailed title="Settings" failed={[query]} />;
 
   return (
     <>
@@ -62,8 +61,8 @@ export function SettingsScreen(props: DraftProps) {
         items={menuItems}
         currentHref={hrefOf('settings', section)}
       >
-        {settings && apiKeys ? (
-          <SettingsSection {...props} saved={settings} apiKeys={apiKeys} />
+        {settings ? (
+          <SettingsSection {...props} saved={settings} />
         ) : (
           <Panel title={sections.find(({ id }) => id === section)?.label}>
             <div className="settings-fields" aria-busy="true">
@@ -78,10 +77,8 @@ export function SettingsScreen(props: DraftProps) {
   );
 }
 
-function SettingsSection(
-  props: DraftProps & { saved: Settings; apiKeys: ApiKey[] },
-) {
-  const { section, saved, apiKeys, onDraftChange } = props;
+function SettingsSection(props: DraftProps & { saved: Settings }) {
+  const { section, saved, onDraftChange } = props;
   const draft = props.draft ?? saved;
   // A field shows its error once it has been left, or after a failed save.
   const [visited, setVisited] = useState<(keyof Settings)[]>([]);
@@ -142,7 +139,7 @@ function SettingsSection(
           description={`Correct the marked fields in ${sectionsWithErrors.map(({ label }) => label).join(' and ')}, then save again.`}
         />
       )}
-      {section === 'api-keys' && <ApiKeysPanel apiKeys={apiKeys} />}
+      {section === 'integrations' && <IntegrationsSection />}
       {section === 'danger-zone' && (
         <DangerZonePanel
           workspaceName={saved.workspaceName}
