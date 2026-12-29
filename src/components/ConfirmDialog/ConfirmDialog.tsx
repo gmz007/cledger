@@ -1,6 +1,7 @@
 import { useId, useState, type FormEvent, type ReactNode } from 'react';
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { Button } from '../Button/Button.js';
+import { DescriptionList } from '../DescriptionList/DescriptionList.js';
 import { DialogFrame } from '../DialogFrame/DialogFrame.js';
 import { Field } from '../Field/Field.js';
 import { Input } from '../Input/Input.js';
@@ -98,14 +99,10 @@ export function ConfirmDialog({
           {impact && (
             <div>
               <div className={styles.impactTitle}>{impact.title}</div>
-              <dl className={styles.impact}>
-                {impact.items.map(({ label, value }) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <DescriptionList
+                layout="rows"
+                items={impact.items.map((item) => ({ ...item, mono: true }))}
+              />
             </div>
           )}
           {confirmText !== undefined && (

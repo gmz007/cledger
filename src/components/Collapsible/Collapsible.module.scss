@@ -1,4 +1,5 @@
 @use '../content' as *;
+@use '../focus' as *;
 
 .collapsible {
   border: 1px solid var(--cl-panel-border);
@@ -26,10 +27,7 @@
   }
 
   &:focus-visible {
-    border-radius: var(--cl-radius-control);
-    outline: 2px solid var(--cl-accent);
-    // Inside the row, so that nothing around it can cut it off.
-    outline-offset: -2px;
+    @include focus-ring-borderless;
   }
 }
 
@@ -38,7 +36,6 @@
   overflow-wrap: anywhere;
 }
 
-// The only sign that the row opens, so it is darker than the arrow of Select.
 .arrow {
   flex: none;
   color: var(--cl-muted);

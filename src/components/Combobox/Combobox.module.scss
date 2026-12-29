@@ -54,11 +54,12 @@
   padding: 0 10px;
   border: 0;
   background: none;
-  color: var(--cl-faint);
+  color: var(--cl-muted);
   font: inherit;
   cursor: pointer;
 
   &:disabled {
+    color: inherit;
     cursor: inherit;
   }
 }
