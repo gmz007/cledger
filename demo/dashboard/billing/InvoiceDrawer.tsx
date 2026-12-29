@@ -1,10 +1,16 @@
 import { useState } from 'react';
-import { Banner, Button, ConfirmDialog, Drawer, useToast } from 'cledger';
+import {
+  Banner,
+  Button,
+  ConfirmDialog,
+  DescriptionList,
+  Drawer,
+  useToast,
+} from 'cledger';
 import { plans } from '../accounts/accounts';
 import type { EventCode } from '../audit/events';
 import { hrefOf } from '../screens';
 import { addMonths, formatDate } from '../shared/dates';
-import { Facts } from '../shared/Facts';
 import { countOf, formatCount, formatMoney } from '../shared/format';
 import type { Workspace } from '../workspace';
 import { daysOverdue, type Invoice } from './invoices';
@@ -70,44 +76,48 @@ export function InvoiceDrawer(props: {
             title={`Payment is ${countOf(late, 'day')} late`}
           />
         )}
-        <Facts
+        <DescriptionList
           items={[
-            { name: 'Status', value: <InvoiceStatus invoice={invoice} /> },
+            { label: 'Status', value: <InvoiceStatus invoice={invoice} /> },
             {
-              name: 'Account',
+              label: 'Account',
               value: account ? (
                 <a href={hrefOf('accounts', account.id)}>{account.id}</a>
               ) : (
                 'Deleted'
               ),
             },
-            { name: 'Issued', value: formatDate(invoice.issued), mono: true },
-            { name: 'Due', value: formatDate(invoice.due), mono: true },
-            { name: 'Pays by', value: invoice.paymentMethod },
+            { label: 'Issued', value: formatDate(invoice.issued), mono: true },
+            { label: 'Due', value: formatDate(invoice.due), mono: true },
+            { label: 'Pays by', value: invoice.paymentMethod },
             {
-              name: 'For',
+              label: 'For',
               value: `${formatDate(invoice.issued)} to ${formatDate(addMonths(invoice.issued, 3))}`,
             },
           ]}
         />
-        <dl className="invoice-lines">
-          <div>
-            <dt>Seats on {invoice.plan}</dt>
-            <dd>{formatCount(invoice.seats)}</dd>
-          </div>
-          <div>
-            <dt>Price per seat and month</dt>
-            <dd>× {formatMoney(plans[invoice.plan].price)}</dd>
-          </div>
-          <div>
-            <dt>Months</dt>
-            <dd>× 3</dd>
-          </div>
-          <div>
-            <dt>Total</dt>
-            <dd>{formatMoney(invoice.amount)}</dd>
-          </div>
-        </dl>
+        <DescriptionList
+          layout="rows"
+          items={[
+            {
+              label: `Seats on ${invoice.plan}`,
+              value: formatCount(invoice.seats),
+              mono: true,
+            },
+            {
+              label: 'Price per seat and month',
+              value: `× ${formatMoney(plans[invoice.plan].price)}`,
+              mono: true,
+            },
+            { label: 'Months', value: '× 3', mono: true },
+            {
+              label: 'Total',
+              value: formatMoney(invoice.amount),
+              mono: true,
+              total: true,
+            },
+          ]}
+        />
       </div>
       <ConfirmDialog
         open={crediting}

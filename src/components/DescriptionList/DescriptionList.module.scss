@@ -1,0 +1,72 @@
+.list {
+  margin: 0;
+  color: var(--cl-ink);
+  font: 400 12.5px/1.5 var(--cl-font-sans);
+  overflow-wrap: anywhere;
+
+  dd {
+    // As tall as a line of text, so that a Skeleton holds the place of one.
+    min-height: 1.5em;
+    margin: 0;
+    align-content: center;
+  }
+
+  .mono {
+    font-family: var(--cl-font-mono);
+  }
+}
+
+.none {
+  color: var(--cl-faint);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 14px 20px;
+
+  dt {
+    margin-bottom: 4px;
+    color: var(--cl-muted);
+    font: 600 10px/1.4 var(--cl-font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+.rows {
+  border: 1px solid var(--cl-panel-border);
+  background: var(--cl-surface);
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 12px;
+  }
+
+  > div + div {
+    border-top: 1px solid var(--cl-divider);
+  }
+
+  dt {
+    // Leaves a long value to wrap instead of the label.
+    flex: none;
+    max-width: 50%;
+    color: var(--cl-secondary);
+  }
+
+  dd {
+    text-align: right;
+  }
+
+  > .total {
+    border-top-color: var(--cl-panel-border);
+    background: var(--cl-subdued);
+    font-weight: 500;
+
+    dt {
+      color: var(--cl-ink);
+    }
+  }
+}

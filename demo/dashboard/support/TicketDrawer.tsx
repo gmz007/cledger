@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import {
   Banner,
   Button,
+  DescriptionList,
   Drawer,
   Field,
   Select,
@@ -11,7 +12,6 @@ import {
   useToast,
 } from 'cledger';
 import type { EventCode } from '../audit/events';
-import { Facts } from '../shared/Facts';
 import { toOptions } from '../shared/toOptions';
 import {
   formatTimeLeft,
@@ -144,13 +144,13 @@ function Detail(props: {
           title={`The first response is due in ${formatTimeLeft(ticket.minutesLeft)}`}
         />
       )}
-      <Facts
+      <DescriptionList
         items={[
-          { name: 'Status', value: ticket.status },
-          { name: 'Account', value: accountName },
-          { name: 'Updated', value: ticket.updated, mono: true },
+          { label: 'Status', value: ticket.status },
+          { label: 'Account', value: accountName },
+          { label: 'Updated', value: ticket.updated, mono: true },
           {
-            name: 'SLA',
+            label: 'SLA',
             value: formatTimeLeft(ticket.minutesLeft),
             mono: true,
           },

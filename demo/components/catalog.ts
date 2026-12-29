@@ -10,6 +10,7 @@ import { CheckboxPage } from './pages/checkbox/CheckboxPage';
 import { SwitchPage } from './pages/switch/SwitchPage';
 import { DropdownMenuPage } from './pages/dropdown-menu/DropdownMenuPage';
 import { ConfirmDialogPage } from './pages/confirm-dialog/ConfirmDialogPage';
+import { DescriptionListPage } from './pages/description-list/DescriptionListPage';
 import { DrawerPage } from './pages/drawer/DrawerPage';
 import { ToastPage } from './pages/toast/ToastPage';
 import { TooltipPage } from './pages/tooltip/TooltipPage';
@@ -104,6 +105,14 @@ export const catalog: CatalogGroup[] = [
         name: 'Pagination',
         summary: 'Moves through a long list.',
         page: { path: '/components/pagination', component: PaginationPage },
+      },
+      {
+        name: 'Description list',
+        summary: 'The names and values of a record.',
+        page: {
+          path: '/components/description-list',
+          component: DescriptionListPage,
+        },
       },
       {
         name: 'Badge',
