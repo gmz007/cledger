@@ -1,0 +1,59 @@
+@use '../content' as *;
+
+.collapsible {
+  border: 1px solid var(--cl-panel-border);
+  background: var(--cl-surface);
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: var(--cl-ink);
+  font: 500 12.5px/1.5 var(--cl-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--cl-transition);
+
+  &:hover {
+    background: var(--cl-row-hover);
+  }
+
+  &:focus-visible {
+    border-radius: var(--cl-radius-control);
+    outline: 2px solid var(--cl-accent);
+    // Inside the row, so that nothing around it can cut it off.
+    outline-offset: -2px;
+  }
+}
+
+.title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+// The only sign that the row opens, so it is darker than the arrow of Select.
+.arrow {
+  flex: none;
+  color: var(--cl-muted);
+
+  // Points right while closed.
+  .trigger:not([data-panel-open]) > & {
+    transform: rotate(-90deg);
+  }
+}
+
+.content {
+  padding: 4px 16px 14px;
+  @include content-text;
+
+  > form {
+    @include stacked-fields;
+  }
+}
