@@ -71,14 +71,10 @@
 .secondary,
 .destructive {
   &:disabled {
-    border-color: var(--cl-control-border);
+    border-color: var(--cl-panel-border);
     background: var(--cl-control-disabled);
     color: var(--cl-disabled);
   }
-}
-
-.secondary:disabled {
-  border-color: var(--cl-panel-border);
 }
 
 .text {

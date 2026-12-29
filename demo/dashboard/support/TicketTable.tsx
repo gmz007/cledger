@@ -21,11 +21,11 @@ export function TicketTable(props: { tickets: Ticket[]; user: Member }) {
         { key: 'priority', title: 'Priority' },
         { key: 'assignee', title: 'Assignee' },
         { key: 'status', title: 'Status' },
-        { key: 'updated', title: 'Updated', mono: true, width: 148 },
+        { key: 'updated', title: 'Updated', mono: true, width: 176 },
       ]}
       data={tickets}
       rowKey={({ id }) => id}
-      empty="No tickets"
+      empty="No tickets yet. Questions from this account appear here."
     />
   );
 }

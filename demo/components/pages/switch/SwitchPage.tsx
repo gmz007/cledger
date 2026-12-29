@@ -56,7 +56,8 @@ export function SwitchPage() {
             {
               name: 'help',
               type: 'ReactNode',
-              description: 'What the setting changes, under the label.',
+              description:
+                'What the setting changes, under the label. An error takes its place.',
             },
             {
               name: 'checked',

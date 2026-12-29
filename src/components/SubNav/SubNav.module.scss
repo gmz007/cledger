@@ -21,7 +21,9 @@
 .item {
   display: block;
   padding: 8px 10px;
-  border-left: 2px solid transparent;
+  border: solid transparent;
+  // The line of the current item.
+  border-width: 0 0 0 2px;
   color: var(--cl-secondary);
   font: 400 12.5px/1.4 var(--cl-font-sans);
   text-decoration: none;
@@ -35,7 +37,7 @@
   }
 
   &[aria-current] {
-    border-left-color: var(--cl-accent);
+    border-color: var(--cl-accent);
     background: var(--cl-surface);
     color: var(--cl-ink);
     font-weight: 500;
@@ -63,11 +65,15 @@
   .items {
     flex-flow: row wrap;
   }
+
+  .item {
+    border-width: 0 0 2px;
+  }
 }
 
-// High-contrast mode gives every item the same left line.
+// High-contrast mode gives every item the same line.
 @media (forced-colors: active) {
   .item:not([aria-current]) {
-    border-left-color: Canvas;
+    border-color: Canvas;
   }
 }

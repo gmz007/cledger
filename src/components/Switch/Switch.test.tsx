@@ -101,7 +101,7 @@ test('breaks a long name, but not a short word in a tight row', async () => {
   expect(heightOf('Notifications')).toBeLessThan(20);
 });
 
-test('shows an error next to its help text', async () => {
+test('shows an error in place of its help text', async () => {
   const screen = await render(
     <Switch help="Copies all records once a day." error="Upgrade the plan.">
       Daily backups
@@ -112,10 +112,11 @@ test('shows an error next to its help text', async () => {
   await expect.element(control).toHaveAttribute('aria-invalid', 'true');
   await expect
     .element(control)
-    .toHaveAccessibleDescription(
-      'Copies all records once a day. Upgrade the plan.',
-    );
+    .toHaveAccessibleDescription('Upgrade the plan.');
   await expect.element(screen.getByText('Upgrade the plan.')).toBeVisible();
+  await expect
+    .element(screen.getByText('Copies all records once a day.'))
+    .not.toBeInTheDocument();
   await expectAccessible(screen.container);
 });
 

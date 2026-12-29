@@ -10,7 +10,7 @@ export function Statuses() {
           toast.show({
             status: 'success',
             title: 'Billing run completed',
-            description: '476 invoices issued for 01–31 Aug 2026.',
+            description: '476 invoices issued for 01 Aug 2026 to 31 Aug 2026.',
             meta: '09:04',
             actions: [{ label: 'View statements', onClick: () => {} }],
           })

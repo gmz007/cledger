@@ -141,11 +141,6 @@
   grid-template: 'title actions close' / minmax(40%, 1fr) auto auto;
   padding-block: 9px;
 
-  .title {
-    font-size: 12px;
-    font-weight: 400;
-  }
-
   .actions {
     margin-top: 0;
   }

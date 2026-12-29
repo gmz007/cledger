@@ -25,7 +25,7 @@ export function Variations() {
       dark: true,
       title: 'Scheduled maintenance',
       description: 'Billing is read-only from 01:00 to 03:00 UTC.',
-      meta: '02 Sep',
+      meta: '02 Sep 2026',
     });
   }
 

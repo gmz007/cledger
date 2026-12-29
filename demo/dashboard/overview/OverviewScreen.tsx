@@ -157,7 +157,7 @@ export function OverviewScreen({ workspace }: { workspace: Workspace }) {
           columns={columns}
           data={renewals}
           rowKey={({ id }) => id}
-          empty="No contract is due for renewal"
+          empty="No renewals at risk. Accounts whose renewal is due appear here."
         />
       </Panel>
     </>

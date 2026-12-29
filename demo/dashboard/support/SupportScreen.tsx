@@ -107,7 +107,6 @@ export function SupportScreen(props: {
     {
       key: 'subject',
       title: 'Subject',
-      width: '25%',
       onClick: ({ id }) => openScreen('support', id),
     },
     {
@@ -131,7 +130,7 @@ export function SupportScreen(props: {
       compare: (a, b) =>
         priorities.indexOf(a.priority) - priorities.indexOf(b.priority),
     },
-    { key: 'assignee', title: 'Assignee' },
+    { key: 'assignee', title: 'Assignee', width: 124 },
     {
       key: 'minutesLeft',
       title: 'SLA',
@@ -144,7 +143,7 @@ export function SupportScreen(props: {
       ),
       compare: (a, b) => a.minutesLeft - b.minutesLeft,
     },
-    { key: 'updated', title: 'Updated', mono: true, width: 140 },
+    { key: 'updated', title: 'Updated', mono: true, width: 176 },
   ];
 
   return (

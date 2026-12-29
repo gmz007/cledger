@@ -15,7 +15,7 @@
   li + li::before {
     // The empty text after the slash keeps screen readers from reading it.
     content: '/' / '';
-    margin: 0 5px;
+    margin: 0 6px;
     color: var(--cl-muted);
     font-weight: 400;
   }

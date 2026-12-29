@@ -50,7 +50,7 @@ export function ApiKeysPanel(props: {
         columns={columns}
         data={apiKeys}
         rowKey={(key) => key.prefix}
-        empty="No active keys"
+        empty="No active keys. Keys that can use the API appear here."
       />
       {revoking && (
         <ConfirmDialog
