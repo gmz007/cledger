@@ -244,7 +244,7 @@ test('calls onBlur on leaving it, but not on opening the calendar', async () => 
   await userEvent.tab();
   await expect.element(next).toHaveFocus();
   await expect.element(calendar).not.toBeInTheDocument();
-  expect(onBlur).toHaveBeenCalledOnce();
+  await expect.poll(() => onBlur.mock.calls.length).toBe(1);
 });
 
 test('Escape in a modal closes only the calendar', async () => {

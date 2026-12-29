@@ -288,7 +288,7 @@ test('calls onBlur on leaving it, but not on moving inside it', async () => {
   await userEvent.tab();
   await expect.element(next).toHaveFocus();
   await expect.element(calendar).not.toBeInTheDocument();
-  expect(onBlur).toHaveBeenCalledOnce();
+  await expect.poll(() => onBlur.mock.calls.length).toBe(1);
 });
 
 test('puts the halves and the months below each other when narrow', async () => {
