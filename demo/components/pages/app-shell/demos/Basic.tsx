@@ -42,7 +42,7 @@ export function Basic() {
       tools={
         <DropdownMenu
           align="end"
-          trigger={<Button variant="text">A. Whitfield ▾</Button>}
+          trigger={<Button variant="text">A. Whitfield&ensp;▾</Button>}
           items={[
             {
               label: 'Back to the documentation',
