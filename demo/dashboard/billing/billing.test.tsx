@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import { setConnection } from '../../shared/mockServer';
 import {
   expectAccessible,
   renderDashboard,
@@ -43,4 +44,42 @@ test('reminds every customer who is late', async () => {
     .element(page.getByText(/^\d reminders sent$/).first())
     .toBeInTheDocument();
   await expectAccessible(screen.container);
+});
+
+test('issues nothing when a billing run fails, and can run it again', async () => {
+  const screen = await renderDashboard('billing');
+  await userEvent.click(screen.getByRole('button', { name: 'Run billing' }));
+  const issue = page.getByRole('button', { name: /^Issue \d/ });
+  await expect.element(issue).toBeVisible();
+  const label = issue.element().textContent;
+
+  setConnection('failing');
+  await userEvent.click(issue);
+  await expect
+    .element(page.getByText('The change wasn’t saved').first())
+    .toBeInTheDocument();
+  await expect.element(issue).toMatchTextContent(label!);
+
+  setConnection('instant');
+  await userEvent.click(issue);
+  await expect
+    .element(page.getByText('Billing run completed').first())
+    .toBeInTheDocument();
+});
+
+test('sends no reminders when they are called off', async () => {
+  const screen = await renderDashboard('billing');
+  const remind = screen.getByRole('button', { name: 'Remind all' });
+  await expect.element(remind).toBeEnabled();
+  remind.element().focus();
+  await userEvent.keyboard('{Enter}');
+  const dialog = page.getByRole('alertdialog', { name: 'Remind all' });
+  await expect.element(dialog).toBeVisible();
+  await expectAccessible(dialog.element());
+  await userEvent.keyboard('{Escape}');
+  await expect.element(dialog).not.toBeInTheDocument();
+  await expect.element(remind).toHaveFocus();
+  await expect
+    .element(page.getByText(/reminders sent$/))
+    .not.toBeInTheDocument();
 });

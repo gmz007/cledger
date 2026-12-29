@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import { setConnection } from '../../shared/mockServer';
 import {
   expectAccessible,
   renderDashboard,
@@ -72,4 +73,84 @@ test('applies new rules to the tickets that nobody has', async () => {
   await expect
     .element(page.getByText('3 tickets assigned.').first())
     .toBeInTheDocument();
+});
+
+test('keeps a ticket that couldn’t be created in the form', async () => {
+  const screen = await renderDashboard('support');
+  await expect
+    .element(screen.getByRole('button', { name: /^SCIM/ }))
+    .toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'New ticket' }));
+  const dialog = page.getByRole('dialog', { name: 'New ticket' });
+  const subject = dialog.getByRole('textbox', { name: /^Subject/ });
+  await userEvent.fill(
+    dialog.getByRole('combobox', { name: /^Account/ }),
+    'calder',
+  );
+  await userEvent.click(page.getByRole('option', { name: /Calder/ }));
+  await userEvent.fill(subject, 'Wrong address on the invoice');
+  await userEvent.fill(
+    dialog.getByRole('textbox', { name: /^Description/ }),
+    'We moved in July.',
+  );
+
+  setConnection('failing');
+  const create = dialog.getByRole('button', { name: 'Create ticket' });
+  await userEvent.click(create);
+  await expect
+    .element(page.getByText('The change wasn’t saved').first())
+    .toBeInTheDocument();
+  await expect.element(subject).toHaveValue('Wrong address on the invoice');
+
+  setConnection('instant');
+  await userEvent.click(create);
+  await expect
+    .element(screen.getByRole('button', { name: /^Wrong address/ }))
+    .toBeVisible();
+});
+
+test('offers to load the assignment rules again', async () => {
+  const screen = await renderDashboard('support');
+  const open = screen.getByRole('button', { name: 'Assignment rules' });
+  await expect.element(open).toBeEnabled();
+  await expect
+    .element(screen.getByRole('button', { name: /^SCIM/ }))
+    .toBeVisible();
+
+  setConnection('failing');
+  await userEvent.click(open);
+  await expect.element(page.getByText('Couldn’t load the rules')).toBeVisible();
+  await expect
+    .element(page.getByRole('button', { name: 'Save rules' }))
+    .toBeDisabled();
+
+  setConnection('instant');
+  await userEvent.click(page.getByRole('button', { name: 'Try again' }));
+  await expect
+    .element(page.getByRole('combobox', { name: 'Urgent tickets' }))
+    .toBeVisible();
+});
+
+test('links the records of a ticket only to those who can open them', async () => {
+  const screen = await renderDashboard('support/TKT-20867');
+  const ticket = page.getByRole('dialog', { name: /^Card declined/ });
+  await expect
+    .element(ticket.getByRole('link', { name: 'INV-24141' }))
+    .toBeVisible();
+  await userEvent.keyboard('{Escape}');
+
+  await userEvent.click(screen.getByRole('button', { name: /A\. Whitfield/ }));
+  await userEvent.click(page.getByRole('menuitem', { name: 'Sign out' }));
+  await userEvent.fill(
+    screen.getByRole('textbox', { name: /Work email/ }),
+    'k.mensah@meridian.example',
+  );
+  await userEvent.click(screen.getByRole('button', { name: /Okta/ }));
+  await userEvent.click(screen.getByRole('link', { name: 'Support queue' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Card declined/ }));
+
+  // Engineering opens neither accounts nor billing.
+  await expect.element(ticket.getByText('INV-24141')).toBeVisible();
+  await expect.element(ticket.getByRole('link')).not.toBeInTheDocument();
+  await expectAccessible(page.getByRole('dialog').element());
 });
