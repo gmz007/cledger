@@ -219,14 +219,20 @@ test('opens and leaves the menu of a key with the keyboard', async () => {
   });
   await expect.element(actions).toBeVisible();
   actions.element().focus();
+  const rotate = page.getByRole('menuitem', { name: 'Rotate' });
   await userEvent.keyboard('{Enter}');
-  await expect
-    .element(page.getByRole('menuitem', { name: 'Rotate' }))
-    .toHaveFocus();
+  await expect.element(rotate).toHaveFocus();
   await userEvent.keyboard('{Escape}');
   await expect.element(actions).toHaveFocus();
 
-  await userEvent.keyboard('{Enter}{End}{Enter}');
+  await userEvent.keyboard('{Enter}');
+  // The menu only takes keys once it has the focus.
+  await expect.element(rotate).toHaveFocus();
+  await userEvent.keyboard('{End}');
+  await expect
+    .element(page.getByRole('menuitem', { name: 'Revoke' }))
+    .toHaveFocus();
+  await userEvent.keyboard('{Enter}');
   const dialog = page.getByRole('alertdialog');
   await expect.element(dialog).toBeVisible();
   await userEvent.keyboard('{Escape}');
