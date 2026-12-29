@@ -6,6 +6,7 @@ import { ModalPage } from './pages/modal/ModalPage';
 import { TablePage } from './pages/table/TablePage';
 import { ButtonPage } from './pages/button/ButtonPage';
 import { TextareaPage } from './pages/textarea/TextareaPage';
+import { RadioGroupPage } from './pages/radio-group/RadioGroupPage';
 import { CheckboxPage } from './pages/checkbox/CheckboxPage';
 import { SwitchPage } from './pages/switch/SwitchPage';
 import { DropdownMenuPage } from './pages/dropdown-menu/DropdownMenuPage';
@@ -79,6 +80,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Select',
         summary: 'Picks one option from a list.',
         page: { path: '/components/select', component: SelectPage },
+      },
+      {
+        name: 'Radio group',
+        summary: 'Picks one of a few options that stay in view.',
+        page: { path: '/components/radio-group', component: RadioGroupPage },
       },
       {
         name: 'Checkbox',
