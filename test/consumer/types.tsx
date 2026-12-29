@@ -1,7 +1,7 @@
 // Checks the published types. Each @ts-expect-error fails the check if
 // TypeScript stops catching the mistake below it.
 import { createRef } from 'react';
-import { Button, Select, Table } from 'cledger';
+import { Button, Combobox, Select, Table } from 'cledger';
 
 interface Account {
   id: string;
@@ -65,5 +65,13 @@ export const select = (
     ref={createRef<HTMLButtonElement>()}
     options={plans}
     onChange={(plan: 'standard' | 'growth') => plan}
+  />
+);
+
+export const combobox = (
+  <Combobox
+    ref={createRef<HTMLInputElement>()}
+    options={plans}
+    onChange={(plan: 'standard' | 'growth' | null) => plan}
   />
 );
