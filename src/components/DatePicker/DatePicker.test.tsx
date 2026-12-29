@@ -7,7 +7,11 @@ import { expectAccessible } from '../../test/accessibility.js';
 
 const day = (name: string) => page.getByRole('gridcell', { name, exact: true });
 const calendar = page.getByRole('dialog', { name: 'Choose a date' });
-const focusedDay = () => document.activeElement?.getAttribute('aria-label');
+/** Undefined until focus is on a day, as the picker has a label as well. */
+const focusedDay = () =>
+  document.activeElement
+    ?.closest('[role="gridcell"]')
+    ?.getAttribute('aria-label');
 
 test('picks a day with the mouse and gives focus back', async () => {
   const onChange = vi.fn();
