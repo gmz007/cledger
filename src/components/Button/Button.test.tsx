@@ -2,7 +2,7 @@ import { createRef } from 'react';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { Button } from 'cledger';
+import { Button, DropdownMenu } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
 test('has no accessibility violations in any variant', async () => {
@@ -118,4 +118,40 @@ test('keeps the focus when it is disabled by its own click', async () => {
     .element(screen.getByRole('button', { name: 'Next' }))
     .toHaveFocus();
   expect(button.element()).toHaveProperty('disabled', true);
+});
+
+test('opens no menu while it keeps the focus', async () => {
+  const onClick = vi.fn();
+  const menu = (disabled: boolean) => (
+    <div onClick={onClick}>
+      <DropdownMenu
+        trigger={<Button disabled={disabled}>Snooze</Button>}
+        items={[{ label: 'For an hour', onClick: vi.fn() }]}
+      />
+    </div>
+  );
+  const screen = await render(menu(false));
+  const button = screen.getByRole('button', { name: 'Snooze' });
+  await userEvent.tab();
+  await screen.rerender(menu(true));
+
+  await button.click({ force: true });
+  await userEvent.keyboard('{ArrowDown}');
+  await userEvent.keyboard('{Enter}');
+  await expect.element(button).toHaveFocus();
+  await expect.element(screen.getByRole('menu')).not.toBeInTheDocument();
+  expect(onClick).not.toHaveBeenCalled();
+});
+
+test('keeps the focus when the person leaves the window', async () => {
+  const screen = await render(<Button>Send</Button>);
+  const button = screen.getByRole('button');
+  await userEvent.tab();
+  await screen.rerender(<Button disabled>Send</Button>);
+
+  // The browser sends this while the button stays the active element.
+  button.element().dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+  await new Promise(requestAnimationFrame);
+  await expect.element(button).toHaveAttribute('aria-disabled', 'true');
+  await expect.element(button).toHaveFocus();
 });

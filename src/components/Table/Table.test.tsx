@@ -631,4 +631,11 @@ test('keeps the focus nearby when an action clears the selection', async () => {
   await expect
     .element(screen.getByRole('checkbox', { name: 'Select all rows' }))
     .toHaveFocus();
+
+  // Clearing the selection by hand moves nothing.
+  const row = screen.getByRole('checkbox', { name: /Halliwell|ACC-1/ });
+  await row.click();
+  await row.click();
+  await expect.element(row).not.toBeChecked();
+  await expect.element(row).toHaveFocus();
 });

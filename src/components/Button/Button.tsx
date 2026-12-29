@@ -37,19 +37,32 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         type={type}
         className={classNames(styles.button, styles[variant], className)}
         {...props}
+        // A menu or a popover may open on these instead of on a click.
+        {...(onlyLooksDisabled && {
+          onPointerDown: undefined,
+          onMouseDown: undefined,
+          onKeyDown: undefined,
+        })}
         disabled={disabled && !onlyLooksDisabled}
         aria-disabled={onlyLooksDisabled || props['aria-disabled']}
         onClick={(event) => {
-          // Also stops it from submitting a form.
-          if (onlyLooksDisabled) event.preventDefault();
-          else onClick?.(event);
+          if (onlyLooksDisabled) {
+            // Also stops it from submitting a form.
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          onClick?.(event);
         }}
         onFocus={(event) => {
           setHasFocus(true);
           onFocus?.(event);
         }}
         onBlur={(event) => {
-          setHasFocus(false);
+          // It is still the active element when the person leaves the window.
+          if (document.activeElement !== event.currentTarget) {
+            setHasFocus(false);
+          }
           onBlur?.(event);
         }}
       />

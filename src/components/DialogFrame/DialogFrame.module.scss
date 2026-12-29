@@ -5,6 +5,11 @@
 // Keeps toasts off the buttons.
 :root:has(.footer) {
   --cl-toast-bottom: 72px;
+
+  // The buttons may take two rows.
+  @media (max-width: 599px) {
+    --cl-toast-bottom: 104px;
+  }
 }
 
 .scrim,
@@ -143,6 +148,8 @@
 }
 
 .body {
+  // Keeps the header of a table below the header of the dialog.
+  isolation: isolate;
   padding: 20px;
 }
 

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { Button, Field, Input, Modal, Select } from 'cledger';
+import { Button, Field, Input, Modal, Select, Table } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
 function Example({ children }: { children?: ReactNode }) {
@@ -152,4 +152,32 @@ test('keeps the title and actions in view while the content scrolls', async () =
   await expect
     .element(screen.getByRole('heading', { name: 'Change plan' }))
     .toBeInViewport({ ratio: 1 });
+});
+
+test('keeps its header above that of a table', async () => {
+  const screen = await render(
+    <Example>
+      <Table
+        label="Accounts"
+        columns={[{ key: 'id', title: 'ID' }]}
+        data={[{ id: 'ACC-1' }]}
+        rowKey={({ id }) => id}
+        maxHeight={200}
+      />
+      <div style={{ height: 3000 }} />
+    </Example>,
+  );
+  await screen.getByRole('button', { name: 'Open' }).click();
+  const title = screen.getByRole('heading', { name: 'Change plan' }).element();
+  const tableHeader = screen.getByRole('columnheader').element();
+  const topOf = (element: Element) => element.getBoundingClientRect().top;
+
+  // The title moves too at first, until it reaches the top of the window.
+  const scroller = title.closest('[role="dialog"]')!.parentElement!;
+  scroller.scrollTop = 200;
+  scroller.scrollTop += topOf(tableHeader) - topOf(title);
+  expect(topOf(tableHeader)).toBeCloseTo(topOf(title), 0);
+
+  const { left, top, height } = title.getBoundingClientRect();
+  expect(document.elementFromPoint(left + 5, top + height / 2)).toBe(title);
 });

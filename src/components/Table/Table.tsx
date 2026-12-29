@@ -133,7 +133,9 @@ export function Table<Row>({
   // An action that clears the selection also disables its own button, which
   // would lose the focus. The next thing to do is to select again.
   useLayoutEffect(() => {
-    if (!hasSelection && actionsHaveFocus.current) selectAll.current?.focus();
+    if (hasSelection || !actionsHaveFocus.current) return;
+    actionsHaveFocus.current = false;
+    selectAll.current?.focus();
   }, [hasSelection]);
 
   function goToPage(next: number) {
