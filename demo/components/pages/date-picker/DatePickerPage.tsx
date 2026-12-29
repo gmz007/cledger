@@ -42,7 +42,7 @@ export function DatePickerPage() {
           <Example
             layout="stack"
             title="A range"
-            description="Click From or To to choose that day. An earlier To than From swaps them."
+            description="Click either date to change it."
             code={periodCode}
           >
             <Period />
@@ -168,12 +168,6 @@ export function DatePickerPage() {
               name: 'max',
               type: 'string',
               description: 'The latest day that can be chosen.',
-            },
-            {
-              name: 'placeholder',
-              type: 'string',
-              defaultValue: "'Choose a date'",
-              description: 'Shown in each half without a date.',
             },
             {
               name: 'disabled',

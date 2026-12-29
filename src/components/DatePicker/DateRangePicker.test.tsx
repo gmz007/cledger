@@ -41,7 +41,7 @@ test('picks both days with the mouse, one after the other', async () => {
   await expect
     .element(page.getByRole('group', { name: 'Period' }))
     .toBeVisible();
-  await expect.element(from).toMatchTextContent('Choose a date');
+  await expect.element(from).toMatchTextContent('From');
 
   await from.click();
   await expect.element(hint).toMatchTextContent('first day');
@@ -49,7 +49,7 @@ test('picks both days with the mouse, one after the other', async () => {
   await page.getByRole('gridcell', { name: / 10 / }).first().click();
   await expect.element(hint).toMatchTextContent('last day');
   await expect.element(from).toMatchTextContent('10');
-  await expect.element(to).toMatchTextContent('Choose a date');
+  await expect.element(to).toMatchTextContent('To');
   await expect.element(to).toHaveAttribute('aria-expanded', 'true');
   expect(onChange).not.toHaveBeenCalled();
   // Otherwise the days would move under the pointer.
@@ -110,7 +110,7 @@ test('starts a new range with a first day after the last one', async () => {
 
   await from.click();
   await day('Thursday 3 September 2026').click();
-  await expect.element(to).toMatchTextContent('Choose a date');
+  await expect.element(to).toMatchTextContent('To');
   expect(onChange).not.toHaveBeenCalled();
 
   // Closing it halfway brings the old range back.
@@ -171,8 +171,8 @@ test('clears both days', async () => {
   await page.getByRole('button', { name: 'Clear' }).click();
 
   expect(onChange).toHaveBeenCalledExactlyOnceWith(null);
-  await expect.element(from).toMatchTextContent('Choose a date');
-  await expect.element(to).toMatchTextContent('Choose a date');
+  await expect.element(from).toMatchTextContent('From');
+  await expect.element(to).toMatchTextContent('To');
 });
 
 test('shows the months before the latest day, not the empty one after', async () => {

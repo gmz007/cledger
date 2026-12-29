@@ -6,13 +6,12 @@
   container-type: inline-size;
   // A container doesn't take a width from what is in it. This is for places
   // that would, such as a row of filters.
-  contain-intrinsic-inline-size: 300px;
+  contain-intrinsic-inline-size: 240px;
 }
 
 .box {
   @include control;
   display: flex;
-  height: auto;
   padding: 0;
   overflow: hidden;
 
@@ -33,10 +32,10 @@
 .half {
   display: flex;
   flex: 1 1 0;
+  justify-content: space-between;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  height: 26px;
   margin: 0;
   padding: 0 10px;
   border: 0 solid var(--cl-control-border);
@@ -64,15 +63,6 @@
   border-left-width: 1px;
 }
 
-.label {
-  flex: none;
-  color: var(--cl-muted);
-
-  :disabled > & {
-    color: inherit;
-  }
-}
-
 .value {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -84,28 +74,18 @@
 }
 
 .caret {
-  margin-left: auto;
   color: var(--cl-faint);
 }
 
 // Too narrow for two dates beside each other.
-@container (max-width: 279px) {
+@container (max-width: 223px) {
   .box {
     flex-direction: column;
-  }
-
-  .half {
-    flex: none;
+    height: 55px;
   }
 
   .to {
-    height: 27px;
     border-width: 1px 0 0;
-  }
-
-  // Lines up the dates.
-  .label {
-    min-width: 30px;
   }
 }
 

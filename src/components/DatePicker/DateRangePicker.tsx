@@ -45,8 +45,6 @@ export interface DateRangePickerProps extends Omit<
   min?: string;
   /** The latest day that can be chosen. */
   max?: string;
-  /** Shown in each half without a date. */
-  placeholder?: string;
   /** Sends the first day under this name when a form is submitted. */
   fromName?: string;
   /** Sends the last day under this name when a form is submitted. */
@@ -66,7 +64,6 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       onChange,
       min,
       max,
-      placeholder = 'Choose a date',
       fromName,
       toName,
       form,
@@ -253,21 +250,18 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
             }
           }}
         >
-          <span className={styles.label} aria-hidden>
-            {label}
-          </span>
           <span
             className={styles.value}
             data-placeholder={date ? undefined : ''}
+            // Screen readers already read From and To as the name.
+            aria-hidden={date ? undefined : true}
             onMouseEnter={showFullText}
           >
-            {date ? formatDate(date) : placeholder}
+            {date ? formatDate(date) : label}
           </span>
-          {half === 'to' && (
-            <span className={styles.caret} aria-hidden>
-              ▾
-            </span>
-          )}
+          <span className={styles.caret} aria-hidden>
+            ▾
+          </span>
         </Popover.Trigger>
       );
     }
