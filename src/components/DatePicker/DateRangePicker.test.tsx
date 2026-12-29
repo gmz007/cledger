@@ -137,7 +137,43 @@ test('moves to the other date when its half is clicked', async () => {
   await expect.element(day('Saturday 20 June 2026')).toHaveFocus();
 });
 
-test('picks a range backwards with the keyboard', async () => {
+test('starts a new range with a last day before the first one', async () => {
+  const onChange = vi.fn();
+  await render(<Period onChange={onChange} />);
+
+  await to.click();
+  await day('Monday 10 August 2026').click();
+  await expect.element(from).toMatchTextContent('10 Aug 2026');
+  await expect.element(to).toMatchTextContent('To');
+  await expect.element(hint).toMatchTextContent('last day');
+  expect(onChange).not.toHaveBeenCalled();
+
+  await day('Thursday 20 August 2026').click();
+  expect(onChange).toHaveBeenCalledExactlyOnceWith({
+    from: '2026-08-10',
+    to: '2026-08-20',
+  });
+  await expect.element(calendar).not.toBeInTheDocument();
+});
+
+test('picks the last day first when To is clicked on an empty range', async () => {
+  const onChange = vi.fn();
+  await render(<Period start={null} onChange={onChange} />);
+
+  await to.click();
+  await page.getByRole('gridcell', { name: / 14 / }).first().click();
+  await expect.element(hint).toMatchTextContent('first day');
+  await expect.element(from).toMatchTextContent('From');
+  await expect.element(to).toMatchTextContent('14');
+
+  await page.getByRole('gridcell', { name: / 10 / }).first().click();
+  expect(onChange).toHaveBeenCalledOnce();
+  await expect.element(calendar).not.toBeInTheDocument();
+  await expect.element(from).toMatchTextContent('10');
+  await expect.element(to).toMatchTextContent('14');
+});
+
+test('picks a range with the keyboard, starting again on the way', async () => {
   const onChange = vi.fn();
   await render(
     <DateRangePicker
@@ -151,15 +187,19 @@ test('picks a range backwards with the keyboard', async () => {
   await userEvent.keyboard('{ArrowDown}');
   // Without a date it starts at today, or at the closest day to it.
   await expect.element(day('Monday 31 August 2026')).toHaveFocus();
+  expect(selectedDays()).toBe(0);
   await userEvent.keyboard('{Enter}');
   await expect.element(hint).toMatchTextContent('last day');
-  await userEvent.keyboard('{ArrowUp}');
-  await expect.poll(selectedDays).toBe(8);
+  await userEvent.keyboard('{ArrowUp}{Enter}');
+  await expect.element(from).toMatchTextContent('24 Aug 2026');
+  await expect.element(to).toMatchTextContent('To');
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.poll(selectedDays).toBe(2);
   await userEvent.keyboard('{Enter}');
 
   expect(onChange).toHaveBeenCalledExactlyOnceWith({
     from: '2026-08-24',
-    to: '2026-08-31',
+    to: '2026-08-25',
   });
   await expect.element(to).toHaveFocus();
 });

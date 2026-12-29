@@ -21,12 +21,7 @@ export function withDay(
   end: RangeEnd,
   day: string,
 ): RangeDraft {
-  // A first day after the whole range starts a new one.
-  if (end === 'from' && isComplete(draft) && day > draft.to) {
-    return { from: day };
-  }
-  const other = end === 'from' ? draft.to : draft.from;
-  if (!other) return { [end]: day };
-  // Days chosen in the wrong order swap places.
-  return day < other ? { from: day, to: other } : { from: other, to: day };
+  const next = { ...draft, [end]: day };
+  // A last day before the first one, or the reverse, starts a new range.
+  return isComplete(next) && next.from > next.to ? { from: day } : next;
 }

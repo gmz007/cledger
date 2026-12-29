@@ -89,7 +89,9 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     /** The day the pointer or focus is on, for a preview of the range. */
     const [reached, setReached] = useState<string | null>(null);
     const shown = open ? draft : (range ?? {});
-    const preview = reached ? withDay(draft, end, reached) : draft;
+    // Before the first choice, a preview would look like a chosen day.
+    const hasPreview = reached && (draft.from || draft.to);
+    const preview = hasPreview ? withDay(draft, end, reached) : draft;
 
     const triggerIds = { from: useId(), to: useId() };
     const boxRef = useRef<HTMLDivElement>(null);
@@ -135,7 +137,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
       // After a new first day the last one can change too, so it stays open.
       const isDone = isComplete(next) && (end === 'to' || !draft.from);
       if (isDone) setOpen(false);
-      else setEnd(end === 'from' ? 'to' : 'from');
+      else setEnd(next.from ? 'to' : 'from');
     }
 
     function clear() {
