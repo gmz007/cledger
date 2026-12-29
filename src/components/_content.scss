@@ -1,9 +1,11 @@
 // For components that hold whatever an app puts in them.
 
+@use 'text' as *;
+
 // The look of text placed straight inside.
 @mixin content-text {
   color: var(--cl-ink);
-  font: 400 12.5px/1.5 var(--cl-font-sans);
+  @include body-text;
   overflow-wrap: break-word;
 }
 

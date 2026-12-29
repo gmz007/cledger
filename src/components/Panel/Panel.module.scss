@@ -1,4 +1,5 @@
 @use '../content' as *;
+@use '../text' as *;
 
 .panel {
   border: 1px solid var(--cl-panel-border);
@@ -39,7 +40,7 @@
   // Stays at the right without a title too.
   margin-left: auto;
   color: var(--cl-muted);
-  font: 400 11px/1.4 var(--cl-font-sans);
+  @include note-text;
 }
 
 .body {

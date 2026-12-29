@@ -1,4 +1,5 @@
 @use '../focus' as *;
+@use '../text' as *;
 
 .breadcrumb {
   display: flex;
@@ -6,7 +7,7 @@
   margin: 0;
   padding: 0;
   color: var(--cl-muted);
-  font: 400 12px/1.5 var(--cl-font-sans);
+  @include control-text(1.5);
   list-style: none;
   // Holds the links' clickable areas, which go behind the text.
   isolation: isolate;

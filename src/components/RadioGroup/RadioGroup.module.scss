@@ -1,5 +1,6 @@
 @use '../control' as *;
 @use '../focus' as *;
+@use '../text' as *;
 
 // The mark of the chosen option.
 @mixin dot($color, $background) {
@@ -24,7 +25,7 @@
   align-items: flex-start;
   gap: 8px;
   color: var(--cl-body);
-  font: 400 12px/1.5 var(--cl-font-sans);
+  @include control-text(1.5);
   cursor: pointer;
 
   > span {
@@ -42,7 +43,7 @@
   // Lines it up with the label.
   padding-left: 21px;
   color: var(--cl-muted);
-  font: 400 11px/1.4 var(--cl-font-sans);
+  @include note-text;
 }
 
 .radio {

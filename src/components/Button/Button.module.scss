@@ -1,4 +1,5 @@
 @use '../focus' as *;
+@use '../text' as *;
 
 .button {
   box-sizing: border-box;
@@ -10,7 +11,7 @@
   padding: 0 12px;
   border: 1px solid;
   border-radius: var(--cl-radius-control);
-  font: 500 12px var(--cl-font-sans);
+  @include button-text;
   white-space: nowrap;
   cursor: pointer;
   transition:

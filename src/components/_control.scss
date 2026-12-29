@@ -1,3 +1,5 @@
+@use 'text' as *;
+
 // The box shared by every control that holds a value. States come from the
 // attributes Base UI sets, including data-invalid from a surrounding Field.
 @mixin control {
@@ -9,7 +11,7 @@
   border-radius: var(--cl-radius-control);
   background: var(--cl-surface);
   color: var(--cl-ink);
-  font: 400 12px var(--cl-font-sans);
+  @include control-text;
   transition:
     background-color var(--cl-transition),
     border-color var(--cl-transition),

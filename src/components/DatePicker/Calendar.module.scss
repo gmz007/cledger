@@ -1,4 +1,5 @@
 @use '../focus' as *;
+@use '../text' as *;
 
 .calendar {
   position: relative;
@@ -83,10 +84,8 @@
 
 .weekday {
   color: var(--cl-muted);
-  font: 600 10.5px/22px var(--cl-font-mono);
-  letter-spacing: 0.06em;
+  @include small-capital-label(22px);
   text-align: center;
-  text-transform: uppercase;
 }
 
 .day {

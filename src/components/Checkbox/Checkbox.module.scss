@@ -1,5 +1,6 @@
 @use '../control' as *;
 @use '../focus' as *;
+@use '../text' as *;
 
 // The mark of an indeterminate checkbox.
 @mixin dash($color, $background) {
@@ -22,7 +23,7 @@
   align-items: flex-start;
   gap: 8px;
   color: var(--cl-body);
-  font: 400 12px/1.5 var(--cl-font-sans);
+  @include control-text(1.5);
   cursor: pointer;
 
   > span {
