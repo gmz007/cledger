@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Banner, Button, PageHeader, SubNav, useToast } from 'cledger';
+import { Banner, Button, PageHeader, SaveBar, SubNav, useToast } from 'cledger';
 import { hrefOf, openScreen } from '../screens';
 import type { Workspace } from '../workspace';
 import { ApiKeysPanel } from './ApiKeysPanel';
@@ -36,9 +36,9 @@ export function SettingsScreen(props: {
     fields.some((name) => errors[name]),
   );
   const isValid = sectionsWithErrors.length === 0;
-  const hasChanges = Object.keys(saved).some(
+  const changeCount = Object.keys(saved).filter(
     (key) => saved[key as keyof Settings] !== draft[key as keyof Settings],
-  );
+  ).length;
 
   // Goes to the first field to correct, also after opening its section.
   useEffect(() => {
@@ -127,26 +127,32 @@ export function SettingsScreen(props: {
             }
           />
         </form>
-        {hasChanges && (
-          <div className="save-bar" role="group" aria-label="Unsaved changes">
-            <p>Unsaved changes</p>
-            <Button
-              onClick={() => {
-                onChange(saved);
-                clearErrors();
-              }}
-            >
-              Discard
-            </Button>
-            <Button
-              type="submit"
-              form="settings"
-              variant="primary"
-              disabled={saveFailed && !isValid}
-            >
-              Save changes
-            </Button>
-          </div>
+        {changeCount > 0 && (
+          <SaveBar
+            description={
+              changeCount === 1 ? '1 setting' : `${changeCount} settings`
+            }
+            actions={
+              <>
+                <Button
+                  onClick={() => {
+                    onChange(saved);
+                    clearErrors();
+                  }}
+                >
+                  Discard
+                </Button>
+                <Button
+                  type="submit"
+                  form="settings"
+                  variant="primary"
+                  disabled={saveFailed && !isValid}
+                >
+                  Save changes
+                </Button>
+              </>
+            }
+          />
         )}
       </SubNav>
     </>

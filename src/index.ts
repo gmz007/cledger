@@ -57,6 +57,8 @@ export { Panel } from './components/Panel/Panel.js';
 export type { PanelProps } from './components/Panel/Panel.js';
 export { ProgressBar } from './components/ProgressBar/ProgressBar.js';
 export type { ProgressBarProps } from './components/ProgressBar/ProgressBar.js';
+export { SaveBar } from './components/SaveBar/SaveBar.js';
+export type { SaveBarProps } from './components/SaveBar/SaveBar.js';
 export { Select } from './components/Select/Select.js';
 export type { SelectOption, SelectProps } from './components/Select/Select.js';
 export { Skeleton } from './components/Skeleton/Skeleton.js';

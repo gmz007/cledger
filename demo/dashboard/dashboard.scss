@@ -276,26 +276,3 @@ ul.prose {
   justify-content: space-between;
   gap: 12px;
 }
-
-// Keeps a focused field clear of the bar.
-:root:has(.save-bar) {
-  scroll-padding-bottom: 72px;
-}
-
-.save-bar {
-  position: sticky;
-  bottom: 0;
-  // Above the header of a table.
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border: 1px solid var(--cl-panel-border);
-  background: var(--cl-surface);
-
-  p {
-    margin-right: 12px;
-    color: var(--cl-secondary);
-  }
-}

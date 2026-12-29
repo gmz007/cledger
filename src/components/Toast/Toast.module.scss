@@ -4,7 +4,8 @@
 .viewport {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  // SaveBar moves them up, above itself.
+  bottom: var(--cl-toast-bottom, 24px);
   z-index: var(--cl-layer-toast);
   display: flex;
   flex-direction: column;
