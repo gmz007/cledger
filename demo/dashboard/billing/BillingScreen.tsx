@@ -2,17 +2,20 @@ import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
+  DateRangePicker,
   EmptyState,
   Input,
   PageHeader,
   Panel,
   Select,
   Table,
+  type DateRange,
 } from 'cledger';
 import type { PaymentMethod } from '../accounts/accounts';
 import { accountsQuery, invoicesQuery } from '../api/api';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
-import { addDays, formatDate, today } from '../shared/dates';
+import { addDays, formatDate, isWithin, today } from '../shared/dates';
+import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf, formatMoney, formatShortMoney } from '../shared/format';
 import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
@@ -45,7 +48,22 @@ const paymentMethods: PaymentMethod[] = [
   'Card',
 ];
 
-const noFilters = { query: '', status: 'all', method: 'all' };
+const noFilters = {
+  query: '',
+  status: 'all',
+  method: 'all',
+  issued: null as DateRange | null,
+};
+
+const exportColumns: ExportColumn<Invoice>[] = [
+  { title: 'Invoice', valueOf: ({ id }) => id },
+  { title: 'Account', valueOf: ({ billedTo }) => billedTo },
+  { title: 'Issued', valueOf: ({ issued }) => issued },
+  { title: 'Due', valueOf: ({ due }) => due },
+  { title: 'Amount (USD)', valueOf: ({ amount }) => amount },
+  { title: 'Payment method', valueOf: ({ paymentMethod }) => paymentMethod },
+  { title: 'Status', valueOf: statusOf },
+];
 
 export function BillingScreen(props: {
   user: Member;
@@ -85,6 +103,14 @@ export function BillingScreen(props: {
           isLoading
             ? 'Loading…'
             : `Every account is invoiced for three months at a time · ${countOf(invoices.length, 'invoice')} in the last year`
+        }
+        actions={
+          <ExportButton
+            name="invoices"
+            noun="invoice"
+            rows={shown}
+            columns={exportColumns}
+          />
         }
       />
       <LoadingTiles
@@ -194,6 +220,13 @@ export function BillingScreen(props: {
             value={filters.method}
             onChange={(method) => filterBy({ method })}
           />
+          <DateRangePicker
+            className="period"
+            aria-label="Issued"
+            max={today}
+            value={filters.issued}
+            onChange={(issued) => filterBy({ issued })}
+          />
         </div>
         <InvoiceTable
           invoices={shown}
@@ -205,7 +238,7 @@ export function BillingScreen(props: {
             <EmptyState
               kind="no-results"
               title="No invoices match these filters"
-              description="Try a different search term, status or method."
+              description="Try a different search term, status, method or period."
               actions={
                 <Button onClick={() => filterBy(noFilters)}>
                   Clear all filters
@@ -234,6 +267,7 @@ function matches(invoice: Invoice, filters: typeof noFilters) {
       value.toLowerCase().includes(query),
     ) &&
     (filters.status === 'all' || filters.status === statusOf(invoice)) &&
-    (filters.method === 'all' || filters.method === invoice.paymentMethod)
+    (filters.method === 'all' || filters.method === invoice.paymentMethod) &&
+    isWithin(invoice.issued, filters.issued)
   );
 }

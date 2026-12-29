@@ -1,3 +1,5 @@
+import type { DateRange } from 'cledger';
+
 /** The example takes place on this day, so that its records stay believable. */
 export const today = '2026-08-31';
 
@@ -16,6 +18,10 @@ export function addMonths(date: string, months: number) {
 
 export const daysBetween = (from: string, to: string) =>
   Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
+/** Every day is within no range at all. */
+export const isWithin = (date: string, range: DateRange | null) =>
+  !range || (date >= range.from && date <= range.to);
 
 const monthNames = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 

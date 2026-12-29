@@ -23,6 +23,7 @@ import {
 import { callsByDay, closedMonths } from './history';
 import { integrationRoutes } from './integrations';
 import { settingsRoutes } from './settings';
+import { viewRoutes } from './views';
 
 /** The backend of the example, with everything it can be asked. */
 export const server = createServer([
@@ -160,6 +161,7 @@ export const server = createServer([
 
   ...settingsRoutes,
   ...integrationRoutes,
+  ...viewRoutes,
   route('DELETE', '/workspace', () => {
     resetDatabase();
   }),

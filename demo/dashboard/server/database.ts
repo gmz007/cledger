@@ -15,6 +15,7 @@ import { initialInvoices } from './data/invoices';
 import { initialMembers } from './data/members';
 import { initialSettings } from './data/settings';
 import { initialTickets } from './data/tickets';
+import { initialViews } from './data/views';
 
 const firstRecords = () => ({
   accounts: initialAccounts,
@@ -31,6 +32,7 @@ const firstRecords = () => ({
   lastWebhookNumber: initialWebhooks.length,
   deliveries: initialDeliveries,
   settings: initialSettings,
+  views: initialViews,
   /** Who is signed in. */
   userEmail: initialMembers[0]!.email as string | null,
 });
