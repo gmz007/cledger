@@ -1,5 +1,5 @@
-import { useId, useState, type ReactNode } from 'react';
-import { Button } from 'cledger';
+import type { ReactNode } from 'react';
+import { Collapsible } from 'cledger';
 import { CodeBlock } from './CodeBlock';
 
 interface ExampleProps {
@@ -19,30 +19,22 @@ export function Example({
   layout = 'row',
   children,
 }: ExampleProps) {
-  const [open, setOpen] = useState(false);
-  const codeId = useId();
-
   return (
     <section className={`example example-${layout}`}>
       <div className="example-preview">{children}</div>
       <div className="example-info">
-        <div>
-          <h3>{title}</h3>
-          <p>{description}</p>
-        </div>
-        <Button
-          variant="text"
-          aria-expanded={open}
-          aria-controls={codeId}
-          aria-label={`${open ? 'Hide' : 'Show'} code for ${title}`}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? 'Hide code' : 'Show code'}
-        </Button>
+        <h3>{title}</h3>
+        <p>{description}</p>
       </div>
-      <div id={codeId} hidden={!open}>
+      <Collapsible
+        title={
+          <>
+            Code<span className="visually-hidden"> for {title}</span>
+          </>
+        }
+      >
         <CodeBlock code={code.trim()} />
-      </div>
+      </Collapsible>
     </section>
   );
 }

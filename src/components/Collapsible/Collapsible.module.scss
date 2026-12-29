@@ -1,0 +1,64 @@
+@use '../content' as *;
+
+.collapsible {
+  border: 1px solid var(--cl-panel-border);
+  background: var(--cl-surface);
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: var(--cl-ink);
+  font: 500 12.5px/1.5 var(--cl-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--cl-transition);
+
+  &:hover {
+    background: var(--cl-row-hover);
+  }
+
+  &:focus-visible {
+    border-radius: var(--cl-radius-control);
+    outline: 2px solid var(--cl-accent);
+    // Inside the row, so that nothing around it can cut it off.
+    outline-offset: -2px;
+  }
+}
+
+.title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+// Two sides of a square, turned to point right, or down when open.
+.arrow {
+  flex: none;
+  box-sizing: border-box;
+  width: 6px;
+  height: 6px;
+  border: solid var(--cl-muted);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  transition: transform var(--cl-transition);
+
+  .trigger[data-panel-open] > & {
+    transform: rotate(135deg);
+  }
+}
+
+.content {
+  padding: 4px 16px 14px;
+  @include content-text;
+
+  > form {
+    @include stacked-fields;
+  }
+}

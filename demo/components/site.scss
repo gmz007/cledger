@@ -191,10 +191,6 @@
 }
 
 .example-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
   padding: 12px 16px;
   border-top: 1px solid var(--cl-panel-border);
 
@@ -204,8 +200,19 @@
   }
 }
 
-.example .code {
+// The example's own border goes around the row that shows the code.
+.example > :last-child {
   border-width: 1px 0 0;
+}
+
+// Read out by screen readers only.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 section > p + .code {

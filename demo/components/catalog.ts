@@ -24,6 +24,7 @@ import { SkeletonPage } from './pages/skeleton/SkeletonPage';
 import { AppShellPage } from './pages/app-shell/AppShellPage';
 import { PanelPage } from './pages/panel/PanelPage';
 import { TabsPage } from './pages/tabs/TabsPage';
+import { CollapsiblePage } from './pages/collapsible/CollapsiblePage';
 import { SubNavPage } from './pages/sub-nav/SubNavPage';
 import { BreadcrumbPage } from './pages/breadcrumb/BreadcrumbPage';
 
@@ -197,6 +198,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Tabs',
         summary: 'Switches between views of one record.',
         page: { path: '/components/tabs', component: TabsPage },
+      },
+      {
+        name: 'Collapsible',
+        summary: 'Hides detail until someone asks for it.',
+        page: { path: '/components/collapsible', component: CollapsiblePage },
       },
       {
         name: 'Sub-nav',
