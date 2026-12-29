@@ -1,0 +1,12 @@
+// One look for every scroll bar on the page, including the app's own. Both rules
+// are weak enough for an app to override with a single selector.
+
+// The colour is inherited, so a dark area can change it for all it contains.
+:root {
+  scrollbar-color: var(--cl-scrollbar) transparent;
+}
+
+// The width isn't.
+* {
+  scrollbar-width: thin;
+}
