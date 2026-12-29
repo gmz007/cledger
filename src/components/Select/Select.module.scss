@@ -1,5 +1,6 @@
 @use '../control' as *;
 @use '../focus' as *;
+@use '../option-list' as *;
 
 .trigger {
   @include control;
@@ -45,53 +46,18 @@
 }
 
 .popup {
-  box-sizing: border-box;
+  @include option-list;
   min-width: var(--anchor-width);
-  max-width: var(--available-width);
-  max-height: min(320px, var(--available-height));
-  padding: 4px 0;
-  overflow-y: auto;
-  border: 1px solid var(--cl-floating-border);
-  outline: none;
-  background: var(--cl-surface);
-  box-shadow: var(--cl-shadow-floating);
 }
 
 .option {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 8px 14px;
-  outline: none;
-  color: var(--cl-body);
-  font: 400 12.5px/1.3 var(--cl-font-sans);
-  cursor: pointer;
-
-  &[data-highlighted] {
-    background: var(--cl-control-hover);
-    color: var(--cl-ink);
-  }
-
-  &[data-disabled] {
-    color: var(--cl-disabled);
-    cursor: not-allowed;
-  }
+  @include option;
 }
 
 .none {
-  padding: 8px 14px;
-  color: var(--cl-muted);
-  font: 400 12.5px/1.3 var(--cl-font-sans);
+  @include option-list-message;
 }
 
 .check {
   color: var(--cl-accent);
-}
-
-@media (forced-colors: active) {
-  .option[data-highlighted] {
-    outline: 1px solid;
-    outline-offset: -1px;
-  }
 }

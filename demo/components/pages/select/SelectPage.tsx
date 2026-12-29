@@ -16,7 +16,7 @@ export function SelectPage() {
       <section>
         <h2>When to use</h2>
         <ul className="guidance">
-          <li>Use it for about 4 to 15 options.</li>
+          <li>Use it for about 4 to 15 options. For more, use a Combobox.</li>
           <li>Put it in a Field, so it has a label and a place for errors.</li>
           <li>Type the first letters of an option to jump to it.</li>
         </ul>

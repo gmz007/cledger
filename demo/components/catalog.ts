@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { FieldPage } from './pages/field/FieldPage';
 import { InputPage } from './pages/input/InputPage';
 import { SelectPage } from './pages/select/SelectPage';
+import { ComboboxPage } from './pages/combobox/ComboboxPage';
 import { ModalPage } from './pages/modal/ModalPage';
 import { TablePage } from './pages/table/TablePage';
 import { ButtonPage } from './pages/button/ButtonPage';
@@ -80,6 +81,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Select',
         summary: 'Picks one option from a list.',
         page: { path: '/components/select', component: SelectPage },
+      },
+      {
+        name: 'Combobox',
+        summary: 'Finds one option in a long list as you type.',
+        page: { path: '/components/combobox', component: ComboboxPage },
       },
       {
         name: 'Checkbox',
