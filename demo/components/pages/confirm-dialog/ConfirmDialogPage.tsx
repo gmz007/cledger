@@ -88,12 +88,12 @@ export function ConfirmDialogPage() {
                 'What is affected. Each item has a label and a value.',
             },
             {
-              name: 'confirmText',
+              name: 'textToType',
               type: 'string',
               description: 'Text to type exactly before confirming.',
             },
             {
-              name: 'confirmTextLabel',
+              name: 'textToTypeLabel',
               type: 'ReactNode',
               defaultValue: "'Type the name to confirm'",
               description: 'The label of the text to type.',

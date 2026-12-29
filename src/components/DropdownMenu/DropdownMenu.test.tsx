@@ -69,7 +69,7 @@ test('an item can open a dialog, which gives focus back to the button', async ()
           onClose={close}
           onConfirm={close}
           title="Delete account"
-          confirmText="Acme"
+          textToType="Acme"
           confirmLabel="Delete"
         />
       </>

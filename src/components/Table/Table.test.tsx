@@ -20,7 +20,7 @@ const accounts: Account[] = [
 ];
 
 const columns: TableColumn<Account>[] = [
-  { key: 'name', title: 'Account', secondary: (account) => account.id },
+  { key: 'name', title: 'Account', detail: (account) => account.id },
   { key: 'owner', title: 'Owner' },
   {
     key: 'seats',
@@ -566,7 +566,7 @@ test('has links that can be clicked over 28px, but not on the second line', asyn
           key: 'owner',
           title: 'Owner',
           href: ({ id }) => `/${id}/owner`,
-          secondary: ({ id }) => id,
+          detail: ({ id }) => id,
         },
       ]}
       data={accounts.slice(0, 1)}

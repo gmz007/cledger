@@ -11,7 +11,7 @@ export function LoadingRows({
   selectable,
 }: {
   count: number;
-  columns: readonly { key: string; secondary?: unknown }[];
+  columns: readonly { key: string; detail?: unknown }[];
   selectable: boolean;
 }) {
   return Array.from({ length: count }, (_, row) => (
@@ -21,11 +21,11 @@ export function LoadingRows({
           <Skeleton width={13} height={13} />
         </td>
       )}
-      {columns.map(({ key, secondary }, column) => (
+      {columns.map(({ key, detail }, column) => (
         <td key={key}>
           <Skeleton width={barWidths[(row + column * 2) % barWidths.length]} />
-          {Boolean(secondary) && (
-            <div className={classNames(styles.secondary, styles.secondaryBar)}>
+          {Boolean(detail) && (
+            <div className={classNames(styles.detail, styles.detailBar)}>
               <Skeleton secondary width={62} />
             </div>
           )}

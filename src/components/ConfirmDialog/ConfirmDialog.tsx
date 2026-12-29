@@ -24,9 +24,9 @@ export interface ConfirmDialogProps {
     items: readonly { label: string; value: ReactNode }[];
   };
   /** Text to type exactly, such as the record's name, before confirming. */
-  confirmText?: string;
-  /** Says what `confirmText` is. */
-  confirmTextLabel?: ReactNode;
+  textToType?: string;
+  /** Says what `textToType` is. */
+  textToTypeLabel?: ReactNode;
   /** The action, as a verb: "Delete account". */
   confirmLabel: ReactNode;
   /** Blocks confirming, such as while the request runs. */
@@ -43,15 +43,15 @@ export function ConfirmDialog({
   description,
   warning,
   impact,
-  confirmText,
-  confirmTextLabel = 'Type the name to confirm',
+  textToType,
+  textToTypeLabel = 'Type the name to confirm',
   confirmLabel,
   confirmDisabled = false,
   children,
 }: ConfirmDialogProps) {
   const formId = useId();
   const [typedText, setTypedText] = useState('');
-  const matches = confirmText === undefined || typedText === confirmText;
+  const matches = textToType === undefined || typedText === textToType;
 
   function confirm(event: FormEvent) {
     event.preventDefault();
@@ -105,12 +105,12 @@ export function ConfirmDialog({
               />
             </div>
           )}
-          {confirmText !== undefined && (
+          {textToType !== undefined && (
             <Field
-              label={confirmTextLabel}
+              label={textToTypeLabel}
               help={
                 <>
-                  Type <strong>{confirmText}</strong> exactly, including
+                  Type <strong>{textToType}</strong> exactly, including
                   capitals.
                 </>
               }

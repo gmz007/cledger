@@ -24,7 +24,7 @@ interface ColumnBase<Row> {
   /** Makes the value a button. Use `href` for what has an address. */
   onClick?: (row: Row) => void;
   /** A second, smaller line under the value, such as a record ID. */
-  secondary?: (row: Row) => ReactNode;
+  detail?: (row: Row) => ReactNode;
   /** Orders two rows, and makes the column sortable. */
   compare?: (a: Row, b: Row) => number;
   /** Uses the monospaced font, for numbers, IDs and times. */
@@ -337,9 +337,9 @@ function BodyCell<Row>({
           </CellValue>
         )}
       </div>
-      {column.secondary && (
-        <div className={styles.secondary} onMouseEnter={showFullText}>
-          {column.secondary(row)}
+      {column.detail && (
+        <div className={styles.detail} onMouseEnter={showFullText}>
+          {column.detail(row)}
         </div>
       )}
     </td>

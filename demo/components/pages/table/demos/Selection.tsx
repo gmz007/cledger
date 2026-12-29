@@ -7,7 +7,7 @@ const columns: TableColumn<Account>[] = [
     key: 'name',
     title: 'Account',
     width: '32%',
-    secondary: (account) => account.id,
+    detail: (account) => account.id,
     compare: (a, b) => a.name.localeCompare(b.name),
   },
   { key: 'owner', title: 'Owner' },

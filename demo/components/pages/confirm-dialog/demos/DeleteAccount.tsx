@@ -29,8 +29,8 @@ export function DeleteAccount() {
             { label: 'Usage history', value: '18 months' },
           ],
         }}
-        confirmText="Halliwell Freight"
-        confirmTextLabel="Type the account name to confirm"
+        textToType="Halliwell Freight"
+        textToTypeLabel="Type the account name to confirm"
         confirmLabel="Delete account"
       />
     </>

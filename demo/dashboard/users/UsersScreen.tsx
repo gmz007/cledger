@@ -71,7 +71,7 @@ export function UsersScreen({ workspace }: { workspace: Workspace }) {
       key: 'name',
       title: 'Name',
       width: '26%',
-      secondary: ({ email }) => email,
+      detail: ({ email }) => email,
       compare: (a, b) => a.name.localeCompare(b.name),
     },
     { key: 'job', title: 'Job', width: '22%' },

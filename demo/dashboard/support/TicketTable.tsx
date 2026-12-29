@@ -16,7 +16,7 @@ export function TicketTable(props: { tickets: Ticket[]; user: Member }) {
           width: '40%',
           href: ({ id }) =>
             canOpen(user, 'support') ? hrefOf('support', id) : undefined,
-          secondary: ({ id }) => id,
+          detail: ({ id }) => id,
         },
         { key: 'priority', title: 'Priority' },
         { key: 'assignee', title: 'Assignee' },

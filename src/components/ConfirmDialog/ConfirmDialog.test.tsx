@@ -37,7 +37,7 @@ function DeleteAccount(props: Partial<ConfirmDialogProps>) {
 test('confirms by keyboard only once the text matches', async () => {
   onConfirm.mockClear();
   onOuterSubmit.mockClear();
-  const screen = await render(<DeleteAccount confirmText="Halliwell" />);
+  const screen = await render(<DeleteAccount textToType="Halliwell" />);
   await screen.getByRole('button', { name: 'Delete' }).click();
   const input = screen.getByRole('textbox');
   const confirm = screen.getByRole('button', { name: 'Delete account' });
