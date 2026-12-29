@@ -217,36 +217,41 @@ test('takes the label and error of a Field, and disabled', async () => {
   await expect.element(to).toBeDisabled();
 });
 
-test('is part of a form', async () => {
+test('stops a form from being submitted without a required range', async () => {
   const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
-  const form = (defaultValue?: DateRange) => (
-    <form key={String(defaultValue)} data-testid="form" onSubmit={onSubmit}>
-      <DateRangePicker
-        aria-label="Period"
-        defaultValue={defaultValue}
-        fromName="start"
-        toName="end"
-        required
-      />
+  await render(
+    <form onSubmit={onSubmit}>
+      <DateRangePicker aria-label="Period" required />
       <Button type="submit">Save</Button>
-      <Button type="reset">Reset</Button>
-    </form>
+    </form>,
   );
-  const screen = await render(form());
+
   await page.getByRole('button', { name: 'Save' }).click();
+
   expect(onSubmit).not.toHaveBeenCalled();
   await expect.element(from).toHaveFocus();
+});
 
-  await screen.rerender(form(august));
-  const data = () =>
-    Object.fromEntries(
-      new FormData(screen.getByTestId('form').element() as HTMLFormElement),
-    );
+test('sends its days with a form, and goes back to them on reset', async () => {
+  const screen = await render(
+    <form data-testid="form">
+      <DateRangePicker
+        aria-label="Period"
+        defaultValue={august}
+        fromName="start"
+        toName="end"
+      />
+      <Button type="reset">Reset</Button>
+    </form>,
+  );
+  const form = screen.getByTestId('form').element() as HTMLFormElement;
+  const data = () => Object.fromEntries(new FormData(form));
   await to.click();
   await day('Thursday 20 August 2026').click();
   await expect.poll(data).toEqual({ start: '2026-08-18', end: '2026-08-20' });
 
   await page.getByRole('button', { name: 'Reset' }).click();
+
   await expect.poll(data).toEqual({ start: '2026-08-18', end: '2026-08-31' });
   await expect.element(to).toMatchTextContent('31 Aug 2026');
 });
