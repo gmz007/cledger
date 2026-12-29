@@ -36,7 +36,7 @@ export function SaveButton() {
 
 ## Architecture
 
-- **Components** (`src/components`) are React components styled with SCSS modules. [Base UI](https://base-ui.com) provides the behavior of the form controls and overlays.
+- **Components** (`src/components`) are React components styled with SCSS modules. [Base UI](https://base-ui.com) provides complex behavior, such as that of dialogs, menus and selects. Where the browser already does the job, as for buttons and checkboxes, components use plain HTML elements.
 - **Design tokens** (`src/styles`) define the shared colors, typography and shadows as CSS variables.
 - **Demos** (`demo`) are separate apps built with the library, and not part of the package:
   - **Components** shows each component with live examples and its options.
