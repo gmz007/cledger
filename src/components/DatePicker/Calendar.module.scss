@@ -136,9 +136,17 @@
 }
 
 @media (forced-colors: active) {
+  .page[aria-disabled='true'] {
+    color: GrayText;
+  }
+
   .between {
     outline: 1px solid;
     outline-offset: -1px;
+
+    &:focus-visible {
+      outline-width: 3px;
+    }
   }
 
   .end,

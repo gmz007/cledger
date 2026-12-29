@@ -39,10 +39,13 @@ test('picks a range over two months with the mouse', async () => {
   await picker.click();
   expect(selectedDays()).toBe(14);
   await expectAccessible();
+  const { height } = calendar.element().getBoundingClientRect();
 
   await day('Tuesday 25 August 2026').click();
   await expect.element(page.getByRole('status')).toMatchTextContent('last day');
   expect(onChange).not.toHaveBeenCalled();
+  // Otherwise the days would move under the pointer.
+  expect(calendar.element().getBoundingClientRect().height).toBe(height);
 
   await day('Wednesday 2 September 2026').hover();
   await expect.poll(selectedDays).toBe(9);
