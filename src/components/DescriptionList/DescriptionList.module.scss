@@ -40,6 +40,7 @@
 
   > div {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
     gap: 16px;
     padding: 8px 12px;
@@ -58,6 +59,18 @@
 
   dd {
     text-align: right;
+
+    // A Skeleton has no text to line up with the label, and would make the row
+    // taller.
+    &:has(> [aria-hidden='true']) {
+      align-self: flex-start;
+    }
+  }
+
+  // The monospaced font moves up a little to line up with the label. This keeps
+  // that from making the row taller.
+  .mono {
+    margin-top: -2px;
   }
 
   > .total {

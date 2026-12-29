@@ -69,13 +69,16 @@ test.for(['columns', 'rows'] as const)(
   'keeps its height in %s when a value replaces its skeleton',
   async (layout) => {
     const listWith = (value: React.ReactNode) => (
-      <DescriptionList layout={layout} items={[{ label: 'Plan', value }]} />
+      <DescriptionList
+        layout={layout}
+        items={[{ label: 'Seats', value, mono: true }]}
+      />
     );
     const screen = await render(listWith(<Skeleton width={96} />));
     const list = screen.container.querySelector('dl')!;
     const loadingHeight = list.getBoundingClientRect().height;
 
-    await screen.rerender(listWith('Enterprise'));
+    await screen.rerender(listWith('1,840'));
     expect(list.getBoundingClientRect().height).toBe(loadingHeight);
   },
 );
@@ -100,4 +103,22 @@ test('lines up the values of rows at the right, and wraps a long one', async () 
   const list = screen.container.querySelector('dl')!;
   expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
   await expectAccessible(screen.container);
+});
+
+test('keeps the value of a row beside the first line of its label', async () => {
+  const screen = await render(
+    <div style={{ width: 240 }}>
+      <DescriptionList
+        layout="rows"
+        items={[
+          { label: 'Price per seat and month', value: '× $24', mono: true },
+        ]}
+      />
+    </div>,
+  );
+
+  const label = screen.container.querySelector('dt')!.getBoundingClientRect();
+  const value = screen.container.querySelector('dd')!.getBoundingClientRect();
+  expect(label.height).toBeGreaterThan(value.height);
+  expect(Math.abs(value.top - label.top)).toBeLessThan(2);
 });
