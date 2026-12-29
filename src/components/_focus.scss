@@ -13,4 +13,9 @@
   outline: 1px solid var(--cl-accent);
   outline-offset: -1px;
   box-shadow: var(--cl-focus-ring);
+
+  // High-contrast mode drops the ring, so the line has to show focus alone.
+  @media (forced-colors: active) {
+    outline-width: 2px;
+  }
 }
