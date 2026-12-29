@@ -28,6 +28,13 @@ export type {
 } from './components/Combobox/Combobox.js';
 export { ConfirmDialog } from './components/ConfirmDialog/ConfirmDialog.js';
 export type { ConfirmDialogProps } from './components/ConfirmDialog/ConfirmDialog.js';
+export { DatePicker } from './components/DatePicker/DatePicker.js';
+export type { DatePickerProps } from './components/DatePicker/DatePicker.js';
+export { DateRangePicker } from './components/DatePicker/DateRangePicker.js';
+export type {
+  DateRange,
+  DateRangePickerProps,
+} from './components/DatePicker/DateRangePicker.js';
 export { DescriptionList } from './components/DescriptionList/DescriptionList.js';
 export type {
   DescriptionListItem,

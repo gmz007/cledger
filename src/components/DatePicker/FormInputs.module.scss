@@ -1,0 +1,11 @@
+// Holds the value for a form. The browser shows its message about a missing
+// choice here, so it stays below the control.
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+}

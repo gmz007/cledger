@@ -3,6 +3,7 @@ import { FieldPage } from './pages/field/FieldPage';
 import { InputPage } from './pages/input/InputPage';
 import { SelectPage } from './pages/select/SelectPage';
 import { ComboboxPage } from './pages/combobox/ComboboxPage';
+import { DatePickerPage } from './pages/date-picker/DatePickerPage';
 import { ModalPage } from './pages/modal/ModalPage';
 import { TablePage } from './pages/table/TablePage';
 import { ButtonPage } from './pages/button/ButtonPage';
@@ -90,6 +91,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Combobox',
         summary: 'Finds one option in a long list as you type.',
         page: { path: '/components/combobox', component: ComboboxPage },
+      },
+      {
+        name: 'Date picker',
+        summary: 'Picks a day or a range of days.',
+        page: { path: '/components/date-picker', component: DatePickerPage },
       },
       {
         name: 'Radio group',
