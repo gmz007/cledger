@@ -1,0 +1,134 @@
+@use '../control' as *;
+@use '../focus' as *;
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.area {
+  @include control;
+  position: relative;
+  height: auto;
+  padding: 16px;
+  border-color: var(--cl-floating-border);
+  border-style: dashed;
+  color: var(--cl-secondary);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.choose {
+  color: var(--cl-accent);
+
+  .area:hover:not(:has(:disabled)) & {
+    color: var(--cl-accent-active);
+    text-decoration: underline;
+  }
+}
+
+.input {
+  position: absolute;
+  // Covers the border as well.
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+
+  &::file-selector-button {
+    cursor: inherit;
+  }
+
+  // Browsers don't report files dropped on a disabled input, and open them
+  // instead. This lets the area around it take them.
+  &:disabled {
+    pointer-events: none;
+  }
+}
+
+.area:has([data-invalid]) {
+  @include control-invalid;
+}
+
+.area:has(.input:focus-visible) {
+  @include focus-ring;
+}
+
+.dragging,
+.dragging:hover {
+  border-color: var(--cl-accent);
+  background: var(--cl-row-selected);
+}
+
+.area:has(.input:disabled) {
+  @include control-disabled;
+
+  .choose {
+    color: inherit;
+  }
+}
+
+.problem {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.files {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--cl-panel-border);
+  background: var(--cl-surface);
+  list-style: none;
+}
+
+.file {
+  position: relative;
+  padding: 4px 8px 4px 12px;
+
+  & + & {
+    border-top: 1px solid var(--cl-divider);
+  }
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  color: var(--cl-ink);
+  font: 400 12px/1.5 var(--cl-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.size {
+  color: var(--cl-muted);
+  font: 400 11.5px var(--cl-font-mono);
+  white-space: nowrap;
+}
+
+.fileError {
+  display: block;
+  padding-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
+// Runs along the line below the file, so that the row keeps its height.
+.progress {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--cl-accent);
+  // High-contrast mode would replace the colour and hide the bar.
+  forced-color-adjust: none;
+}
