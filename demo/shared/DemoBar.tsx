@@ -11,7 +11,7 @@ export function DemoBar({ currentId }: { currentId: string }) {
       <span>cledger</span>
       <span aria-hidden="true">/</span>
       <DropdownMenu
-        trigger={<Button variant="text">{current.name} ▾</Button>}
+        trigger={<Button variant="text">{current.name}&ensp;▾</Button>}
         items={[
           ...demos.map((demo) => ({
             label: demo === current ? `${demo.name} ✓` : demo.name,
