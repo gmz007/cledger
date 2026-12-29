@@ -217,7 +217,7 @@ export function SupportScreen(props: {
           selectionActions={
             <>
               <DropdownMenu
-                trigger={<Button variant="text">Assign ▾</Button>}
+                trigger={<Button variant="text">Assign&ensp;▾</Button>}
                 items={people.map((assignee) => ({
                   label: assignee,
                   onClick: () =>
@@ -225,7 +225,7 @@ export function SupportScreen(props: {
                 }))}
               />
               <DropdownMenu
-                trigger={<Button variant="text">Change priority ▾</Button>}
+                trigger={<Button variant="text">Change priority&ensp;▾</Button>}
                 items={priorities.map((priority) => ({
                   label: priority,
                   onClick: () =>
