@@ -7,8 +7,10 @@ import type { AccountChange } from './accounts';
 /** Changes accounts, from the list or from the page of one, and offers undo. */
 export function useAccountChange() {
   const toast = useToast();
-  const undo = useChange(undoAccountChange, () =>
-    toast.show({ title: 'Change undone' }),
+  const undo = useChange(
+    undoAccountChange,
+    () => toast.show({ title: 'Change undone' }),
+    { offersRetry: true },
   );
 
   return useChange(changeAccounts, ({ id, accounts }, change) => {

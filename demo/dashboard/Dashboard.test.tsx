@@ -11,7 +11,8 @@ import { initialEvents } from './server/data/events';
 import { initialInvoices } from './server/data/invoices';
 import { initialMembers } from './server/data/members';
 import { initialTickets } from './server/data/tickets';
-import { resetDatabase } from './server/database';
+import { changeAccounts, undoAccountChange } from './server/accountChanges';
+import { db, resetDatabase } from './server/database';
 import { nextAccountId } from './server/server';
 import { namesOfMembersWith } from './users/members';
 
@@ -400,4 +401,169 @@ test('offers to load a screen again', async () => {
   setConnection('instant');
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await expect.element(screen.getByText('5 accounts')).toBeVisible();
+});
+
+test('shows bars while a screen loads', async () => {
+  const screen = await renderDashboard('users');
+  await expect.element(screen.getByText(/^16 members/)).toBeVisible();
+  setConnection('slow');
+
+  await userEvent.click(screen.getByRole('link', { name: 'Billing' }));
+  const invoices = screen.getByRole('table', { name: 'Invoices' });
+  await expect.element(screen.getByText('Loading…')).toBeVisible();
+  await expect.element(invoices).toHaveAttribute('aria-busy', 'true');
+  // Not a wrong number in the meantime.
+  expect(screen.container.textContent).not.toMatch(/\$0|0 invoices|NaN/);
+  await expectAccessible(screen.container);
+
+  await expect
+    .element(screen.getByText('5 accounts'), { timeout: 6000 })
+    .toBeVisible();
+  await expect.element(invoices).toHaveAttribute('aria-busy', 'false');
+});
+
+test('sends a change once, and keeps the focus on its button', async () => {
+  const screen = await renderDashboard('billing/INV-24141');
+  const remind = page.getByRole('button', { name: 'Send reminder' });
+  await expect.element(remind).toBeVisible();
+  const before = db.events.length;
+  setConnection('slow');
+
+  await userEvent.click(remind);
+  await expect.element(remind).toHaveAttribute('aria-busy', 'true');
+  await expect.element(remind).toHaveFocus();
+  await expect
+    .element(page.getByRole('button', { name: 'Record payment' }))
+    .toBeDisabled();
+  await userEvent.keyboard('{Enter}');
+  await userEvent.keyboard('{Enter}');
+
+  await expect.poll(() => db.events.length, { timeout: 5000 }).toBe(before + 1);
+  setConnection('instant');
+  await expect
+    .element(page.getByText('INV-24141 sent as a reminder'), { timeout: 5000 })
+    .toBeVisible();
+  await expect.element(remind).not.toBeInTheDocument();
+  expect(db.events.length).toBe(before + 1);
+  await expect
+    .element(screen.getByRole('heading', { level: 1, name: 'Billing' }))
+    .toBeVisible();
+});
+
+test('keeps the record when deleting it fails', async () => {
+  const screen = await renderDashboard('accounts/ACC-3217');
+  await userEvent.click(screen.getByRole('button', { name: 'Delete account' }));
+  const dialog = page.getByRole('alertdialog', { name: 'Delete account' });
+  await userEvent.fill(dialog.getByRole('textbox'), 'Calder & Voss');
+  setConnection('failing');
+  await userEvent.click(dialog.getByRole('button', { name: 'Delete account' }));
+
+  await expect
+    .element(page.getByText('The change wasn’t saved').first())
+    .toBeInTheDocument();
+  await expect.element(dialog).toBeVisible();
+  expect(window.location.hash).toBe(hrefOf('accounts', 'ACC-3217'));
+  expect(db.accounts.some(({ id }) => id === 'ACC-3217')).toBe(true);
+});
+
+test('offers undo again after it failed', async () => {
+  const screen = await renderDashboard('accounts/ACC-4471');
+  await userEvent.click(screen.getByRole('button', { name: 'Suspend' }));
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await expect.element(undo).toBeVisible();
+
+  setConnection('failing');
+  await userEvent.click(undo);
+  await expect
+    .element(page.getByText('The change wasn’t saved').first())
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByText('This account is suspended'))
+    .toBeVisible();
+
+  setConnection('instant');
+  await userEvent.click(
+    page.getByRole('button', { name: 'Try again', includeHidden: true }),
+  );
+  await expect.element(page.getByText('Change undone')).toBeVisible();
+  await expect
+    .element(screen.getByRole('button', { name: 'Renew contract' }))
+    .toBeVisible();
+});
+
+test('undoes a change to several accounts, except a deleted one', () => {
+  const [first, second, third] = db.accounts;
+  const accountIds = [first!.id, second!.id, third!.id];
+  const { id } = changeAccounts({
+    type: 'reassign',
+    owner: 'M. Coyle',
+    accountIds,
+  });
+  changeAccounts({ type: 'change-plan', plan: 'Standard', accountIds });
+  db.accounts = db.accounts.filter((account) => account.id !== second!.id);
+
+  undoAccountChange(id);
+  expect(db.accounts.slice(0, 2)).toMatchObject([
+    { id: first!.id, owner: first!.owner, plan: 'Standard' },
+    { id: third!.id, owner: third!.owner, plan: 'Standard' },
+  ]);
+  expect(db.accounts.some((account) => account.id === second!.id)).toBe(false);
+});
+
+test('keeps unsaved settings when saving fails, and what is typed meanwhile', async () => {
+  const screen = await renderDashboard('settings');
+  const name = screen.getByRole('textbox', { name: /Workspace name/ });
+  const save = screen.getByRole('button', { name: 'Save changes' });
+  await userEvent.fill(name, 'Acme');
+  setConnection('failing');
+  await userEvent.click(save);
+  await expect
+    .element(page.getByText('The change wasn’t saved').first())
+    .toBeInTheDocument();
+  await expect.element(name).toHaveValue('Acme');
+
+  setConnection('slow');
+  await userEvent.click(save);
+  await userEvent.fill(name, 'Acme Ltd');
+  await expect
+    .poll(() => db.settings.workspaceName, { timeout: 5000 })
+    .toBe('Acme');
+  setConnection('instant');
+  await expect
+    .element(screen.getByText('Settings saved'), { timeout: 5000 })
+    .toBeVisible();
+  await expect.element(name).toHaveValue('Acme Ltd');
+  await expect.element(save).toBeVisible();
+});
+
+test('shows two quick choices in a ticket at once', async () => {
+  const screen = await renderDashboard('support');
+  await userEvent.click(screen.getByRole('button', { name: /^SAML/ }));
+  const dialog = page.getByRole('dialog', { name: /^SAML/ });
+  const assignee = dialog.getByRole('combobox', { name: 'Assignee' });
+  const priority = dialog.getByRole('combobox', { name: 'Priority' });
+  setConnection('slow');
+
+  await userEvent.click(assignee);
+  await userEvent.click(page.getByRole('option', { name: 'M. Tan' }));
+  await userEvent.click(priority);
+  await userEvent.click(page.getByRole('option', { name: 'Low' }));
+  // Before the first of the two requests has been answered.
+  await expect.element(priority, { timeout: 1000 }).toMatchTextContent('Low');
+  await expect
+    .element(assignee, { timeout: 1000 })
+    .toMatchTextContent('M. Tan');
+});
+
+test('signs out, and says when that fails', async () => {
+  const screen = await renderDashboard('overview');
+  const user = screen.getByRole('button', { name: /A\. Whitfield/ });
+  await expect.element(user).toBeVisible();
+  setConnection('failing');
+  await userEvent.click(user);
+  await userEvent.click(page.getByRole('menuitem', { name: 'Sign out' }));
+  await expect
+    .element(page.getByText('The change wasn’t saved').first())
+    .toBeInTheDocument();
+  await expect.element(user).toBeVisible();
 });
