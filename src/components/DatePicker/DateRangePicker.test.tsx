@@ -230,6 +230,12 @@ test('stops a form from being submitted without a required range', async () => {
 
   expect(onSubmit).not.toHaveBeenCalled();
   await expect.element(from).toHaveFocus();
+
+  await from.click();
+  await page.getByRole('gridcell', { name: / 10 / }).first().click();
+  await page.getByRole('gridcell', { name: / 14 / }).first().click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect.poll(() => onSubmit.mock.calls.length).toBe(1);
 });
 
 test('sends its days with a form, and goes back to them on reset', async () => {
