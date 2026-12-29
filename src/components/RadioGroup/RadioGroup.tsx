@@ -76,6 +76,9 @@ function RadioGroupWithRef<Value extends string>(
         onChange?.(next);
       }}
       onBlur={(event) => {
+        // Firefox shows its message about a missing choice until the form
+        // input loses focus. The button holds the focus for it, so pass this on.
+        formInput.current?.dispatchEvent(new Event('blur'));
         // Moving to another option isn't the same as leaving.
         if (!event.currentTarget.contains(event.relatedTarget)) onBlur?.(event);
       }}

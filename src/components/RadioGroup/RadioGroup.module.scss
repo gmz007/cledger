@@ -43,10 +43,6 @@
   padding-left: 21px;
   color: var(--cl-muted);
   font: 400 11px/1.4 var(--cl-font-sans);
-
-  .option:has(:disabled) + & {
-    color: var(--cl-disabled);
-  }
 }
 
 .radio {
@@ -96,7 +92,6 @@
   .group &:disabled {
     border-color: var(--cl-panel-border);
     background: var(--cl-control-disabled);
-    box-shadow: none;
   }
 
   // Still shows which one is chosen.
@@ -116,5 +111,9 @@
   .group .radio[data-checked]:disabled {
     border-color: GrayText;
     @include dot(GrayText, ButtonFace);
+  }
+
+  .group .radio[data-checked]:focus-visible {
+    outline-color: Highlight;
   }
 }

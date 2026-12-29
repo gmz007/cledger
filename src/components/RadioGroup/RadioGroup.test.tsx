@@ -182,3 +182,16 @@ test('greys out the label of its Field only when every option is disabled', asyn
     .element(screen.getByRole('radio', { name: 'Growth' }))
     .toBeDisabled();
 });
+
+test('keeps its error ring and the colour of its help while disabled', async () => {
+  const screen = await render(
+    <Field label="Plan" error="Your plan has ended.">
+      <RadioGroup options={plans} disabled />
+    </Field>,
+  );
+  const radio = screen.getByRole('radio').first().element();
+  const help = screen.getByText('Checklists and photos.').element();
+
+  expect(getComputedStyle(radio).boxShadow).toContain('rgba(164, 87, 60');
+  expect(getComputedStyle(help).color).toBe('rgb(102, 111, 125)');
+});
