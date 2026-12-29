@@ -160,6 +160,8 @@
   .example-preview {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    // Spare height would centre the content, which then moves when it grows.
+    min-height: 0;
     padding-block: 16px;
 
     > button {
