@@ -84,9 +84,10 @@ test.each([1280, 390])(
     // Goes past the end of the window.
     for (let index = 0; index < 10; index++) {
       await userEvent.tab();
-      expect(
-        document.activeElement!.getBoundingClientRect().bottom,
-      ).toBeLessThanOrEqual(top());
+      // Polls, because Safari scrolls just after it moves the focus.
+      await expect
+        .poll(() => document.activeElement!.getBoundingClientRect().bottom)
+        .toBeLessThanOrEqual(top());
     }
     expect(window.scrollY).toBeGreaterThan(0);
 
