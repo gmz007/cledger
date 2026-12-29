@@ -165,7 +165,7 @@ export function AboutScreen({ workspace }: { workspace: Workspace }) {
             <li>
               See the pages nobody wants:{' '}
               <a href={hrefOf('accounts', 'ACC-9911')}>a missing account</a> and{' '}
-              <a href="#/dashboard/session-expired">an expired session</a>.
+              <a href="#/session-expired">an expired session</a>.
             </li>
           </ul>
         </Panel>

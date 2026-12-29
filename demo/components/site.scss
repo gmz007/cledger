@@ -1,56 +1,4 @@
-// Styles for the site itself. Component styles live in src/.
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: var(--cl-page);
-  color: var(--cl-ink);
-  font: 400 13px/1.55 var(--cl-font-sans);
-}
-
-h1,
-h2,
-h3,
-p,
-ul {
-  margin: 0;
-  padding: 0;
-}
-
-h1 {
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-h2 {
-  margin-bottom: 10px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-h3 {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-a {
-  color: var(--cl-accent);
-
-  &:hover {
-    color: var(--cl-accent-active);
-  }
-}
-
-a:focus-visible,
-[tabindex='0']:focus-visible {
-  border-radius: var(--cl-radius-control);
-  outline: 2px solid var(--cl-accent);
-  outline-offset: 1px;
-}
+// Styles for the components site.
 
 .site main {
   max-width: 1080px;
@@ -70,13 +18,15 @@ a:focus-visible,
 .site {
   display: grid;
   grid-template-columns: 216px minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: calc(100vh - var(--demo-bar-height));
 }
 
 .skip-link {
   position: absolute;
-  top: 8px;
+  top: calc(var(--demo-bar-height) + 8px);
   left: 8px;
+  // Above the sidebar.
+  z-index: 1;
   padding: 6px 12px;
   background: var(--cl-surface);
 
@@ -91,8 +41,8 @@ a:focus-visible,
   // Beside the page, it stays in place and scrolls on its own.
   @media (min-width: 800px) {
     position: sticky;
-    top: 0;
-    height: 100vh;
+    top: var(--demo-bar-height);
+    height: calc(100vh - var(--demo-bar-height));
     overflow-y: auto;
     // Keeps the page still when the sidebar reaches its end.
     overscroll-behavior: contain;
@@ -160,53 +110,9 @@ a:focus-visible,
 
 // Pages
 
-.lead {
-  margin: 4px 0 16px;
-  color: var(--cl-secondary);
-}
-
 .guidance {
   padding-left: 18px;
   color: var(--cl-body);
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-  list-style: none;
-}
-
-.card {
-  display: block;
-  height: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--cl-panel-border);
-  background: var(--cl-surface);
-  color: var(--cl-muted);
-  font-size: 12px;
-  text-decoration: none;
-}
-
-a.card {
-  color: var(--cl-secondary);
-  transition: border-color var(--cl-transition);
-
-  &:hover {
-    border-color: var(--cl-accent);
-  }
-
-  .card-name {
-    color: var(--cl-accent);
-  }
-}
-
-.card-name {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 13px;
-  font-weight: 600;
 }
 
 .examples {
@@ -259,21 +165,6 @@ a.card {
     > button {
       justify-self: start;
     }
-  }
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 16px;
-
-  > * {
-    width: 160px;
-  }
-
-  > :first-child {
-    width: 240px;
   }
 }
 

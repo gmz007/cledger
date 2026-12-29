@@ -213,7 +213,7 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
           selectionActions={
             <>
               <DropdownMenu
-                trigger={<Button variant="text">Reassign owner ▾</Button>}
+                trigger={<Button variant="text">Reassign owner&ensp;▾</Button>}
                 items={people.map((owner) => ({
                   label: owner,
                   onClick: () => actions.reassign(selected, owner),

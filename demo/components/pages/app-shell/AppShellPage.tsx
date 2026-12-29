@@ -149,6 +149,10 @@ export function AppShellPage() {
           Skip to content, the first stop of the Tab key, moves past the
           sidebar. The shell fills the window, so set the margin of body to 0.
         </p>
+        <p>
+          To keep a bar of your own above the shell, such as a notice, make it
+          sticky and set --cl-app-shell-top on :root to its height.
+        </p>
       </section>
     </>
   );

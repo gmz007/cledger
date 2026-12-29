@@ -87,6 +87,10 @@
   --cl-shadow-modal:
     0 2px 4px rgb(31 39 51 / 12%), 0 24px 56px -12px rgb(31 39 51 / 42%);
 
+  // How far AppShell starts below the top of the window. An app that keeps a bar
+  // above the shell sets it to the height of the bar.
+  --cl-app-shell-top: 0px;
+
   // Modals and drawers cover the page and its toasts, but a dropdown or tooltip
   // opened inside one sits above it.
   --cl-layer-toast: 10;

@@ -1,0 +1,114 @@
+// Styles that the demos share. Component styles live in src/.
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cl-page);
+  color: var(--cl-ink);
+  font: 400 13px/1.55 var(--cl-font-sans);
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+a {
+  color: var(--cl-accent);
+
+  &:hover {
+    color: var(--cl-accent-active);
+  }
+}
+
+a:focus-visible,
+[tabindex='0']:focus-visible {
+  border-radius: var(--cl-radius-control);
+  outline: 2px solid var(--cl-accent);
+  outline-offset: 1px;
+}
+
+.lead {
+  margin: 4px 0 16px;
+  color: var(--cl-secondary);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  list-style: none;
+}
+
+.card {
+  display: block;
+  height: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--cl-panel-border);
+  background: var(--cl-surface);
+  color: var(--cl-muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+a.card {
+  color: var(--cl-secondary);
+  transition: border-color var(--cl-transition);
+
+  &:hover {
+    border-color: var(--cl-accent);
+  }
+
+  .card-name {
+    color: var(--cl-accent);
+  }
+}
+
+.card-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+
+  // The class counts twice, to win over the width that a control has of its own
+  // whichever of the two styles loads first.
+  &.filters > * {
+    width: 160px;
+  }
+
+  &.filters > :first-child {
+    width: 240px;
+  }
+}

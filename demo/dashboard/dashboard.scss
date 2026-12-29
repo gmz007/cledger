@@ -260,7 +260,7 @@ ul.prose {
 .session {
   display: grid;
   place-items: center;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--demo-bar-height));
   padding: 24px;
 }
 

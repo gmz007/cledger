@@ -4,7 +4,7 @@
 
 | Command                 | What it does                                               |
 | ----------------------- | ---------------------------------------------------------- |
-| `npm run dev`           | Runs the documentation site                                |
+| `npm run dev`           | Runs the demos                                             |
 | `npm test`              | Runs the tests in Chromium                                 |
 | `npm run test:firefox`  | Runs the tests in Firefox                                  |
 | `npm run test:webkit`   | Runs the tests in WebKit                                   |
@@ -13,7 +13,7 @@
 | `npm run typecheck`     | Checks types                                               |
 | `npm run check:package` | Checks the types of the built package, as an app sees them |
 | `npm run build`         | Builds the library into `dist/`                            |
-| `npm run build:demo`    | Builds the documentation site to `demo-dist/`              |
+| `npm run build:demo`    | Builds the demos to `demo-dist/`                           |
 
 The tests need a browser. Run `npx playwright install chromium` once to install it. To test in Firefox or in WebKit, the engine of Safari, install `firefox` or `webkit` the same way.
 
@@ -21,7 +21,14 @@ The tests need a browser. Run `npx playwright install chromium` once to install 
 
 1. Create a folder in `src/components/` for the component, its styles and its tests.
 2. Export the component and its types from `src/index.ts`.
-3. Add a page in `demo/pages/` and register it in `demo/catalog.ts`.
+3. Add a page in `demo/components/pages/` and register it in `demo/components/catalog.ts`.
+
+## Adding a demo
+
+1. Create a folder in `demo/` with an `index.html` and a `main.tsx`, as in `demo/dashboard/`.
+2. Add it to `demo/demos.ts`, which the start page, the menu and the build read.
+
+The bar with the menu stays above every demo. A layout as tall as the window has to leave out its height, `--demo-bar-height`. AppShell already does.
 
 ## Commits and releases
 
