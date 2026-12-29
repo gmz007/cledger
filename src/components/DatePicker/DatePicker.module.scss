@@ -37,5 +37,9 @@
 }
 
 .caret {
-  color: var(--cl-faint);
+  color: var(--cl-muted);
+
+  .trigger:disabled & {
+    color: inherit;
+  }
 }

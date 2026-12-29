@@ -74,7 +74,11 @@
 }
 
 .caret {
-  color: var(--cl-faint);
+  color: var(--cl-muted);
+
+  .half:disabled & {
+    color: inherit;
+  }
 }
 
 // Too narrow for two dates beside each other.
