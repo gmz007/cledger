@@ -120,7 +120,7 @@ test('calls onBlur on leaving it, but not on opening the list', async () => {
   await expect
     .element(screen.getByRole('button', { name: 'Next' }))
     .toHaveFocus();
-  expect(onBlur).toHaveBeenCalledOnce();
+  await expect.poll(() => onBlur.mock.calls.length).toBe(1);
 });
 
 test('calls onBlur once on leaving with Tab from the open list', async () => {
@@ -143,7 +143,7 @@ test('calls onBlur once on leaving with Tab from the open list', async () => {
     .element(screen.getByRole('button', { name: 'Next' }))
     .toHaveFocus();
   await expect.element(list).not.toBeInTheDocument();
-  expect(onBlur).toHaveBeenCalledOnce();
+  await expect.poll(() => onBlur.mock.calls.length).toBe(1);
   expect(onBlur.mock.calls[0]![0].target).toBe(select.element());
 
   // Backwards, focus stops on the select itself first.
@@ -152,7 +152,7 @@ test('calls onBlur once on leaving with Tab from the open list', async () => {
   await expect.element(list.getByRole('option').first()).toHaveFocus();
   await userEvent.tab({ shift: true });
   await expect.element(select).toHaveFocus();
-  expect(onBlur).toHaveBeenCalledOnce();
+  await expect.poll(() => onBlur.mock.calls.length).toBe(1);
   await userEvent.tab({ shift: true });
   await expect
     .element(screen.getByRole('button', { name: 'Previous' }))
@@ -176,7 +176,7 @@ test('calls onBlur after the list is dismissed by a click elsewhere', async () =
   await expect.element(screen.getByRole('listbox')).not.toBeInTheDocument();
   await screen.getByRole('textbox').click();
 
-  expect(onBlur).toHaveBeenCalledOnce();
+  await expect.poll(() => onBlur.mock.calls.length).toBe(1);
 });
 
 test('goes back to its starting value when the form is reset', async () => {

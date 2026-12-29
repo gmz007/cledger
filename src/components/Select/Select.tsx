@@ -12,8 +12,8 @@ import { Select as BaseSelect } from '@base-ui/react/select';
 import { classNames } from '../classNames.js';
 import { showFullText } from '../showFullText.js';
 import { useFormReset } from '../useFormReset.js';
+import { usePopupBlur } from '../usePopupBlur.js';
 import styles from './Select.module.scss';
-import { useSelectBlur } from './useSelectBlur.js';
 
 export interface SelectOption<Value extends string = string> {
   value: Value;
@@ -59,9 +59,12 @@ function SelectWithRef<Value extends string>(
   const initialValue = defaultValue ?? null;
   const [ownValue, setOwnValue] = useState(initialValue);
   const formInput = useRef<HTMLInputElement>(null);
-  const { listRef, handleTriggerBlur, handleTriggerFocus, handleListFocusOut } =
-    useSelectBlur(onBlur);
-
+  const {
+    popupRef,
+    handleControlBlur,
+    handleControlFocus,
+    handlePopupFocusOut,
+  } = usePopupBlur(onBlur);
   useFormReset(
     formInput,
     useCallback(() => setOwnValue(initialValue), [initialValue]),
@@ -78,7 +81,7 @@ function SelectWithRef<Value extends string>(
         onChange?.(next);
       }}
       onOpenChange={(_open, { reason }) => {
-        if (reason === 'focus-out') handleListFocusOut();
+        if (reason === 'focus-out') handlePopupFocusOut();
       }}
       disabled={disabled}
       name={name}
@@ -93,10 +96,10 @@ function SelectWithRef<Value extends string>(
           // Firefox shows its message about a missing choice until the form
           // input loses focus. Select holds the focus for it, so pass this on.
           formInput.current?.dispatchEvent(new Event('blur'));
-          handleTriggerBlur(event);
+          handleControlBlur(event);
         }}
         onFocus={(event) => {
-          handleTriggerFocus();
+          handleControlFocus();
           onFocus?.(event);
         }}
         {...props}
@@ -110,7 +113,7 @@ function SelectWithRef<Value extends string>(
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
-          ref={listRef}
+          ref={popupRef}
           className={styles.positioner}
           sideOffset={4}
           alignItemWithTrigger={false}

@@ -1,0 +1,102 @@
+@use '../control' as *;
+@use '../focus' as *;
+
+.range {
+  width: 100%;
+  container-type: inline-size;
+  // A container doesn't take a width from what is in it. This is for places
+  // that would, such as a row of filters.
+  contain-intrinsic-inline-size: 240px;
+}
+
+.box {
+  @include control;
+  display: flex;
+  padding: 0;
+  overflow: hidden;
+
+  &:has([data-invalid]) {
+    @include control-invalid;
+  }
+
+  // The accent border stays while the calendar is open and holds the focus.
+  &:has(:focus-visible, [data-popup-open]) {
+    @include focus-ring;
+  }
+
+  &:has(:disabled) {
+    @include control-disabled;
+  }
+}
+
+.half {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 10px;
+  border: 0 solid var(--cl-control-border);
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--cl-transition);
+
+  // The half that the next day is for.
+  &:focus-visible,
+  &[data-popup-open] {
+    background: var(--cl-row-selected);
+  }
+
+  &:disabled {
+    cursor: inherit;
+  }
+}
+
+.to {
+  border-left-width: 1px;
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-placeholder] {
+    color: var(--cl-faint);
+  }
+}
+
+.caret {
+  color: var(--cl-muted);
+
+  .half:disabled & {
+    color: inherit;
+  }
+}
+
+// Too narrow for two dates beside each other.
+@container (max-width: 223px) {
+  .box {
+    flex-direction: column;
+    height: 55px;
+  }
+
+  .to {
+    border-width: 1px 0 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .half:focus-visible,
+  .half[data-popup-open] {
+    outline: 2px solid;
+    outline-offset: -3px;
+  }
+}
