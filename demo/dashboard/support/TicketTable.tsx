@@ -13,7 +13,7 @@ export function TicketTable(props: { tickets: Ticket[]; user: Member }) {
         {
           key: 'subject',
           title: 'Subject',
-          width: '40%',
+          width: '38%',
           href: ({ id }) =>
             canOpen(user, 'support') ? hrefOf('support', id) : undefined,
           detail: ({ id }) => id,

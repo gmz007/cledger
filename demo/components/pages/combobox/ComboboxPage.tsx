@@ -156,6 +156,12 @@ export function ComboboxPage() {
           Combobox also accepts a ref and every other attribute of the HTML
           input element, such as id and onBlur.
         </p>
+        <p>
+          While someone types, the first match is highlighted. Enter or Tab
+          chooses the highlighted option, and Tab also moves on to the next
+          control. Without typing, Tab leaves the choice as it was. Escape, or a
+          click elsewhere, puts the last choice back.
+        </p>
       </section>
     </>
   );

@@ -2,6 +2,16 @@
 @use '../focus' as *;
 @use '../text' as *;
 
+// Keeps toasts off the buttons.
+:root:has(.footer) {
+  --cl-toast-bottom: 72px;
+
+  // The buttons may take two rows.
+  @media (max-width: 599px) {
+    --cl-toast-bottom: 104px;
+  }
+}
+
 .scrim,
 .viewport {
   position: fixed;
@@ -17,30 +27,23 @@
   }
 }
 
-// Scrolls as a whole, so a long modal stays reachable on a short screen.
+// Scrolls as a whole, so that the arrow keys work from anywhere inside, while
+// the header and footer stay in view.
 .viewport {
   box-sizing: border-box;
   overflow-y: auto;
-
-  &.modal {
-    padding: min(132px, 12vh) 16px 16px;
-  }
-
-  &.confirm {
-    padding: min(104px, 10vh) 16px 16px;
-  }
-
   // Keeps a focused field clear of the header, with a title of two lines, and
   // of the footer.
-  &.drawer {
-    scroll-padding: 96px 0 72px;
-  }
+  scroll-padding: 96px 0 72px;
 }
 
 .popup {
   box-sizing: border-box;
+  width: calc(100% - 32px);
   max-width: 520px;
-  margin: 0 auto;
+  // Not padding on the viewport, which would hold the header and footer off its
+  // edges while the content scrolls.
+  margin: min(132px, 12vh) auto 16px;
   border: 1px solid var(--cl-modal-border);
   outline: none;
   background: var(--cl-surface);
@@ -50,47 +53,41 @@
 
 .confirm .popup {
   max-width: 468px;
+  margin-top: min(104px, 10vh);
 }
 
-// Fills the right edge. The viewport scrolls, so that the arrow keys work from
-// anywhere inside, while the header and footer stay in view.
+// Fills the right edge.
 .drawer .popup {
   display: flex;
   flex-direction: column;
+  width: auto;
   max-width: 468px;
   min-height: 100%;
-  margin-right: 0;
+  margin: 0 0 0 auto;
   border-width: 0 0 0 1px;
   box-shadow: var(--cl-shadow-drawer);
-
-  .header,
-  .footer {
-    position: sticky;
-    z-index: 1;
-  }
-
-  .header {
-    top: 0;
-    background: var(--cl-surface);
-  }
 
   .body {
     flex: 1;
     padding-block: 18px;
   }
+}
 
-  .footer {
-    bottom: 0;
-  }
+.header,
+.footer {
+  position: sticky;
+  z-index: 1;
 }
 
 .header {
+  top: 0;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
   padding: 16px 20px;
   border-bottom: 1px solid var(--cl-panel-border);
+  background: var(--cl-surface);
 }
 
 .heading {
@@ -151,10 +148,13 @@
 }
 
 .body {
+  // Keeps the header of a table below the header of the dialog.
+  isolation: isolate;
   padding: 20px;
 }
 
 .footer {
+  bottom: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;

@@ -120,6 +120,13 @@ export function FileUploadPage() {
           files. The checks here are a help to people, so check the files again
           on the server.
         </p>
+        <p>
+          With <code>multiple</code>, a file that is already in the list is left
+          out, and a message below says so. Two files count as the same when
+          their name, size and date of change match. The contents aren’t
+          compared, so a copy with another name is added. Without{' '}
+          <code>multiple</code>, a new file replaces the one before.
+        </p>
       </section>
     </>
   );

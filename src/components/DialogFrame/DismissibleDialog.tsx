@@ -1,0 +1,59 @@
+import { useEffect, useRef } from 'react';
+import { Dialog } from '@base-ui/react/dialog';
+import { DialogFrame, type DialogFrameProps } from './DialogFrame.js';
+
+interface DismissibleDialogProps extends Omit<DialogFrameProps, 'onBeforeUse'> {
+  open: boolean;
+  onClose: () => void;
+}
+
+/**
+ * What Modal and Drawer share. A click outside closes it, unless that would
+ * lose something the person has filled in.
+ */
+export function DismissibleDialog({
+  open,
+  onClose,
+  ...frame
+}: DismissibleDialogProps) {
+  const firstValues = useRef(new Map<Element, string>());
+
+  useEffect(() => {
+    if (!open) firstValues.current.clear();
+  }, [open]);
+
+  // Again on each use, as fields can be added while it is open.
+  function rememberFirstValues(dialog: HTMLElement) {
+    for (const field of dialog.querySelectorAll(fields)) {
+      if (!firstValues.current.has(field)) {
+        firstValues.current.set(field, valueOf(field));
+      }
+    }
+  }
+
+  const hasChanges = () =>
+    [...firstValues.current].some(([field, first]) => valueOf(field) !== first);
+
+  return (
+    <Dialog.Root
+      open={open}
+      onOpenChange={(_open, { reason }) => {
+        if (reason === 'outside-press' && hasChanges()) return;
+        onClose();
+      }}
+    >
+      <DialogFrame onBeforeUse={rememberFirstValues} {...frame} />
+    </Dialog.Root>
+  );
+}
+
+const fields = 'input, textarea, select, [role="combobox"], [role="radio"]';
+
+function valueOf(field: Element) {
+  // Select, DatePicker and RadioGroup are buttons without a value.
+  if (field instanceof HTMLButtonElement) {
+    return `${field.textContent} ${field.getAttribute('aria-checked')}`;
+  }
+  const { value, checked } = field as HTMLInputElement;
+  return `${value} ${checked}`;
+}

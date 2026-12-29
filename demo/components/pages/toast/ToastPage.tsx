@@ -95,6 +95,10 @@ export function ToastPage() {
           The latest three show, and older ones come back as those close. F6
           moves the keyboard to them.
         </p>
+        <p>
+          Toasts show above an open modal or drawer, clear of its buttons, and a
+          click on one doesn’t close it.
+        </p>
       </section>
     </>
   );

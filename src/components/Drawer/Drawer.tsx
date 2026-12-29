@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
-import { Dialog } from '@base-ui/react/dialog';
-import { DialogFrame } from '../DialogFrame/DialogFrame.js';
+import { DismissibleDialog } from '../DialogFrame/DismissibleDialog.js';
 
 export interface DrawerProps {
   open: boolean;
-  /** Called on Escape, the close button or a click outside. */
+  /**
+   * Called on Escape, the close button or a click outside. A click outside does
+   * nothing once a field has changed.
+   */
   onClose: () => void;
   title: ReactNode;
   /** A small line above the title, such as the ID of the record. */
@@ -14,10 +16,6 @@ export interface DrawerProps {
   children?: ReactNode;
 }
 
-export function Drawer({ open, onClose, ...frame }: DrawerProps) {
-  return (
-    <Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogFrame kind="drawer" {...frame} />
-    </Dialog.Root>
-  );
+export function Drawer(props: DrawerProps) {
+  return <DismissibleDialog kind="drawer" {...props} />;
 }

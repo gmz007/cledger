@@ -59,6 +59,8 @@ function ComboboxWithRef<Value extends string>(
   const initialValue = defaultValue ?? null;
   const [ownValue, setOwnValue] = useState(initialValue);
   const pressOpens = useRef(false);
+  /** Whether the text is a search, not the label of the choice. */
+  const isSearching = useRef(false);
   const formInput = useRef<HTMLInputElement>(null);
 
   useFormReset(
@@ -94,8 +96,9 @@ function ComboboxWithRef<Value extends string>(
         setOwnValue(next);
         onChange?.(next);
       }}
-      onInputValueChange={(_text, details) => {
+      onInputValueChange={(text, details) => {
         if (details.reason === 'escape-key') keepOnEscape(details);
+        isSearching.current = details.reason === 'input-change' && text !== '';
       }}
       disabled={disabled}
       name={name}
@@ -130,6 +133,9 @@ function ComboboxWithRef<Value extends string>(
           onKeyDown={(event) => {
             onKeyDown?.(event);
             submitOnlyWhenClosed(event);
+            if (event.key === 'Tab' && isSearching.current) {
+              chooseHighlighted(event.currentTarget);
+            }
           }}
           {...props}
         />
@@ -182,6 +188,12 @@ function ComboboxWithRef<Value extends string>(
 function keepOnEscape(details: BaseCombobox.Root.ChangeEventDetails) {
   details.cancel();
   details.allowPropagation();
+}
+
+/** Tab after a search takes the highlighted option along, as Enter does. */
+function chooseHighlighted(input: HTMLInputElement) {
+  const optionId = input.getAttribute('aria-activedescendant');
+  if (optionId) document.getElementById(optionId)?.click();
 }
 
 /** Stops Enter from submitting a form with text that matches no option. */

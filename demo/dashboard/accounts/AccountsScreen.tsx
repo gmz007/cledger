@@ -76,7 +76,7 @@ export function AccountsScreen({ workspace }: { workspace: Workspace }) {
     {
       key: 'name',
       title: 'Account',
-      width: '22%',
+      width: '19%',
       href: ({ id }) => hrefOf('accounts', id),
       detail: (account) => account.id,
       compare: (a, b) => a.name.localeCompare(b.name),

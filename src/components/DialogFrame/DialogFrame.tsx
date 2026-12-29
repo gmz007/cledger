@@ -3,12 +3,14 @@ import { Dialog } from '@base-ui/react/dialog';
 import { classNames } from '../classNames.js';
 import styles from './DialogFrame.module.scss';
 
-interface DialogFrameProps {
+export interface DialogFrameProps {
   kind: 'modal' | 'confirm' | 'drawer';
   title: ReactNode;
   description?: ReactNode;
   footer?: ReactNode;
   children?: ReactNode;
+  /** Runs before the person can change anything in the dialog. */
+  onBeforeUse?: (dialog: HTMLElement) => void;
 }
 
 const firstField = [
@@ -28,8 +30,8 @@ export function DialogFrame({
   description,
   footer,
   children,
+  onBeforeUse,
 }: DialogFrameProps) {
-  const popup = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
 
   return (
@@ -41,12 +43,13 @@ export function DialogFrame({
       />
       <Dialog.Viewport className={classNames(styles.viewport, styles[kind])}>
         <Dialog.Popup
-          ref={popup}
           className={styles.popup}
+          onFocusCapture={(event) => onBeforeUse?.(event.currentTarget)}
+          onPointerDownCapture={(event) => onBeforeUse?.(event.currentTarget)}
           // The first field, not the close button, which comes first in the page.
           initialFocus={() =>
             body.current?.querySelector<HTMLElement>(firstField) ??
-            popup.current
+            body.current?.parentElement
           }
         >
           <div className={styles.header}>

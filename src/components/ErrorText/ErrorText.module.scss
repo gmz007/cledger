@@ -8,4 +8,13 @@
   &:empty {
     position: absolute;
   }
+
+  // High-contrast mode replaces the red, which sets an error apart from help.
+  @media (forced-colors: active) {
+    > *::before {
+      // The second text is for screen readers, which don't need the mark.
+      content: '! ' / '';
+      font-weight: 600;
+    }
+  }
 }

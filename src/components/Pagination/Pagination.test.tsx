@@ -81,3 +81,12 @@ test('leaves out pages in a long list, always at the same length', () => {
   expect(pageNumbers(5, 20)).toEqual([1, null, 4, 5, 6, null, 20]);
   expect(pageNumbers(17, 20)).toEqual([1, null, 16, 17, 18, 19, 20]);
 });
+
+test('keeps the focus on Next on the last page', async () => {
+  const screen = await render(<Accounts total={24} />);
+  const next = screen.getByRole('button', { name: 'Next' });
+
+  await next.click();
+  await expect.element(next).toBeDisabled();
+  await expect.element(next).toHaveFocus();
+});

@@ -25,6 +25,11 @@
 @mixin control-invalid {
   border-color: var(--cl-danger);
   box-shadow: var(--cl-error-ring);
+
+  // High-contrast mode drops the ring and the red, so the outline is thicker.
+  @media (forced-colors: active) {
+    outline: 1px solid;
+  }
 }
 
 @mixin control-disabled {

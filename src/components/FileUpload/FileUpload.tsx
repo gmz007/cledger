@@ -93,6 +93,7 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
         accept,
         maxSize,
         multiple,
+        current: files,
       });
       setProblems(problems);
       if (accepted.length > 0) {

@@ -20,7 +20,7 @@
     color var(--cl-transition),
     box-shadow var(--cl-transition);
 
-  &:disabled {
+  &:is(:disabled, [aria-disabled='true']) {
     cursor: not-allowed;
   }
 }
@@ -71,7 +71,7 @@
 .primary,
 .secondary,
 .destructive {
-  &:disabled {
+  &:is(:disabled, [aria-disabled='true']) {
     border-color: var(--cl-panel-border);
     background: var(--cl-control-disabled);
     color: var(--cl-disabled);
@@ -90,7 +90,7 @@
     text-decoration: underline;
   }
 
-  &:disabled {
+  &:is(:disabled, [aria-disabled='true']) {
     color: var(--cl-disabled);
     text-decoration: none;
   }
