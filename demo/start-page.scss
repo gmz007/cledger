@@ -2,7 +2,7 @@
   header {
     padding-block: 56px;
     background: var(--cl-chrome);
-    color: rgb(255 255 255 / 72%);
+    color: var(--cl-on-chrome-secondary);
     font-size: 14px;
   }
 
@@ -56,7 +56,7 @@
     transition: background-color var(--cl-transition);
 
     &:hover {
-      background: rgb(255 255 255 / 12%);
+      background: var(--cl-chrome-tint-strong);
     }
 
     &:focus-visible {

@@ -1,6 +1,8 @@
+@use '../text' as *;
+
 .error {
   color: var(--cl-danger);
-  font: 400 11px/1.4 var(--cl-font-sans);
+  @include note-text;
 
   // Takes it out of the layout, where it would leave a gap.
   &:empty {

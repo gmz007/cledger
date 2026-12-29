@@ -40,6 +40,11 @@
 
   // Surfaces
   --cl-chrome: #2a2d33;
+  --cl-chrome-tint: rgb(255 255 255 / 7%);
+  --cl-chrome-tint-strong: rgb(255 255 255 / 12%);
+  --cl-on-chrome-secondary: rgb(255 255 255 / 72%);
+  // Lighter than the design's 45%, which is too faint for small text.
+  --cl-on-chrome-muted: rgb(255 255 255 / 60%);
   --cl-on-chrome-link: #a9bdd8;
   --cl-page: #fbfbfc;
   --cl-surface: #ffffff;

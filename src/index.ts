@@ -1,7 +1,7 @@
 export { AppShell } from './components/AppShell/AppShell.js';
 export type { AppShellProps } from './components/AppShell/AppShell.js';
-export { PageHeader } from './components/AppShell/PageHeader.js';
-export type { PageHeaderProps } from './components/AppShell/PageHeader.js';
+export { PageHeader } from './components/PageHeader/PageHeader.js';
+export type { PageHeaderProps } from './components/PageHeader/PageHeader.js';
 export type {
   NavigationGroup,
   NavigationItem,
@@ -48,10 +48,10 @@ export type {
   DropdownMenuItem,
   DropdownMenuProps,
 } from './components/DropdownMenu/DropdownMenu.js';
-export { EmptyState } from './components/StateMessage/EmptyState.js';
-export type { EmptyStateProps } from './components/StateMessage/EmptyState.js';
-export { ErrorState } from './components/StateMessage/ErrorState.js';
-export type { ErrorStateProps } from './components/StateMessage/ErrorState.js';
+export { EmptyState } from './components/EmptyState/EmptyState.js';
+export type { EmptyStateProps } from './components/EmptyState/EmptyState.js';
+export { ErrorState } from './components/ErrorState/ErrorState.js';
+export type { ErrorStateProps } from './components/ErrorState/ErrorState.js';
 export { Field } from './components/Field/Field.js';
 export type { FieldProps } from './components/Field/Field.js';
 export { FileUpload } from './components/FileUpload/FileUpload.js';

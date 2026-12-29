@@ -1,5 +1,6 @@
 @use '../control' as *;
 @use '../focus' as *;
+@use '../text' as *;
 
 .root {
   display: flex;
@@ -105,7 +106,7 @@
   flex: 1;
   overflow: hidden;
   color: var(--cl-ink);
-  font: 400 12px/1.5 var(--cl-font-sans);
+  @include control-text(1.5);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

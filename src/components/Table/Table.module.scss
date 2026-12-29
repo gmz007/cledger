@@ -1,4 +1,5 @@
 @use '../focus' as *;
+@use '../text' as *;
 
 .frame {
   // The hidden status text is placed relative to it.
@@ -24,7 +25,7 @@
   padding-right: 12px;
   border-right: 1px solid var(--cl-control-border);
   color: var(--cl-secondary);
-  font: 400 11.5px/14px var(--cl-font-sans);
+  @include supporting-text(14px);
 }
 
 .scroller {
@@ -44,7 +45,7 @@
   border-collapse: separate;
   border-spacing: 0;
   color: var(--cl-ink);
-  font: 400 12.5px/16px var(--cl-font-sans);
+  @include body-text(16px);
 
   th,
   td {
@@ -63,10 +64,8 @@
     border-bottom: 1px solid var(--cl-panel-border);
     background: var(--cl-subdued);
     color: var(--cl-muted);
-    font: 600 10.5px var(--cl-font-mono);
-    letter-spacing: 0.06em;
+    @include small-capital-label;
     text-overflow: ellipsis;
-    text-transform: uppercase;
   }
 
   td {
@@ -107,7 +106,7 @@
 
   padding: 40px 16px;
   color: var(--cl-muted);
-  font: 400 12.5px/16px var(--cl-font-sans);
+  @include body-text(16px);
   text-align: center;
 }
 

@@ -1,7 +1,9 @@
+@use '../text' as *;
+
 .list {
   margin: 0;
   color: var(--cl-ink);
-  font: 400 12.5px/1.5 var(--cl-font-sans);
+  @include body-text;
   overflow-wrap: anywhere;
 
   dd {
@@ -28,9 +30,7 @@
   dt {
     margin-bottom: 4px;
     color: var(--cl-muted);
-    font: 600 10.5px/1.4 var(--cl-font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include small-capital-label(1.4);
   }
 }
 

@@ -50,7 +50,7 @@
   }
 
   a {
-    color: rgb(255 255 255 / 72%);
+    color: var(--cl-on-chrome-secondary);
     text-decoration: none;
 
     &:hover {
@@ -82,11 +82,11 @@
   transition: background-color var(--cl-transition);
 
   &:hover {
-    background: rgb(255 255 255 / 6%);
+    background: var(--cl-chrome-tint);
   }
 
   &[aria-current] {
-    background: rgb(255 255 255 / 12%);
+    background: var(--cl-chrome-tint-strong);
     box-shadow: inset 2px 0 0 #fff;
     font-weight: 500;
   }
@@ -102,7 +102,7 @@
 
 .nav-group-name {
   padding: 0 8px 6px;
-  color: rgb(255 255 255 / 60%);
+  color: var(--cl-on-chrome-muted);
   font: 600 10.5px var(--cl-font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;

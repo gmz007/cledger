@@ -1,3 +1,5 @@
+@use '../text' as *;
+
 .field {
   display: flex;
   flex-direction: column;
@@ -13,7 +15,7 @@
   align-items: baseline;
   gap: 8px;
   color: var(--cl-body);
-  font: 500 11.5px var(--cl-font-sans);
+  @include field-label;
 
   // One disabled option doesn't disable a whole RadioGroup.
   .field:has(:disabled):not(:has(:enabled)) & {
@@ -24,15 +26,13 @@
 .required {
   flex: none;
   color: var(--cl-danger);
-  font: 600 10.5px var(--cl-font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  @include small-capital-label;
 }
 
 .help,
 .warning {
   margin: 0;
-  font: 400 11px/1.4 var(--cl-font-sans);
+  @include note-text;
 }
 
 .help {
