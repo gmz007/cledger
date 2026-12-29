@@ -1,9 +1,77 @@
 .start-page {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: min(120px, 15vh) 24px 40px;
+  header {
+    padding-block: 56px;
+    background: var(--cl-chrome);
+    color: rgb(255 255 255 / 72%);
+    font-size: 14px;
+  }
+
+  h1 {
+    margin: 16px 0 12px;
+    color: var(--cl-on-accent);
+    font-size: 32px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  main {
+    padding-block: 32px 40px;
+  }
 
   .cards {
-    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  }
+}
+
+// Lines the header up with the page below it.
+.start-page-content {
+  max-width: 960px;
+  margin: 0 auto;
+  padding-inline: 24px;
+}
+
+.start-page-name {
+  color: var(--cl-on-accent);
+  font-weight: 600;
+}
+
+.start-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid rgb(255 255 255 / 40%);
+    border-radius: var(--cl-radius-control);
+    color: var(--cl-on-accent);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--cl-transition);
+
+    &:hover {
+      background: rgb(255 255 255 / 12%);
+    }
+
+    &:focus-visible {
+      outline-color: var(--cl-on-accent);
+    }
+  }
+
+  // The first step for someone new.
+  a:first-child {
+    border-color: var(--cl-on-accent);
+    background: var(--cl-on-accent);
+    color: var(--cl-chrome);
+
+    &:hover {
+      background: rgb(255 255 255 / 88%);
+    }
   }
 }
