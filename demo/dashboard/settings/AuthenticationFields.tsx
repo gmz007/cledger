@@ -34,7 +34,7 @@ function AccessPanel({ draft, onChange, errorOf }: FieldsProps) {
         <Switch
           checked={draft.singleSignOn}
           onChange={(event) => onChange({ singleSignOn: event.target.checked })}
-          help={`All members sign in with ${draft.providerName}. Passwords stop working.`}
+          help={`All members sign in with ${draft.providerName}. Only administrators can still use a password.`}
           error={errorOf('singleSignOn')}
         >
           Enforce single sign-on
