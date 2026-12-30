@@ -24,7 +24,12 @@ import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf, formatCount, formatShortMoney } from '../shared/format';
 import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
-import { ListFailed, useList, useSelectedRows } from '../shared/useList';
+import {
+  ListFailed,
+  SelectionFailed,
+  useList,
+  useSelectedRows,
+} from '../shared/useList';
 import { namesOfMembersWith, shortName, type Member } from '../users/members';
 import { SavedViews } from '../views/SavedViews';
 import {
@@ -80,7 +85,7 @@ export function AccountsScreen({ user }: { user: Member }) {
   );
   const [summary = noSummary, members = []] = data ?? [];
   const list = useList(searchAccounts, noFilters);
-  const selection = useSelectedRows(searchAccounts, list.filters);
+  const selection = useSelectedRows(searchAccounts, list.appliedFilters);
   const selected = selection.rows;
   const change = useAccountChange();
   const running = change.input;
@@ -242,7 +247,7 @@ export function AccountsScreen({ user }: { user: Member }) {
             aria-label="Search accounts"
             placeholder="Search name, place or ID…"
             value={list.filters.query}
-            onChange={(event) => list.filterBy({ query: event.target.value })}
+            onChange={(event) => list.searchFor(event.target.value)}
           />
           <Select
             aria-label="Status"
@@ -281,47 +286,53 @@ export function AccountsScreen({ user }: { user: Member }) {
           rowKey={(account) => account.id}
           {...selection.tableProps}
           selectionActions={
-            <>
-              <DropdownMenu
-                trigger={
-                  <Button
-                    variant="text"
-                    disabled={selection.isLoading}
-                    loading={running?.type === 'reassign'}
-                  >
-                    Reassign owner&ensp;▾
-                  </Button>
-                }
-                items={people.map((owner) => ({
-                  label: owner,
-                  onClick: () =>
+            selection.error ? (
+              <SelectionFailed onRetry={selection.retry} />
+            ) : (
+              <>
+                <DropdownMenu
+                  trigger={
+                    <Button
+                      variant="text"
+                      disabled={selection.isLoading}
+                      loading={running?.type === 'reassign'}
+                    >
+                      Reassign owner&ensp;▾
+                    </Button>
+                  }
+                  items={people.map((owner) => ({
+                    label: owner,
+                    onClick: () =>
+                      change.run({
+                        type: 'reassign',
+                        owner,
+                        accountIds: selected.map(({ id }) => id),
+                      }),
+                  }))}
+                />
+                <Button
+                  variant="text"
+                  disabled={selection.isLoading}
+                  onClick={() =>
+                    setDialog({ kind: 'plan', accounts: selected })
+                  }
+                >
+                  Change plan
+                </Button>
+                <Button
+                  variant="text"
+                  disabled={!selected.some(isPaying)}
+                  onClick={() =>
                     change.run({
-                      type: 'reassign',
-                      owner,
-                      accountIds: selected.map(({ id }) => id),
-                    }),
-                }))}
-              />
-              <Button
-                variant="text"
-                disabled={selection.isLoading}
-                onClick={() => setDialog({ kind: 'plan', accounts: selected })}
-              >
-                Change plan
-              </Button>
-              <Button
-                variant="text"
-                disabled={!selected.some(isPaying)}
-                onClick={() =>
-                  change.run({
-                    type: 'suspend',
-                    accountIds: selected.filter(isPaying).map(({ id }) => id),
-                  })
-                }
-              >
-                Suspend
-              </Button>
-            </>
+                      type: 'suspend',
+                      accountIds: selected.filter(isPaying).map(({ id }) => id),
+                    })
+                  }
+                >
+                  Suspend
+                </Button>
+              </>
+            )
           }
           empty={
             list.error ? (

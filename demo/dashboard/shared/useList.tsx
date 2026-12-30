@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button, ErrorState } from 'cledger';
 import { useLoad } from '../../shared/useLoad';
 import type { ListRequest, Page } from '../api/lists';
@@ -7,12 +7,18 @@ type Search<Row, Filters> = (
   request: ListRequest<Filters>,
 ) => Promise<Page<Row>>;
 
+/** How long typing has to pause before a search starts, in milliseconds. */
+const typingPause = 300;
+
 /** Loads a long list one page at a time, as its filters and order ask. */
-export function useList<Row, Filters extends object>(
+export function useList<Row, Filters extends { query: string }>(
   search: Search<Row, Filters>,
   firstFilters: Filters,
   pageSize = 10,
 ) {
+  // What the fields show. While someone types, the request is still behind.
+  const [filters, setFilters] = useState(firstFilters);
+  const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [request, setRequest] = useState<ListRequest<Filters>>({
     filters: firstFilters,
     sort: null,
@@ -26,15 +32,24 @@ export function useList<Row, Filters extends object>(
   const change = (part: Partial<ListRequest<Filters>>) =>
     setRequest((last) => ({ ...last, ...part }));
 
+  /** Changes some of the filters, and goes back to page 1. */
+  function filterBy(part: Partial<Filters>, delay = 0) {
+    const next = { ...filters, ...part };
+    setFilters(next);
+    clearTimeout(typing.current);
+    const load = () => change({ filters: next, page: 1 });
+    if (delay > 0) typing.current = setTimeout(load, delay);
+    else load();
+  }
+
   return {
-    filters: request.filters,
-    /** Changes some of the filters, and goes back to page 1. */
-    filterBy: (filters: Partial<Filters>) =>
-      setRequest((last) => ({
-        ...last,
-        filters: { ...last.filters, ...filters },
-        page: 1,
-      })),
+    filters,
+    /** The filters of the rows that are shown or loading. */
+    appliedFilters: request.filters,
+    filterBy: (part: Partial<Filters>) => filterBy(part),
+    /** Filters by a text, once typing pauses. */
+    searchFor: (query: string) =>
+      filterBy({ query } as Partial<Filters>, typingPause),
     rows: latestData?.rows ?? [],
     /** How many rows match the filters. Undefined until that is known. */
     total: latestData?.total,
@@ -68,7 +83,11 @@ export function useSelectedRows<Row extends { id: string }, Filters>(
   filters: Filters,
 ) {
   const [ids, setIds] = useState<string[]>([]);
-  const { data: rows } = useLoad(async () => {
+  const {
+    data: rows,
+    error,
+    retry,
+  } = useLoad(async () => {
     if (ids.length === 0) return [];
     const request = { filters, ids, sort: null, page: 1, pageSize: Infinity };
     return (await search(request)).rows;
@@ -77,6 +96,8 @@ export function useSelectedRows<Row extends { id: string }, Filters>(
   return {
     rows: rows ?? [],
     isLoading: rows === undefined,
+    error,
+    retry,
     tableProps: {
       selectedKeys: rows?.map(({ id }) => id) ?? ids,
       onSelectionChange: setIds,
@@ -92,5 +113,14 @@ export function ListFailed(props: { error: Error; onRetry: () => void }) {
       description={props.error.message}
       actions={<Button onClick={props.onRetry}>Try again</Button>}
     />
+  );
+}
+
+/** Shown in place of the actions when the selected rows didn't load. */
+export function SelectionFailed({ onRetry }: { onRetry: () => void }) {
+  return (
+    <Button variant="text" onClick={onRetry}>
+      Couldn’t load the selection. Try again
+    </Button>
   );
 }

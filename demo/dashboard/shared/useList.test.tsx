@@ -110,3 +110,42 @@ test('says so when an export fails', async () => {
     .toBeInTheDocument();
   await expect.element(exportRows).toBeEnabled();
 });
+
+test('searches once typing pauses', async () => {
+  const screen = await renderDashboard('accounts');
+  const { name } = db.accounts[10]!;
+  const row = screen.getByRole('link', { name });
+  await expect.element(screen.getByText(/^Showing 1–10 of/)).toBeVisible();
+  await userEvent.fill(screen.getByRole('searchbox'), name);
+  await expect.element(screen.getByRole('searchbox')).toHaveValue(name);
+  expect(row.query()).toBeNull();
+  await expect.element(row).toBeVisible();
+
+  // Another change of the filters doesn't wait, and stops the one that does.
+  await userEvent.fill(screen.getByRole('searchbox'), 'nobody at all');
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Clear all filters' }),
+  );
+  await expect.element(screen.getByText(/^Showing 1–10 of/)).toBeVisible();
+  await expect.element(screen.getByRole('searchbox')).toHaveValue('');
+});
+
+test('offers to load the selected rows again when that failed', async () => {
+  const screen = await renderDashboard('accounts');
+  const checkbox = screen.getByRole('checkbox', {
+    name: `Select row ${db.accounts[0]!.id}`,
+  });
+  await expect.element(checkbox).toBeVisible();
+  setConnection('failing');
+  await userEvent.click(checkbox);
+  const retry = screen.getByRole('button', {
+    name: /^Couldn’t load the selection/,
+  });
+  await expect.element(retry).toBeVisible();
+
+  setConnection('instant');
+  await userEvent.click(retry);
+  await expect
+    .element(screen.getByRole('button', { name: /^Reassign/ }))
+    .toBeEnabled();
+});

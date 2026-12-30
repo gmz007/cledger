@@ -138,7 +138,7 @@ export function AuditScreen() {
             aria-label="Search events"
             placeholder="Search actor, event or target…"
             value={list.filters.query}
-            onChange={(event) => list.filterBy({ query: event.target.value })}
+            onChange={(event) => list.searchFor(event.target.value)}
           />
           <Select
             aria-label="Event"

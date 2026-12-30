@@ -27,7 +27,12 @@ import { hrefOf, openScreen } from '../screens';
 import { countOf } from '../shared/format';
 import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
-import { ListFailed, useList, useSelectedRows } from '../shared/useList';
+import {
+  ListFailed,
+  SelectionFailed,
+  useList,
+  useSelectedRows,
+} from '../shared/useList';
 import { canOpen, namesOfMembersWith, type Member } from '../users/members';
 import { SavedViews } from '../views/SavedViews';
 import { AssignmentRulesModal } from './AssignmentRulesModal';
@@ -75,7 +80,7 @@ export function SupportScreen(props: {
   );
   const [summary = noSummary, accounts = [], members = []] = data ?? [];
   const list = useList(searchTickets, defaultFilters);
-  const selection = useSelectedRows(searchTickets, list.filters);
+  const selection = useSelectedRows(searchTickets, list.appliedFilters);
   const opened = useLoad(
     async () => (ticketId ? getTicket(ticketId) : null),
     [ticketId],
@@ -202,7 +207,7 @@ export function SupportScreen(props: {
             aria-label="Search tickets"
             placeholder="Search subject, ID or account…"
             value={list.filters.query}
-            onChange={(event) => list.filterBy({ query: event.target.value })}
+            onChange={(event) => list.searchFor(event.target.value)}
           />
           <Select
             aria-label="Priority"
@@ -240,46 +245,50 @@ export function SupportScreen(props: {
           rowKey={(ticket) => ticket.id}
           {...selection.tableProps}
           selectionActions={
-            <>
-              <DropdownMenu
-                trigger={
-                  <Button
-                    variant="text"
-                    disabled={selection.isLoading}
-                    loading={running?.assignee !== undefined}
-                  >
-                    Assign&ensp;▾
-                  </Button>
-                }
-                items={people.map((assignee) => ({
-                  label: assignee,
-                  onClick: () => updateSelected({ assignee }),
-                }))}
-              />
-              <DropdownMenu
-                trigger={
-                  <Button
-                    variant="text"
-                    disabled={selection.isLoading}
-                    loading={running?.priority !== undefined}
-                  >
-                    Change priority&ensp;▾
-                  </Button>
-                }
-                items={priorities.map((priority) => ({
-                  label: priority,
-                  onClick: () => updateSelected({ priority }),
-                }))}
-              />
-              <Button
-                variant="text"
-                disabled={selection.isLoading}
-                loading={running?.status !== undefined}
-                onClick={() => updateSelected({ status: 'Closed' })}
-              >
-                Close
-              </Button>
-            </>
+            selection.error ? (
+              <SelectionFailed onRetry={selection.retry} />
+            ) : (
+              <>
+                <DropdownMenu
+                  trigger={
+                    <Button
+                      variant="text"
+                      disabled={selection.isLoading}
+                      loading={running?.assignee !== undefined}
+                    >
+                      Assign&ensp;▾
+                    </Button>
+                  }
+                  items={people.map((assignee) => ({
+                    label: assignee,
+                    onClick: () => updateSelected({ assignee }),
+                  }))}
+                />
+                <DropdownMenu
+                  trigger={
+                    <Button
+                      variant="text"
+                      disabled={selection.isLoading}
+                      loading={running?.priority !== undefined}
+                    >
+                      Change priority&ensp;▾
+                    </Button>
+                  }
+                  items={priorities.map((priority) => ({
+                    label: priority,
+                    onClick: () => updateSelected({ priority }),
+                  }))}
+                />
+                <Button
+                  variant="text"
+                  disabled={selection.isLoading}
+                  loading={running?.status !== undefined}
+                  onClick={() => updateSelected({ status: 'Closed' })}
+                >
+                  Close
+                </Button>
+              </>
+            )
           }
           empty={
             list.error ? (

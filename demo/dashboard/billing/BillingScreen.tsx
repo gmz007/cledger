@@ -177,7 +177,7 @@ export function BillingScreen(props: {
             aria-label="Search invoices"
             placeholder="Search invoice or account…"
             value={list.filters.query}
-            onChange={(event) => list.filterBy({ query: event.target.value })}
+            onChange={(event) => list.searchFor(event.target.value)}
           />
           <Select
             aria-label="Status"

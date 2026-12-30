@@ -181,7 +181,7 @@ export function UsersScreen({ user }: { user: Member }) {
             aria-label="Search members"
             placeholder="Search name, email or job…"
             value={list.filters.query}
-            onChange={(event) => list.filterBy({ query: event.target.value })}
+            onChange={(event) => list.searchFor(event.target.value)}
           />
           <Select
             aria-label="Role"

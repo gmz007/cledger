@@ -193,7 +193,7 @@ export function UsageScreen({ user }: { user: Member }) {
             aria-label="Search accounts"
             placeholder="Search accounts…"
             value={list.filters.query}
-            onChange={(event) => list.filterBy({ query: event.target.value })}
+            onChange={(event) => list.searchFor(event.target.value)}
           />
           <Select
             aria-label="Plan"
