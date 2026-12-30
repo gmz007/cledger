@@ -7,7 +7,7 @@
   margin: 0;
   padding: 0;
   color: var(--cl-muted);
-  @include control-text(1.5);
+  @include control-text(18px);
   list-style: none;
   // Holds the links' clickable areas, which go behind the text.
   isolation: isolate;
@@ -34,12 +34,12 @@
     text-decoration: none;
     transition: color var(--cl-transition);
 
-    // Grows the clickable area to 28px. On more than one row it stays behind
-    // the links above and below.
+    // Grows the clickable area to the height of a control. On more than one row
+    // it stays behind the links above and below.
     &::before {
       content: '';
       position: absolute;
-      inset: -6.5px 0;
+      inset: calc((15px - var(--cl-control-height)) / 2) 0;
       z-index: -1;
     }
 

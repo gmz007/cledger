@@ -2,8 +2,8 @@
 
 .warning {
   display: flex;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: var(--cl-space-10);
+  padding: var(--cl-space-12) var(--cl-space-14);
   border: 1px solid var(--cl-danger-border);
   background: var(--cl-danger-tint);
   color: var(--cl-danger-ink);
@@ -23,7 +23,7 @@
 }
 
 .impactTitle {
-  margin-bottom: 6px;
+  margin-bottom: var(--cl-space-6);
   color: var(--cl-body);
   @include field-label(1.3);
 }

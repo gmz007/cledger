@@ -8,7 +8,7 @@
   box-sizing: border-box;
   max-width: var(--available-width);
   max-height: var(--available-height);
-  padding: 13px;
+  padding: calc(var(--cl-space-14) - 1px);
   // A scroll bar takes its room from the padding, not from the calendar.
   overflow: hidden auto;
   border: 1px solid var(--cl-floating-border);
@@ -23,9 +23,9 @@
   justify-content: space-between;
   align-items: center;
   // As tall as with Clear, which goes away while a range is being chosen.
-  min-height: 37px;
-  margin-top: 8px;
-  padding-top: 8px;
+  min-height: calc(var(--cl-control-height) + var(--cl-space-8) + 1px);
+  margin-top: var(--cl-space-8);
+  padding-top: var(--cl-space-8);
   border-top: 1px solid var(--cl-divider);
   color: var(--cl-muted);
   @include supporting-text;

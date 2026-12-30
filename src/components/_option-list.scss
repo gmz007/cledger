@@ -18,11 +18,11 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  padding: 8px 14px;
+  gap: var(--cl-space-16);
+  padding: var(--cl-space-8) var(--cl-space-14);
   outline: none;
   color: var(--cl-body);
-  @include body-text(1.3);
+  @include option-text;
   cursor: pointer;
 
   &[data-highlighted] {
@@ -43,7 +43,7 @@
 
 // What the list says when it has no options to show.
 @mixin option-list-message {
-  padding: 8px 14px;
+  padding: var(--cl-space-8) var(--cl-space-14);
   color: var(--cl-muted);
-  @include body-text(1.3);
+  @include option-text;
 }

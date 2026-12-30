@@ -100,8 +100,8 @@ a.card {
 .filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 16px;
+  gap: var(--cl-space-8);
+  padding: var(--cl-space-10) var(--cl-space-16);
 
   // The class counts twice, to win over the width that a control has of its own
   // whichever of the two styles loads first.

@@ -23,8 +23,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  padding: 12px 16px;
+  gap: var(--cl-space-12) var(--cl-space-16);
+  padding: var(--cl-space-12) var(--cl-space-16);
   border: 1px solid var(--cl-panel-border);
   background: var(--cl-surface);
 }
@@ -34,7 +34,7 @@
   flex: 1 1 240px;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 10px;
+  gap: 0 var(--cl-space-10);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -52,5 +52,5 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--cl-space-8);
 }

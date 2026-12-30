@@ -36,7 +36,7 @@
   min-width: 40%;
   margin: 0;
   // The input holds the padding, so that a click on it lands in the input.
-  padding: 0 10px;
+  padding: 0 var(--cl-space-10);
   border: 0;
   outline: none;
   background: none;
@@ -58,7 +58,7 @@
 }
 
 .note {
-  padding-right: 10px;
+  padding-right: var(--cl-space-10);
   overflow: hidden;
   color: var(--cl-success);
   font-size: 11px;

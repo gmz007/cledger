@@ -25,7 +25,7 @@
 .columns {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
-  gap: 14px 20px;
+  gap: var(--cl-space-14) var(--cl-space-20);
 
   dt {
     margin-bottom: 4px;
@@ -42,8 +42,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 16px;
-    padding: 8px 12px;
+    gap: var(--cl-space-16);
+    padding: var(--cl-space-8) var(--cl-space-12);
   }
 
   > div + div {

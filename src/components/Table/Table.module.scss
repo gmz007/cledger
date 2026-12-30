@@ -12,17 +12,17 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 8px;
+  gap: 0 var(--cl-space-8);
   min-width: 0;
   margin: 0;
-  padding: 3px 16px;
+  padding: 3px var(--cl-space-16);
   border: 0;
   border-bottom: 1px solid var(--cl-panel-border);
   background: var(--cl-subdued);
 }
 
 .selectedCount {
-  padding-right: 12px;
+  padding-right: var(--cl-space-12);
   border-right: 1px solid var(--cl-control-border);
   color: var(--cl-secondary);
   @include supporting-text(14px);
@@ -50,7 +50,7 @@
   th,
   td {
     box-sizing: border-box;
-    padding: 0 16px;
+    padding: 0 var(--cl-space-16);
     overflow: hidden;
     text-align: left;
     white-space: nowrap;
@@ -60,7 +60,7 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    height: 31px;
+    height: calc(var(--cl-control-height) + 3px);
     border-bottom: 1px solid var(--cl-panel-border);
     background: var(--cl-subdued);
     color: var(--cl-muted);
@@ -69,14 +69,14 @@
   }
 
   td {
-    height: 43px;
+    height: var(--cl-row-height);
     border-bottom: 1px solid var(--cl-divider);
     transition: background-color var(--cl-transition);
   }
 
   // A cell's height is a minimum, so this only adds to two-line rows.
   tr:has(.detail) td {
-    height: 51px;
+    height: calc(var(--cl-row-height) + 8px);
   }
 
   tbody tr:last-child td {
@@ -94,7 +94,7 @@
 
   .selection {
     width: 36px;
-    padding: 0 0 0 16px;
+    padding: 0 0 0 var(--cl-space-16);
     // Leaves room for the checkbox's focus ring and click area.
     overflow: visible;
   }
@@ -104,14 +104,14 @@
   // An EmptyState has this padding too, and one of them is enough.
   --cl-state-padding: 0;
 
-  padding: 40px 16px;
+  padding: var(--cl-space-40) var(--cl-space-16);
   color: var(--cl-muted);
   @include body-text(16px);
   text-align: center;
 }
 
 .compact tbody td {
-  height: 37px;
+  height: calc(var(--cl-row-height) - 6px);
 }
 
 .value,
@@ -152,15 +152,15 @@
   cursor: pointer;
   transition: color var(--cl-transition);
 
-  // Grows the clickable area to 28px.
+  // Grows the clickable area to the height of a control.
   &::before {
     content: '';
     position: absolute;
-    inset: -6px 0;
+    inset: calc((16px - var(--cl-control-height)) / 2) 0;
 
     // Keeps it off the second line.
     .value:has(+ .detail) & {
-      inset-block: -10px -2px;
+      inset-block: calc(18px - var(--cl-control-height)) -2px;
     }
   }
 
@@ -180,7 +180,7 @@
 }
 
 .detailBar {
-  margin-top: 6px;
+  margin-top: var(--cl-space-6);
 }
 
 .none {
@@ -191,7 +191,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  height: var(--cl-control-height);
   // As wide as the cell and the margins at most, so that a long title is cut off.
   max-width: calc(100% + 8px);
   box-sizing: border-box;
@@ -218,7 +218,7 @@
 
 .pagination {
   // As tall as the buttons, for when they come later.
-  min-height: 48px;
+  min-height: calc(var(--cl-control-height) + 2 * var(--cl-space-10));
   border-top: 1px solid var(--cl-panel-border);
 }
 

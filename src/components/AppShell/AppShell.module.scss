@@ -19,7 +19,7 @@
   left: 8px;
   // Above the sidebar.
   z-index: 6;
-  padding: 6px 12px;
+  padding: var(--cl-space-6) var(--cl-space-12);
   border: 1px solid var(--cl-accent);
   border-radius: var(--cl-radius-control);
   background: var(--cl-surface);
@@ -42,9 +42,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 14px;
-  min-height: 52px;
-  padding: 8px 24px;
+  gap: 4px var(--cl-space-14);
+  min-height: calc(var(--cl-control-height) + 2 * var(--cl-space-12));
+  padding: var(--cl-space-8) var(--cl-space-24);
   border-bottom: 1px solid var(--cl-panel-border);
   background: var(--cl-surface);
 }
@@ -52,7 +52,7 @@
 .tools {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--cl-space-14);
   margin-left: auto;
   color: var(--cl-muted);
   @include control-text;
@@ -63,9 +63,9 @@
   // Keeps wide content, such as a table, from widening the page.
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 20px;
+  gap: var(--cl-space-20);
   flex: 1;
-  padding: 20px 24px 24px;
+  padding: var(--cl-space-20) var(--cl-space-24) var(--cl-space-24);
   @include content-text;
 
   // It only takes focus from the skip button, not from the Tab key.

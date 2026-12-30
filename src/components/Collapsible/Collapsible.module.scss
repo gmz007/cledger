@@ -10,11 +10,11 @@
 .trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--cl-space-8);
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  padding: 10px 16px;
+  padding: var(--cl-space-10) var(--cl-space-16);
   border: 0;
   background: none;
   color: var(--cl-ink);
@@ -50,7 +50,7 @@
 }
 
 .content {
-  padding: 4px 16px 14px;
+  padding: 4px var(--cl-space-16) var(--cl-space-14);
   @include content-text;
 
   > form {

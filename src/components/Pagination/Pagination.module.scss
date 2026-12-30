@@ -5,8 +5,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  padding: 10px 16px;
+  gap: var(--cl-space-8) var(--cl-space-16);
+  padding: var(--cl-space-10) var(--cl-space-16);
   background: var(--cl-surface);
 }
 
@@ -19,13 +19,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--cl-space-6);
 
   .page {
-    min-width: 28px;
-    padding: 0 9px;
+    min-width: var(--cl-control-height);
+    padding: 0 calc(var(--cl-space-10) - 1px);
     color: var(--cl-secondary);
-    font: 400 12px var(--cl-font-mono);
+    font: 400 var(--cl-text-control) var(--cl-font-mono);
   }
 
   .current {
@@ -43,8 +43,8 @@
 }
 
 .gap {
-  min-width: 28px;
+  min-width: var(--cl-control-height);
   color: var(--cl-muted);
-  font: 400 12px var(--cl-font-mono);
+  font: 400 var(--cl-text-control) var(--cl-font-mono);
   text-align: center;
 }

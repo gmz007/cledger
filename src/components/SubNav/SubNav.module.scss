@@ -6,7 +6,7 @@
   display: grid;
   grid-template-columns: 184px minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
+  gap: var(--cl-space-20);
 }
 
 .items {
@@ -21,7 +21,7 @@
 
 .item {
   display: block;
-  padding: 8px 10px;
+  padding: var(--cl-space-8) var(--cl-space-10);
   border: solid transparent;
   // The line of the current item.
   border-width: 0 0 0 2px;
@@ -53,7 +53,7 @@
   display: grid;
   // Keeps wide content, such as a table, from widening the page.
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--cl-space-20);
   @include content-text;
 }
 
