@@ -1,0 +1,168 @@
+import { useState } from 'react';
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  DropdownMenu,
+  Panel,
+  Table,
+  useToast,
+  type TableColumn,
+} from 'cledger';
+import { revokeApiKey, rotateApiKey } from '../api/api';
+import { useChange } from '../api/useChange';
+import { formatDate } from '../shared/dates';
+import {
+  keyStatusColors,
+  statusOfKey,
+  type ApiKey,
+  type CreatedApiKey,
+} from './apiKeys';
+import { CreateKeyModal } from './CreateKeyModal';
+import { KeySecretModal } from './KeySecretModal';
+
+type OpenDialog =
+  | { kind: 'create' }
+  | { kind: 'secret'; created: CreatedApiKey }
+  | { kind: 'rotate' | 'revoke'; key: ApiKey };
+
+export function ApiKeysPanel(props: { apiKeys: ApiKey[]; loading: boolean }) {
+  const { apiKeys, loading } = props;
+  const [dialog, setDialog] = useState<OpenDialog | null>(null);
+  const toast = useToast();
+  const revoke = useChange(revokeApiKey, (_, { name }) =>
+    toast.show({ title: `${name} revoked` }),
+  );
+  const rotate = useChange(rotateApiKey);
+  const closeDialog = () => setDialog(null);
+  const showSecret = (created: CreatedApiKey) =>
+    setDialog({ kind: 'secret', created });
+
+  const columns: TableColumn<ApiKey>[] = [
+    {
+      key: 'name',
+      title: 'Name',
+      width: '26%',
+      detail: ({ createdBy, created }) =>
+        `${createdBy} · ${formatDate(created)}`,
+    },
+    {
+      key: 'prefix',
+      title: 'Key',
+      mono: true,
+      width: 120,
+      render: ({ prefix }) => `${prefix}…`,
+    },
+    {
+      key: 'scopes',
+      title: 'Permissions',
+      mono: true,
+      // The first one and, below it, the others.
+      render: ({ scopes }) => scopes[0],
+      detail: ({ scopes }) => scopes.slice(1).join(', '),
+    },
+    { key: 'lastUsed', title: 'Last used', width: 124 },
+    {
+      key: 'status',
+      title: 'Status',
+      width: 132,
+      render: (key) => {
+        const status = statusOfKey(key);
+        return <Badge status={keyStatusColors[status]}>{status}</Badge>;
+      },
+      detail: ({ revoked, expires }) => {
+        const end = revoked ?? expires;
+        return end && formatDate(end);
+      },
+    },
+    {
+      key: 'actions',
+      title: 'Actions',
+      hideTitle: true,
+      width: 60,
+      render: (key) =>
+        !key.revoked && (
+          <DropdownMenu
+            align="end"
+            trigger={
+              <Button variant="text" aria-label={`Actions for ${key.name}`}>
+                ⋯
+              </Button>
+            }
+            items={[
+              {
+                label: 'Rotate',
+                onClick: () => setDialog({ kind: 'rotate', key }),
+              },
+              {
+                label: 'Revoke',
+                destructive: true,
+                onClick: () => setDialog({ kind: 'revoke', key }),
+              },
+            ]}
+          />
+        ),
+    },
+  ];
+
+  return (
+    <Panel
+      title="API keys"
+      extra={
+        <Button variant="primary" onClick={() => setDialog({ kind: 'create' })}>
+          Create key
+        </Button>
+      }
+      flush
+    >
+      <Table
+        label="API keys"
+        columns={columns}
+        data={apiKeys}
+        loading={loading}
+        rowKey={({ prefix }) => prefix}
+        empty="No keys yet. Keys that can use the API appear here."
+      />
+
+      {dialog?.kind === 'create' && (
+        <CreateKeyModal onClose={closeDialog} onCreated={showSecret} />
+      )}
+      {dialog?.kind === 'secret' && (
+        <KeySecretModal created={dialog.created} onClose={closeDialog} />
+      )}
+      {dialog?.kind === 'rotate' && (
+        <ConfirmDialog
+          open
+          onClose={closeDialog}
+          onConfirm={() => rotate.mutate(dialog.key, { onSuccess: showSecret })}
+          confirmLoading={rotate.isPending}
+          title="Rotate API key"
+          description={`${dialog.key.prefix}… · ${dialog.key.name}`}
+          warning={{
+            title: 'The old key stops working after tomorrow',
+            description:
+              'A new key takes its place, with the same name and permissions.',
+          }}
+          confirmLabel="Rotate key"
+        />
+      )}
+      {dialog?.kind === 'revoke' && (
+        <ConfirmDialog
+          open
+          onClose={closeDialog}
+          onConfirm={() =>
+            revoke.mutate(dialog.key, { onSuccess: closeDialog })
+          }
+          confirmLoading={revoke.isPending}
+          title="Revoke API key"
+          description={`${dialog.key.prefix}… · ${dialog.key.name}`}
+          warning={{
+            title: 'Requests with this key stop working at once',
+            description: 'To change keys without a break, rotate it instead.',
+          }}
+          confirmLabel="Revoke key"
+        />
+      )}
+    </Panel>
+  );
+}

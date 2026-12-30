@@ -280,6 +280,35 @@ ul.prose {
   gap: 16px 24px;
 }
 
+.checkbox-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 6px;
+    padding: 0;
+    color: var(--cl-body);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  > p {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    color: var(--cl-danger);
+    font-size: 11px;
+  }
+}
+
+.rate-limit {
+  display: grid;
+  gap: 8px;
+}
+
 .danger-row {
   display: flex;
   flex-wrap: wrap;

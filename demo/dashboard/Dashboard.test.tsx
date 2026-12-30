@@ -1,10 +1,11 @@
-import { beforeEach, afterEach, expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { render } from 'vitest-browser-react';
-import { ToastProvider } from 'cledger';
-import { expectAccessible as checkAccessible } from '../../src/test/accessibility';
 import { setConnection } from '../shared/mockServer';
-import { Dashboard } from './Dashboard';
+import {
+  expectAccessible,
+  renderDashboard,
+  startFresh,
+} from './renderDashboard';
 import { hrefOf, type ScreenId } from './screens';
 import { initialAccounts } from './server/data/accounts';
 import { initialEvents } from './server/data/events';
@@ -12,34 +13,11 @@ import { initialInvoices } from './server/data/invoices';
 import { initialMembers } from './server/data/members';
 import { initialTickets } from './server/data/tickets';
 import { changeAccounts, undoAccountChange } from './server/accountChanges';
-import { db, resetDatabase } from './server/database';
+import { db } from './server/database';
 import { nextAccountId } from './server/server';
 import { namesOfMembersWith } from './users/members';
 
-beforeEach(() => {
-  setConnection('instant');
-  resetDatabase();
-});
-
-afterEach(() => {
-  window.location.hash = '';
-});
-
-function renderDashboard(path: string) {
-  window.location.hash = `#/${path}`;
-  return render(
-    <ToastProvider>
-      <Dashboard />
-    </ToastProvider>,
-  );
-}
-
-/**
- * Tries again for a while, as a table only lets the keyboard scroll it once it
- * has measured itself, just after it is first shown.
- */
-const expectAccessible = (element: Element) =>
-  vi.waitFor(() => checkAccessible(element), { timeout: 5000 });
+startFresh();
 
 /** Goes to a screen as a link would, and keeps the changes made so far. */
 function open(screen: ScreenId, record?: string) {
@@ -173,10 +151,12 @@ test('changes the plan of an account only to another one', async () => {
 });
 
 test('focuses the page when the row that was used is gone', async () => {
-  const screen = await renderDashboard('settings/api-keys');
-  const revoke = screen.getByRole('button', { name: /^Revoke/ }).first();
+  const screen = await renderDashboard('settings/integrations');
 
-  await userEvent.click(revoke);
+  await userEvent.click(
+    screen.getByRole('button', { name: 'Actions for Staging tests' }),
+  );
+  await userEvent.click(page.getByRole('menuitem', { name: 'Revoke' }));
   await userEvent.click(page.getByRole('button', { name: 'Revoke key' }));
   await expect.element(screen.getByRole('main')).toHaveFocus();
 });
@@ -343,7 +323,9 @@ test('keeps unsaved settings while another screen is open', async () => {
   await userEvent.click(screen.getByRole('link', { name: 'Accounts' }));
   await userEvent.click(screen.getByRole('link', { name: 'Settings' }));
   // Saving from another section goes back to the field to correct.
-  await userEvent.click(screen.getByRole('link', { name: 'API keys' }));
+  await userEvent.click(
+    screen.getByRole('link', { name: 'API & integrations' }),
+  );
   await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   await expect
     .element(screen.getByText('The settings weren’t saved'))

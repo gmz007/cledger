@@ -188,6 +188,11 @@ export function AboutScreen() {
               Enterprise, and see its quota and revenue grow.
             </li>
             <li>
+              Create an API key in the{' '}
+              <a href={hrefOf('settings', 'integrations')}>settings</a>, or send
+              the deliveries again that failed this morning.
+            </li>
+            <li>
               Find everything you did in the{' '}
               <a href={hrefOf('audit')}>audit log</a>.
             </li>

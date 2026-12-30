@@ -5,9 +5,15 @@ import { shortName, type Member } from '../users/members';
 import { HttpError } from '../../shared/mockServer';
 import { initialAccounts } from './data/accounts';
 import { initialEvents } from './data/events';
+import {
+  initialApiKeys,
+  initialDeliveries,
+  initialIntegrations,
+  initialWebhooks,
+} from './data/integrations';
 import { initialInvoices } from './data/invoices';
 import { initialMembers } from './data/members';
-import { initialApiKeys, initialSettings } from './data/settings';
+import { initialSettings } from './data/settings';
 import { initialTickets } from './data/tickets';
 
 const firstRecords = () => ({
@@ -19,6 +25,11 @@ const firstRecords = () => ({
   members: initialMembers,
   events: initialEvents,
   apiKeys: initialApiKeys,
+  integrations: initialIntegrations,
+  webhooks: initialWebhooks,
+  /** So that the ID of a deleted webhook isn't used again. */
+  lastWebhookNumber: initialWebhooks.length,
+  deliveries: initialDeliveries,
   settings: initialSettings,
   /** Who is signed in. */
   userEmail: initialMembers[0]!.email as string | null,
