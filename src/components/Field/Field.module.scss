@@ -22,9 +22,7 @@
 .required {
   flex: none;
   color: var(--cl-muted);
-  @include note-text;
-  // Keeps the label as tall as one without the marker, so that fields line up.
-  line-height: normal;
+  @include small-capital-label;
 }
 
 // One disabled option doesn't disable a whole RadioGroup.
