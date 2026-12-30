@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, Select, useToast } from 'cledger';
-import { setUpIntegration } from '../data/integrations';
-import { useChange } from '../data/useChange';
+import { setUpIntegration } from '../api/integrations';
+import { useChange } from '../api/useChange';
 import { syncOptions, type Integration } from './integrations';
 
 /** Connects a service, or changes how a connected one works. */

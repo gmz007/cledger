@@ -5,10 +5,9 @@ import {
   getConnection,
   setConnection,
   type Connection,
-} from '../../shared/loadAndChange';
+} from '../../shared/connection';
 import { planNames, plans, totalSeats } from '../accounts/accounts';
-import { accountsQuery } from '../data/accounts';
-import { membersQuery } from '../data/members';
+import { accountsQuery, membersQuery } from '../api/queries';
 import { hrefOf } from '../screens';
 import { formatCount, formatMoney } from '../shared/format';
 import { LoadingTiles, stateOf } from '../shared/loading';

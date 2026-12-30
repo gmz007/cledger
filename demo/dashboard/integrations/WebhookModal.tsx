@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, useToast } from 'cledger';
-import { saveWebhook } from '../data/integrations';
-import { fieldError, useChange } from '../data/useChange';
+import { saveWebhook } from '../api/integrations';
+import { fieldError, useChange } from '../api/useChange';
 import { eventNames } from '../audit/events';
 import { looksLikeAddress } from '../settings/singleSignOn';
 import { CheckboxList } from '../shared/CheckboxList';

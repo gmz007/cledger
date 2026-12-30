@@ -8,8 +8,8 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { deleteWebhook } from '../data/integrations';
-import { useChange } from '../data/useChange';
+import { deleteWebhook } from '../api/integrations';
+import { useChange } from '../api/useChange';
 import { countOf, formatCount } from '../shared/format';
 import { DeliveryLog } from './DeliveryLog';
 import { WebhookModal } from './WebhookModal';

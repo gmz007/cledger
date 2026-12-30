@@ -1,7 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { DescriptionList } from 'cledger';
-import { invoicesQuery } from '../data/billing';
-import { ticketsQuery } from '../data/tickets';
+import { invoicesQuery, ticketsQuery } from '../api/queries';
 import { daysOverdue } from '../billing/invoices';
 import { hrefOf, type ScreenId } from '../screens';
 import { LoadingLine } from '../shared/loading';

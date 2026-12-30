@@ -12,10 +12,9 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { accountsQuery } from '../data/accounts';
-import { membersQuery } from '../data/members';
-import { ticketsQuery, updateTickets } from '../data/tickets';
-import { useChange } from '../data/useChange';
+import { accountsQuery, membersQuery, ticketsQuery } from '../api/queries';
+import { updateTickets } from '../api/tickets';
+import { useChange } from '../api/useChange';
 import { hrefOf, openScreen } from '../screens';
 import { countOf } from '../shared/format';
 import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';

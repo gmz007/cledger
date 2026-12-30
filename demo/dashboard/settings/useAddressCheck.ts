@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { addressProblemQuery } from '../data/settings';
+import { addressProblemQuery } from '../api/queries';
 import { looksLikeAddress, type AddressKind } from './singleSignOn';
 
 /** Tries an address out when its field is left, and says how that went. */

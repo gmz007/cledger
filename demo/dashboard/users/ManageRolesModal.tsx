@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Checkbox, Modal, Table, useToast } from 'cledger';
-import { saveRoles } from '../data/members';
-import { useChange } from '../data/useChange';
+import { saveRoles } from '../api/members';
+import { useChange } from '../api/useChange';
 import { restrictedScreens, screens, type ScreenId } from '../screens';
 import { roleNames, type Role, type RoleScreens } from './members';
 

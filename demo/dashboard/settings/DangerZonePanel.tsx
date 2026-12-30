@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, ConfirmDialog, Panel, useToast } from 'cledger';
-import { deleteWorkspace } from '../data/settings';
-import { useChange } from '../data/useChange';
+import { deleteWorkspace } from '../api/settings';
+import { useChange } from '../api/useChange';
 import { openScreen } from '../screens';
 
 export function DangerZonePanel(props: {

@@ -9,8 +9,9 @@ import {
   Skeleton,
   useToast,
 } from 'cledger';
-import { preferencesQuery, savePreferences } from '../data/members';
-import { useChange } from '../data/useChange';
+import { preferencesQuery } from '../api/queries';
+import { savePreferences } from '../api/members';
+import { useChange } from '../api/useChange';
 import { CheckboxList } from '../shared/CheckboxList';
 import { screens } from '../screens';
 import { emailTopics, type Member, type Preferences } from './members';

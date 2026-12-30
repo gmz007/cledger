@@ -12,7 +12,7 @@ import {
   type DateRange,
   type TableColumn,
 } from 'cledger';
-import { auditRetentionQuery, eventsQuery } from '../data/auditLog';
+import { auditRetentionQuery, eventsQuery } from '../api/queries';
 import { formatTime, isWithin, today } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf } from '../shared/format';

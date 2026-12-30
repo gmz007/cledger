@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { setConnection } from '../shared/loadAndChange';
+import { setConnection } from '../shared/connection';
 import {
   expectAccessible,
   renderDashboard,
@@ -11,12 +11,12 @@ import { initialAccounts } from './accounts/sampleAccounts';
 import { initialEvents } from './audit/sampleEvents';
 import { initialInvoices } from './billing/sampleInvoices';
 import { initialTickets } from './support/sampleTickets';
-import { db, withScreens } from './data/database';
+import { db, withScreens } from './api/database';
 import {
   changeAccounts,
   nextAccountId,
   undoAccountChange,
-} from './data/accounts';
+} from './api/accounts';
 import { namesOfMembersWith } from './users/members';
 
 startFresh();

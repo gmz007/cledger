@@ -2,9 +2,9 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { ToastProvider } from 'cledger';
 import { expectAccessible as checkAccessible } from '../../src/test/accessibility';
-import { setConnection } from '../shared/loadAndChange';
+import { setConnection } from '../shared/connection';
 import { Dashboard } from './Dashboard';
-import { resetDatabase } from './data/database';
+import { resetDatabase } from './api/database';
 
 /** Starts every test of a file with the first records and no delays. */
 export function startFresh() {

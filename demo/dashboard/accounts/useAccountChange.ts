@@ -1,6 +1,6 @@
 import { useToast } from 'cledger';
-import { changeAccounts, undoAccountChange } from '../data/accounts';
-import { useChange } from '../data/useChange';
+import { changeAccounts, undoAccountChange } from '../api/accounts';
+import { useChange } from '../api/useChange';
 import { countOf } from '../shared/format';
 import type { AccountChange } from './accounts';
 

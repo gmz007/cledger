@@ -1,4 +1,4 @@
-import { change, load } from '../../shared/loadAndChange';
+import { simulateLoad, simulateSave } from '../../shared/connection';
 import { plans, type Account } from '../accounts/accounts';
 import type { EventCode } from '../audit/events';
 import {
@@ -10,15 +10,22 @@ import {
 import { addDays, addMonths, today } from '../shared/dates';
 import { db, find, logEvent, ofAccount } from './database';
 
-export const invoicesQuery = (accountId?: string) =>
-  load(['invoices', accountId], () => ofAccount(db.invoices, accountId));
+export async function getInvoices(accountId?: string): Promise<Invoice[]> {
+  await simulateLoad();
+  return ofAccount(db.invoices, accountId);
+}
 
 /** What a billing run until that day would issue. */
-export const billingRunQuery = (until: string) =>
-  load(['billing-run', until], () => nextInvoices(until));
+export async function previewBillingRun(
+  until: string,
+): Promise<BillingRunItem[]> {
+  await simulateLoad();
+  return nextInvoices(until);
+}
 
 /** Returns the invoices it issued. */
-export const runBilling = change((until: string) => {
+export async function runBilling(until: string): Promise<Invoice[]> {
+  await simulateSave();
   const issued = nextInvoices(until).map((item): Invoice => {
     const account = find(db.accounts, ({ id }) => id === item.accountId);
     return {
@@ -36,7 +43,7 @@ export const runBilling = change((until: string) => {
   db.invoices = [...[...issued].reverse(), ...db.invoices];
   for (const invoice of issued) logInvoiceEvent('invoice.issue', invoice);
   return issued;
-});
+}
 
 const newStatus: Record<InvoiceAction, Partial<Invoice>> = {
   pay: { status: 'Paid' },
@@ -44,22 +51,28 @@ const newStatus: Record<InvoiceAction, Partial<Invoice>> = {
   remind: {},
 };
 
-export const updateInvoice = change(
-  ({ id, action }: { id: string; action: InvoiceAction }) => {
-    const invoice = find(db.invoices, (other) => other.id === id);
-    db.invoices = db.invoices.map((other) =>
-      other === invoice ? { ...invoice, ...newStatus[action] } : other,
-    );
-    logInvoiceEvent(`invoice.${action}`, invoice);
-  },
-);
+export async function updateInvoice({
+  id,
+  action,
+}: {
+  id: string;
+  action: InvoiceAction;
+}): Promise<void> {
+  await simulateSave();
+  const invoice = find(db.invoices, (other) => other.id === id);
+  db.invoices = db.invoices.map((other) =>
+    other === invoice ? { ...invoice, ...newStatus[action] } : other,
+  );
+  logInvoiceEvent(`invoice.${action}`, invoice);
+}
 
 /** Reminds of every invoice that is overdue. */
-export const sendReminders = change(() => {
+export async function sendReminders(): Promise<void> {
+  await simulateSave();
   for (const invoice of db.invoices) {
     if (daysOverdue(invoice) > 0) logInvoiceEvent('invoice.remind', invoice);
   }
-});
+}
 
 /** What is left to invoice for periods that start until a day. */
 function nextInvoices(until: string): BillingRunItem[] {

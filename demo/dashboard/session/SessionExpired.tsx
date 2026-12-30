@@ -1,6 +1,6 @@
 import { Button } from 'cledger';
-import { signOut } from '../data/session';
-import { useChange } from '../data/useChange';
+import { signOut } from '../api/session';
+import { useChange } from '../api/useChange';
 import { countOf } from '../shared/format';
 import type { Member } from '../users/members';
 import { MessagePage } from './MessagePage';

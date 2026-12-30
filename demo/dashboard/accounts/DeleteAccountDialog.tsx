@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { ConfirmDialog, Skeleton, useToast } from 'cledger';
-import { deleteAccount } from '../data/accounts';
-import { ticketsQuery } from '../data/tickets';
-import { useChange } from '../data/useChange';
+import { deleteAccount } from '../api/accounts';
+import { ticketsQuery } from '../api/queries';
+import { useChange } from '../api/useChange';
 import { openScreen } from '../screens';
 import { formatDate } from '../shared/dates';
 import { formatCount } from '../shared/format';

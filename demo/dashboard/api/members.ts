@@ -1,4 +1,8 @@
-import { change, FieldError, load } from '../../shared/loadAndChange';
+import {
+  FieldError,
+  simulateLoad,
+  simulateSave,
+} from '../../shared/connection';
 import {
   roleNames,
   shortName,
@@ -13,11 +17,13 @@ import {
 import { initialPreferences } from '../users/sampleMembers';
 import { currentUser, db, logEvent, withScreens } from './database';
 
-export const membersQuery = load(['members'], () =>
-  db.members.map(withScreens),
-);
+export async function getMembers(): Promise<Member[]> {
+  await simulateLoad();
+  return db.members.map(withScreens);
+}
 
-export const inviteMember = change((fields: NewMember) => {
+export async function inviteMember(fields: NewMember): Promise<void> {
+  await simulateSave();
   if (db.members.some(({ email }) => email === fields.email)) {
     throw new FieldError('email', 'Someone already uses this address.');
   }
@@ -29,52 +35,64 @@ export const inviteMember = change((fields: NewMember) => {
   };
   db.members = [member, ...db.members];
   logEvent('member.invite', shortName(member));
-});
+}
 
-export const updateMember = change(
-  ({ member, changes }: { member: Member; changes: MemberChanges }) => {
-    db.members = db.members.map((other) =>
-      other.email === member.email
-        ? { ...other, ...memberFields(other, changes) }
-        : other,
+export async function updateMember({
+  member,
+  changes,
+}: {
+  member: Member;
+  changes: MemberChanges;
+}): Promise<void> {
+  await simulateSave();
+  db.members = db.members.map((other) =>
+    other.email === member.email
+      ? { ...other, ...memberFields(other, changes) }
+      : other,
+  );
+  if ('role' in changes) {
+    logEvent('member.change_role', `${shortName(member)}, ${changes.role}`);
+  } else {
+    logEvent(
+      changes.suspended ? 'member.suspend' : 'member.reactivate',
+      shortName(member),
     );
-    if ('role' in changes) {
-      logEvent('member.change_role', `${shortName(member)}, ${changes.role}`);
-    } else {
-      logEvent(
-        changes.suspended ? 'member.suspend' : 'member.reactivate',
-        shortName(member),
-      );
-    }
-  },
-);
+  }
+}
 
-export const rolesQuery = load(['roles'], () => db.roleScreens);
+export async function getRoles(): Promise<RoleScreens> {
+  await simulateLoad();
+  return db.roleScreens;
+}
 
-export const saveRoles = change((roles: RoleScreens) => {
+export async function saveRoles(roles: RoleScreens): Promise<void> {
+  await simulateSave();
   const changed = roleNames.filter(
     (role) => String(roles[role]) !== String(db.roleScreens[role]),
   );
   db.roleScreens = roles;
   logEvent('role.update', changed.join(', '));
-});
+}
 
 /** Changes the profile of the person who is signed in. */
-export const saveProfile = change(({ job, office }: Profile) => {
+export async function saveProfile({ job, office }: Profile): Promise<void> {
+  await simulateSave();
   db.members = db.members.map((member) =>
     member.email === db.userEmail ? { ...member, job, office } : member,
   );
   logEvent('member.update', shortName(currentUser()!));
-});
+}
 
 /** Of the person who is signed in. */
-export const preferencesQuery = load(['preferences'], () =>
-  preferencesOf(db.userEmail!),
-);
+export async function getPreferences(): Promise<Preferences> {
+  await simulateLoad();
+  return preferencesOf(db.userEmail!);
+}
 
-export const savePreferences = change((preferences: Preferences) => {
+export async function savePreferences(preferences: Preferences): Promise<void> {
+  await simulateSave();
   db.preferences = { ...db.preferences, [db.userEmail!]: preferences };
-});
+}
 
 export const preferencesOf = (email: string) =>
   db.preferences[email] ?? initialPreferences;

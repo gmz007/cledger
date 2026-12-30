@@ -1,12 +1,20 @@
-import { change, FieldError, load } from '../../shared/loadAndChange';
+import {
+  FieldError,
+  simulateLoad,
+  simulateSave,
+} from '../../shared/connection';
 import type { Settings } from '../settings/settings';
 import type { AddressKind, Certificate } from '../settings/singleSignOn';
 import { addDays, today } from '../shared/dates';
 import { db, find, logEvent, resetDatabase } from './database';
 
-export const settingsQuery = load(['settings'], () => db.settings);
+export async function getSettings(): Promise<Settings> {
+  await simulateLoad();
+  return db.settings;
+}
 
-export const saveSettings = change((settings: Settings) => {
+export async function saveSettings(settings: Settings): Promise<void> {
+  await simulateSave();
   const okta = find(db.integrations, ({ id }) => id === 'okta');
   if (settings.singleSignOn && okta.status !== 'Connected') {
     throw new FieldError(
@@ -18,33 +26,40 @@ export const saveSettings = change((settings: Settings) => {
   refuse('scimUrl', problemWith('scim', settings.scimUrl));
   db.settings = settings;
   logEvent('settings.update', settings.workspaceName);
-});
+}
 
 /** What is wrong with an address, or null when it works. */
-export const addressProblemQuery = (kind: AddressKind, url: string) =>
-  load(['address-problem', kind, url], () => problemWith(kind, url));
+export async function findAddressProblem(
+  kind: AddressKind,
+  url: string,
+): Promise<string | null> {
+  await simulateLoad();
+  return problemWith(kind, url);
+}
 
 /** Returns what is in the file. It isn't used until the settings are saved. */
-export const uploadCertificate = change(
-  async (file: File): Promise<Certificate> => {
-    const content = await file.text();
-    if (!content.includes('-----BEGIN CERTIFICATE-----')) {
-      throw new FieldError(
-        'certificate',
-        `${file.name} has no certificate in it.`,
-      );
-    }
-    return {
-      fileName: file.name,
-      fingerprint: await fingerprintOf(content),
-      // The example doesn't read the real date from the file.
-      expires: addDays(today, 365),
-    };
-  },
-);
+export async function uploadCertificate(file: File): Promise<Certificate> {
+  await simulateSave();
+  const content = await file.text();
+  if (!content.includes('-----BEGIN CERTIFICATE-----')) {
+    throw new FieldError(
+      'certificate',
+      `${file.name} has no certificate in it.`,
+    );
+  }
+  return {
+    fileName: file.name,
+    fingerprint: await fingerprintOf(content),
+    // The example doesn't read the real date from the file.
+    expires: addDays(today, 365),
+  };
+}
 
 /** Brings back the first records. */
-export const deleteWorkspace = change(resetDatabase);
+export async function deleteWorkspace(): Promise<void> {
+  await simulateSave();
+  resetDatabase();
+}
 
 /** What the example's identity provider has at an address. */
 function problemWith(kind: AddressKind, url: string) {

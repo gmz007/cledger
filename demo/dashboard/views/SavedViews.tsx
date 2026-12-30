@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, DropdownMenu, useToast } from 'cledger';
-import { deleteView, viewsQuery } from '../data/views';
-import { useChange } from '../data/useChange';
+import { viewsQuery } from '../api/queries';
+import { deleteView } from '../api/views';
+import { useChange } from '../api/useChange';
 import { SaveViewModal } from './SaveViewModal';
 import { haveSameFilters, type Filters, type ListId } from './views';
 

@@ -1,22 +1,33 @@
-import { change, load } from '../../shared/loadAndChange';
-import type { Account, AccountChange, NewAccount } from '../accounts/accounts';
+import { simulateLoad, simulateSave } from '../../shared/connection';
+import type {
+  Account,
+  AccountChange,
+  MonthlyRevenue,
+  NewAccount,
+} from '../accounts/accounts';
 import type { AuditEvent, EventCode } from '../audit/events';
 import { addDays, addMonths, today } from '../shared/dates';
 import { closedMonths } from '../usage/sampleHistory';
 import { db, find, logEvent } from './database';
 
-export const accountsQuery = load(['accounts'], () => db.accounts);
+export async function getAccounts(): Promise<Account[]> {
+  await simulateLoad();
+  return db.accounts;
+}
 
 /** Null when there is no such account. */
-export const accountQuery = (id: string) =>
-  load(
-    ['accounts', id],
-    () => db.accounts.find((account) => account.id === id) ?? null,
-  );
+export async function getAccount(id: string): Promise<Account | null> {
+  await simulateLoad();
+  return db.accounts.find((account) => account.id === id) ?? null;
+}
 
-export const revenueQuery = load(['revenue'], () => closedMonths);
+export async function getRevenue(): Promise<MonthlyRevenue[]> {
+  await simulateLoad();
+  return closedMonths;
+}
 
-export const addAccount = change((fields: NewAccount): Account => {
+export async function addAccount(fields: NewAccount): Promise<Account> {
+  await simulateSave();
   const account: Account = {
     ...fields,
     id: nextAccountId(db.accounts, db.events),
@@ -31,18 +42,22 @@ export const addAccount = change((fields: NewAccount): Account => {
   db.accounts = [account, ...db.accounts];
   logEvent('account.create', account.name, { accountId: account.id });
   return account;
-});
+}
 
 /** Also deletes its tickets. Its invoices are kept. */
-export const deleteAccount = change((id: string) => {
+export async function deleteAccount(id: string): Promise<void> {
+  await simulateSave();
   const { name } = find(db.accounts, (account) => account.id === id);
   db.accounts = db.accounts.filter((account) => account.id !== id);
   db.tickets = db.tickets.filter(({ accountId }) => accountId !== id);
   logEvent('account.delete', name, { accountId: id });
-});
+}
 
 /** Returns the accounts as they are now, and what they had before, to undo it. */
-export const changeAccounts = change((accountChange: AccountChange) => {
+export async function changeAccounts(
+  accountChange: AccountChange,
+): Promise<{ accounts: Account[]; previous: Partial<Account>[] }> {
+  await simulateSave();
   const { type, accountIds } = accountChange;
   const before = db.accounts.filter(({ id }) => accountIds.includes(id));
   const accounts = before.map((account) => ({
@@ -58,10 +73,13 @@ export const changeAccounts = change((accountChange: AccountChange) => {
     ...pick(account, newFields(account, accountChange)),
   }));
   return { accounts, previous };
-});
+}
 
 /** Takes what changeAccounts returned as `previous`. */
-export const undoAccountChange = change((previous: Partial<Account>[]) => {
+export async function undoAccountChange(
+  previous: Partial<Account>[],
+): Promise<void> {
+  await simulateSave();
   // Some may have been deleted since.
   const restored = db.accounts.flatMap((account) => {
     const fields = previous.find(({ id }) => id === account.id);
@@ -71,7 +89,7 @@ export const undoAccountChange = change((previous: Partial<Account>[]) => {
   for (const { id, name } of restored) {
     logEvent('account.restore', name, { accountId: id });
   }
-});
+}
 
 /** An ID that no account has had. The events remember the deleted ones. */
 export function nextAccountId(accounts: Account[], events: AuditEvent[]) {

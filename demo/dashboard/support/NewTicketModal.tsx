@@ -10,8 +10,8 @@ import {
   useToast,
 } from 'cledger';
 import type { Account } from '../accounts/accounts';
-import { addTicket } from '../data/tickets';
-import { useChange } from '../data/useChange';
+import { addTicket } from '../api/tickets';
+import { useChange } from '../api/useChange';
 import { openScreen } from '../screens';
 import { priorityOptions, type Priority } from './tickets';
 

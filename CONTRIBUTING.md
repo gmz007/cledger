@@ -30,7 +30,7 @@ The tests need a browser. Run `npx playwright install chromium` once to install 
 
 The bar with the menu stays above every demo. A layout as tall as the window has to leave out its height, `--demo-bar-height`. AppShell already does.
 
-A demo keeps its own sample records in the page. Its screens read and change them only through the functions in its `data/` folder, as in `demo/dashboard/data/`. Those use `load` and `change` from `demo/shared/loadAndChange.ts`, which add a short delay and can be made to fail, so that a demo also shows its loading, saving and error states. Put the type of a record next to its sample records, as in `accounts.ts` and `sampleAccounts.ts` in `demo/dashboard/accounts/`.
+A demo keeps its own sample records in the page. Its screens load and change them only through its API: the async functions in its `api/` folder, as in `demo/dashboard/api/`. Each starts with `simulateLoad` or `simulateSave` from `demo/shared/connection.ts`, which take a moment and can be made to fail, so that a demo also shows its loading, saving and error states. Put the type of a record next to its sample records, as in `accounts.ts` and `sampleAccounts.ts` in `demo/dashboard/accounts/`.
 
 ## Merging a pull request
 

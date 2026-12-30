@@ -5,7 +5,7 @@ import {
   integrationsQuery,
   rateLimitQuery,
   webhooksQuery,
-} from '../data/integrations';
+} from '../api/queries';
 import { formatDate } from '../shared/dates';
 import { formatCount, formatMillions } from '../shared/format';
 import { LoadingLine, stateOf } from '../shared/loading';

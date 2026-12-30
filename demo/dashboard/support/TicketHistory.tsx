@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { eventsQuery } from '../data/auditLog';
+import { eventsQuery } from '../api/queries';
 import { LoadingActivity } from '../audit/ActivityList';
 import { eventNames } from '../audit/events';
 import { formatTime } from '../shared/dates';

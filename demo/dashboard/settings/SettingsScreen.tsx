@@ -16,8 +16,9 @@ import {
   SubNav,
   useToast,
 } from 'cledger';
-import { saveSettings, settingsQuery } from '../data/settings';
-import { fieldErrors, useChange } from '../data/useChange';
+import { settingsQuery } from '../api/queries';
+import { saveSettings } from '../api/settings';
+import { fieldErrors, useChange } from '../api/useChange';
 import { IntegrationsSection } from '../integrations/IntegrationsSection';
 import { hrefOf, openScreen } from '../screens';
 import { LoadFailed } from '../shared/loading';

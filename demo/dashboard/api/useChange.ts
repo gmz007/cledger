@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useToast } from 'cledger';
-import { FieldError } from '../../shared/loadAndChange';
+import { FieldError } from '../../shared/connection';
 
 /**
  * Makes a change, then loads what is on the screen again. `onDone` runs once

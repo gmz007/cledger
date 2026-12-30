@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { setConnection } from '../../shared/loadAndChange';
+import { setConnection } from '../../shared/connection';
 import { regionOf } from '../accounts/regions';
 import {
   expectAccessible,

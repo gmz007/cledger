@@ -1,4 +1,8 @@
-import { change, FieldError, load } from '../../shared/loadAndChange';
+import {
+  FieldError,
+  simulateLoad,
+  simulateSave,
+} from '../../shared/connection';
 import type { ApiKey, CreatedApiKey, NewApiKey } from '../integrations/apiKeys';
 import type {
   Integration,
@@ -7,6 +11,7 @@ import type {
 import {
   hasFailed,
   type Delivery,
+  type RateLimit,
   type Webhook,
   type WebhookSetup,
 } from '../integrations/webhooks';
@@ -15,18 +20,23 @@ import { shortName } from '../users/members';
 import { rateLimit } from '../integrations/sampleIntegrations';
 import { currentTime, currentUser, db, find, logEvent } from './database';
 
-export const apiKeysQuery = load(['api-keys'], () => db.apiKeys);
+export async function getApiKeys(): Promise<ApiKey[]> {
+  await simulateLoad();
+  return db.apiKeys;
+}
 
-export const createApiKey = change((key: NewApiKey) => {
+export async function createApiKey(key: NewApiKey): Promise<CreatedApiKey> {
+  await simulateSave();
   if (db.apiKeys.some(({ name, revoked }) => name === key.name && !revoked)) {
     throw new FieldError('name', 'Another key has this name.');
   }
   logEvent('apikey.create', key.name);
   return createKey(key);
-});
+}
 
 /** Returns a new key. The old one works for one more day. */
-export const rotateApiKey = change((old: ApiKey) => {
+export async function rotateApiKey(old: ApiKey): Promise<CreatedApiKey> {
+  await simulateSave();
   const { prefix, name, scopes, created, expires } = old;
   updateKey(prefix, { expires: addDays(today, 1) });
   logEvent('apikey.rotate', name);
@@ -36,32 +46,42 @@ export const rotateApiKey = change((old: ApiKey) => {
     // For as long as the old one.
     expires: expires && addDays(today, daysBetween(created, expires)),
   });
-});
+}
 
-export const revokeApiKey = change(({ prefix, name }: ApiKey) => {
+export async function revokeApiKey({ prefix, name }: ApiKey): Promise<void> {
+  await simulateSave();
   updateKey(prefix, { revoked: today });
   logEvent('apikey.revoke', name);
-});
+}
 
-export const integrationsQuery = load(['integrations'], () => db.integrations);
+export async function getIntegrations(): Promise<Integration[]> {
+  await simulateLoad();
+  return db.integrations;
+}
 
 /** Connects a service, or changes one that is connected. */
-export const setUpIntegration = change(
-  ({ id, ...setup }: { id: string } & IntegrationSetup) => {
-    const { name, status } = find(db.integrations, (one) => one.id === id);
-    updateIntegration(id, {
-      ...setup,
-      status: 'Connected',
-      lastSync: 'Just now',
-    });
-    logEvent(
-      status === 'Connected' ? 'integration.update' : 'integration.connect',
-      name,
-    );
-  },
-);
+export async function setUpIntegration({
+  id,
+  ...setup
+}: { id: string } & IntegrationSetup): Promise<void> {
+  await simulateSave();
+  const { name, status } = find(db.integrations, (one) => one.id === id);
+  updateIntegration(id, {
+    ...setup,
+    status: 'Connected',
+    lastSync: 'Just now',
+  });
+  logEvent(
+    status === 'Connected' ? 'integration.update' : 'integration.connect',
+    name,
+  );
+}
 
-export const disconnectIntegration = change(({ id, name }: Integration) => {
+export async function disconnectIntegration({
+  id,
+  name,
+}: Integration): Promise<void> {
+  await simulateSave();
   if (id === 'okta' && db.settings.singleSignOn) {
     throw new Error(
       'Members sign in with Okta. Turn off “Enforce single sign-on” first.',
@@ -69,37 +89,42 @@ export const disconnectIntegration = change(({ id, name }: Integration) => {
   }
   updateIntegration(id, { status: 'Not connected', lastSync: null });
   logEvent('integration.disconnect', name);
-});
+}
 
-export const webhooksQuery = load(['webhooks'], (): Webhook[] =>
-  db.webhooks.map((webhook) => ({
+export async function getWebhooks(): Promise<Webhook[]> {
+  await simulateLoad();
+  return db.webhooks.map((webhook) => ({
     ...webhook,
     failed: deliveriesOf(webhook.id).filter(hasFailed).length,
-  })),
-);
+  }));
+}
 
 /** Without an ID, adds a new one. */
-export const saveWebhook = change(
-  ({ id, ...setup }: { id?: string } & WebhookSetup) => {
-    checkAddress(setup, id);
-    if (id) {
-      db.webhooks = db.webhooks.map((webhook) =>
-        webhook.id === id ? { ...webhook, ...setup } : webhook,
-      );
-    } else {
-      const newId = `WH-${++db.lastWebhookNumber}`;
-      db.webhooks = [{ ...setup, id: newId, sent: 0 }, ...db.webhooks];
-    }
-    logEvent(id ? 'webhook.update' : 'webhook.create', setup.url);
-  },
-);
+export async function saveWebhook({
+  id,
+  ...setup
+}: { id?: string } & WebhookSetup): Promise<void> {
+  await simulateSave();
+  checkAddress(setup, id);
+  if (id) {
+    db.webhooks = db.webhooks.map((webhook) =>
+      webhook.id === id ? { ...webhook, ...setup } : webhook,
+    );
+  } else {
+    const newId = `WH-${++db.lastWebhookNumber}`;
+    db.webhooks = [{ ...setup, id: newId, sent: 0 }, ...db.webhooks];
+  }
+  logEvent(id ? 'webhook.update' : 'webhook.create', setup.url);
+}
 
-export const deleteWebhook = change(({ id, url }: Webhook) => {
+export async function deleteWebhook({ id, url }: Webhook): Promise<void> {
+  await simulateSave();
   db.webhooks = db.webhooks.filter((webhook) => webhook.id !== id);
   logEvent('webhook.delete', url);
-});
+}
 
-export const testWebhook = change(({ id }: Webhook) => {
+export async function testWebhook({ id }: Webhook): Promise<void> {
+  await simulateSave();
   const delivery: Delivery = {
     id: `DLV-${9013 + db.deliveries.length}`,
     webhookId: id,
@@ -111,21 +136,27 @@ export const testWebhook = change(({ id }: Webhook) => {
   db.webhooks = db.webhooks.map((webhook) =>
     webhook.id === id ? { ...webhook, sent: webhook.sent + 1 } : webhook,
   );
-});
+}
 
-export const deliveriesQuery = (webhookId: string) =>
-  load(['deliveries', webhookId], () => deliveriesOf(webhookId));
+export async function getDeliveries(webhookId: string): Promise<Delivery[]> {
+  await simulateLoad();
+  return deliveriesOf(webhookId);
+}
 
-export const resendDelivery = change(({ id }: Delivery) => {
+export async function resendDelivery({ id }: Delivery): Promise<void> {
+  await simulateSave();
   // The outage that made it fail is over.
   db.deliveries = db.deliveries.map((delivery) =>
     delivery.id === id
       ? { ...delivery, status: 200, time: currentTime() }
       : delivery,
   );
-});
+}
 
-export const rateLimitQuery = load(['rate-limit'], () => rateLimit);
+export async function getRateLimit(): Promise<RateLimit> {
+  await simulateLoad();
+  return rateLimit;
+}
 
 function updateKey(prefix: string, fields: Partial<ApiKey>) {
   db.apiKeys = db.apiKeys.map((key) =>

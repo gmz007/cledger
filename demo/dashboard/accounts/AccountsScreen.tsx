@@ -12,8 +12,7 @@ import {
   Table,
   type TableColumn,
 } from 'cledger';
-import { accountsQuery } from '../data/accounts';
-import { membersQuery } from '../data/members';
+import { accountsQuery, membersQuery } from '../api/queries';
 import { hrefOf } from '../screens';
 import { formatDate } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';

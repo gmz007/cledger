@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, useToast } from 'cledger';
-import { addView } from '../data/views';
-import { fieldError, useChange } from '../data/useChange';
+import { addView } from '../api/views';
+import { fieldError, useChange } from '../api/useChange';
 import type { Filters, ListId } from './views';
 
 export function SaveViewModal(props: {
