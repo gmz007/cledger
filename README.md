@@ -13,10 +13,6 @@ A React component library for dense, data-heavy interfaces such as admin dashboa
 
 Available components: App shell, Badge, Banner, Breadcrumb, Button, Checkbox, Collapsible, Combobox, Confirm dialog, Date picker, Description list, Drawer, Dropdown menu, Empty state, Error state, Field, File upload, Input, Modal, Pagination, Panel, Progress bar, Radio group, Save bar, Select, Skeleton, Stat tiles, Sub-nav, Switch, Table, Tabs, Textarea, Toast and Tooltip.
 
-## Built on the shoulders of giants
-
-cledger's interactive components are built on [Base UI](https://base-ui.com), which handles much of their keyboard, focus and screen reader behavior.
-
 ## Getting started
 
 cledger requires React 18 or 19 and a bundler that supports CSS imports, such as Vite or Next.js. It is not on npm yet, so install it from GitHub:
@@ -40,7 +36,7 @@ export function SaveButton() {
 
 ## Architecture
 
-- **Components** (`src/components`) are React components styled with SCSS modules. They use Base UI for complex behavior, such as that of dialogs, menus and selects, and plain HTML elements where the browser already does the job, as for buttons and checkboxes.
+- **Components** (`src/components`) are React components styled with SCSS modules. They use [Base UI](https://base-ui.com) for complex behavior, such as that of dialogs, menus and selects, and plain HTML elements where the browser already does the job, as for buttons and checkboxes.
 - **Design tokens** (`src/styles`) define the shared colors, typography and shadows as CSS variables.
 - **Demos** (`demo`) are separate apps built with the library, and not part of the package:
   - **Components** shows each component with live examples and its options.
@@ -54,6 +50,10 @@ npm run dev
 ```
 
 This starts the demos, with a page to pick one from. A menu at the top of each demo switches to another. See [CONTRIBUTING.md](CONTRIBUTING.md) for tests, checks and commit conventions.
+
+## Built on the shoulders of giants
+
+cledger's interactive components are built on [Base UI](https://base-ui.com), which handles much of their keyboard, focus and screen reader behavior.
 
 ## License
 
