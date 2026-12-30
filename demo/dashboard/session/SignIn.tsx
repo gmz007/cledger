@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Banner, Button, Field, Input, useToast } from 'cledger';
 import { resetPassword, signIn } from '../api/session';
-import { fieldErrors, useChange } from '../api/useChange';
+import { fieldErrors, useChange } from '../../shared/useChange';
 import { openScreen } from '../screens';
 import type { Session } from './session';
 
@@ -30,8 +30,8 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
   const errors = { ...fieldErrors(reset.error), ...fieldErrors(enter.error) };
 
   function clearErrors() {
-    if (enter.isError) enter.reset();
-    if (reset.isError) reset.reset();
+    if (enter.error) enter.reset();
+    if (reset.error) reset.reset();
   }
 
   const withoutPassword = singleSignOn
@@ -44,7 +44,7 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
         className="sign-in"
         onSubmit={(event) => {
           event.preventDefault();
-          enter.mutate();
+          enter.run();
         }}
       >
         <div>
@@ -75,7 +75,7 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
             />
           </Field>
         )}
-        <Button type="submit" variant="primary" loading={enter.isPending}>
+        <Button type="submit" variant="primary" loading={enter.isSaving}>
           {usesPassword ? 'Sign in' : withoutPassword}
         </Button>
         <div className="sign-in-options">
@@ -91,8 +91,8 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
           {usesPassword && (
             <Button
               variant="text"
-              loading={reset.isPending}
-              onClick={() => reset.mutate(email)}
+              loading={reset.isSaving}
+              onClick={() => reset.run(email)}
             >
               Forgot password?
             </Button>

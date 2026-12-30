@@ -1,27 +1,27 @@
-import type { AuditEvent, EventCode, EventResult } from '../audit/events';
-import { today } from '../shared/dates';
+import type { AuditEvent, EventCode, EventResult } from './audit/events';
+import { today } from './shared/dates';
 import {
   shortName,
   type Member,
   type MemberRecord,
   type Preferences,
-} from '../users/members';
-import { initialAccounts } from '../accounts/sampleAccounts';
-import { initialEvents } from '../audit/sampleEvents';
+} from './users/members';
+import { initialAccounts } from './accounts/sampleAccounts';
+import { initialEvents } from './audit/sampleEvents';
 import {
   initialApiKeys,
   initialDeliveries,
   initialIntegrations,
   initialWebhooks,
-} from '../integrations/sampleIntegrations';
-import { initialInvoices } from '../billing/sampleInvoices';
-import { initialMembers, initialRoleScreens } from '../users/sampleMembers';
-import { initialSettings } from '../settings/sampleSettings';
+} from './integrations/sampleIntegrations';
+import { initialInvoices } from './billing/sampleInvoices';
+import { initialMembers, initialRoleScreens } from './users/sampleMembers';
+import { initialSettings } from './settings/sampleSettings';
 import {
   initialAssignmentRules,
   initialTickets,
-} from '../support/sampleTickets';
-import { initialViews } from '../views/sampleViews';
+} from './support/sampleTickets';
+import { initialViews } from './views/sampleViews';
 
 /** The number in the ID of the newest record, such as 24169 for INV-24169. */
 const highestNumber = (rows: { id: string }[]) =>

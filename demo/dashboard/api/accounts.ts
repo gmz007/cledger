@@ -8,7 +8,7 @@ import type {
 import type { AuditEvent, EventCode } from '../audit/events';
 import { addDays, addMonths, today } from '../shared/dates';
 import { closedMonths } from '../usage/sampleHistory';
-import { db, find, logEvent } from './database';
+import { db, find, logEvent } from '../data';
 
 export async function getAccounts(): Promise<Account[]> {
   await simulateLoad();

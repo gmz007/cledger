@@ -7,7 +7,7 @@ import type { ScreenId } from '../screens';
 import type { Session } from '../session/session';
 import type { MemberRecord } from '../users/members';
 import { examplePassword } from '../users/sampleMembers';
-import { currentUser, db, logEvent, withScreens } from './database';
+import { currentUser, db, logEvent, withScreens } from '../data';
 import { preferencesOf } from './members';
 
 export async function getSession(): Promise<Session> {

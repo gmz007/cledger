@@ -1,6 +1,6 @@
 import { useToast } from 'cledger';
 import { changeAccounts, undoAccountChange } from '../api/accounts';
-import { useChange } from '../api/useChange';
+import { useChange } from '../../shared/useChange';
 import { countOf } from '../shared/format';
 import type { AccountChange } from './accounts';
 
@@ -22,7 +22,7 @@ export function useAccountChange() {
     toast.show({
       status: 'success',
       title: `${who} ${doneText(change)}`,
-      actions: [{ label: 'Undo', onClick: () => undo.mutate(previous) }],
+      actions: [{ label: 'Undo', onClick: () => undo.run(previous) }],
     });
   });
 }

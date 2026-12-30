@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import {
   Button,
   Drawer,
@@ -7,16 +6,20 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { deliveriesQuery } from '../api/queries';
-import { resendDelivery, testWebhook } from '../api/integrations';
-import { useChange } from '../api/useChange';
+import { useLoad } from '../../shared/useLoad';
+import {
+  getDeliveries,
+  resendDelivery,
+  testWebhook,
+} from '../api/integrations';
+import { useChange } from '../../shared/useChange';
 import { formatTime } from '../shared/dates';
 import { hasFailed, type Delivery, type Webhook } from './webhooks';
 
 /** The latest events that were sent to a webhook, and what it answered. */
 export function DeliveryLog(props: { webhook: Webhook; onClose: () => void }) {
   const { webhook, onClose } = props;
-  const deliveries = useQuery(deliveriesQuery(webhook.id));
+  const deliveries = useLoad(() => getDeliveries(webhook.id), [webhook.id]);
   const toast = useToast();
   const resend = useChange(resendDelivery, (_, { event }) =>
     toast.show({ status: 'success', title: `${event} delivered` }),
@@ -52,8 +55,8 @@ export function DeliveryLog(props: { webhook: Webhook; onClose: () => void }) {
         hasFailed(delivery) && (
           <Button
             aria-label={`Send again: ${delivery.event}`}
-            loading={resend.isPending && resend.variables.id === delivery.id}
-            onClick={() => resend.mutate(delivery)}
+            loading={resend.input?.id === delivery.id}
+            onClick={() => resend.run(delivery)}
           >
             Send again
           </Button>
@@ -68,25 +71,23 @@ export function DeliveryLog(props: { webhook: Webhook; onClose: () => void }) {
       title="Delivery log"
       description={webhook.url}
       footer={
-        <Button loading={test.isPending} onClick={() => test.mutate(webhook)}>
+        <Button loading={test.isSaving} onClick={() => test.run(webhook)}>
           Send test event
         </Button>
       }
     >
-      {deliveries.isLoadingError ? (
+      {deliveries.error ? (
         <ErrorState
           title="Couldn’t load the deliveries"
           description={deliveries.error.message}
-          actions={
-            <Button onClick={() => void deliveries.refetch()}>Try again</Button>
-          }
+          actions={<Button onClick={deliveries.retry}>Try again</Button>}
         />
       ) : (
         <Table
           label="Deliveries"
           columns={columns}
           data={deliveries.data ?? []}
-          loading={deliveries.isPending}
+          loading={deliveries.isLoading}
           rowKey={({ id }) => id}
           empty="Nothing sent yet. Send a test event to try the address."
         />

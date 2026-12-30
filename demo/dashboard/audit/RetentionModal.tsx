@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Banner, Button, Field, Modal, Select, useToast } from 'cledger';
 import { saveAuditRetention } from '../api/auditLog';
-import { useChange } from '../api/useChange';
+import { useChange } from '../../shared/useChange';
 
 const retentionOptions = [12, 24, 36, 84].map((months) => ({
   value: String(months),
@@ -32,8 +32,8 @@ export function RetentionModal(props: { saved: number; onClose: () => void }) {
           <Button
             variant="primary"
             disabled={Number(months) === saved}
-            loading={save.isPending}
-            onClick={() => save.mutate(Number(months), { onSuccess: onClose })}
+            loading={save.isSaving}
+            onClick={() => save.run(Number(months), { onSuccess: onClose })}
           >
             Save
           </Button>

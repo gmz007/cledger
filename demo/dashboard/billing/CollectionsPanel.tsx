@@ -7,7 +7,7 @@ import {
   useToast,
 } from 'cledger';
 import { sendReminders } from '../api/billing';
-import { useChange } from '../api/useChange';
+import { useChange } from '../../shared/useChange';
 import type { AuditEvent } from '../audit/events';
 import { countOf, formatMoney } from '../shared/format';
 import { LoadingLine } from '../shared/loading';
@@ -65,9 +65,9 @@ export function CollectionsPanel(props: {
         open={reminding}
         onClose={() => setReminding(false)}
         onConfirm={() =>
-          remind.mutate(undefined, { onSuccess: () => setReminding(false) })
+          remind.run(undefined, { onSuccess: () => setReminding(false) })
         }
-        confirmLoading={remind.isPending}
+        confirmLoading={remind.isSaving}
         title="Remind all"
         description={`${countOf(overdue.length, 'invoice')} · ${formatMoney(totalAmount(overdue))} overdue`}
         warning={{

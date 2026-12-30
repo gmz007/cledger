@@ -1,6 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { addressProblemQuery } from '../api/queries';
+import { findAddressProblem } from '../api/settings';
+import { useLoad } from '../../shared/useLoad';
 import { looksLikeAddress, type AddressKind } from './singleSignOn';
 
 /** Tries an address out when its field is left, and says how that went. */
@@ -10,18 +10,18 @@ export function useAddressCheck(kind: AddressKind, address: string) {
   const {
     data: problem,
     isLoading,
-    isError,
-  } = useQuery({
-    ...addressProblemQuery(kind, entered),
-    enabled: isEntered,
-  });
+    error,
+  } = useLoad(
+    async () => (isEntered ? findAddressProblem(kind, entered) : undefined),
+    [isEntered, kind, entered],
+  );
 
   return {
     problem: (isEntered && problem) || undefined,
     isVerified: isEntered && problem === null,
     isChecking: isEntered && isLoading,
     /** The check itself failed, which says nothing about the address. */
-    isUnknown: isEntered && isError,
+    isUnknown: isEntered && error !== undefined,
     onBlur: () => setEntered(address),
   };
 }

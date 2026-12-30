@@ -1,4 +1,3 @@
-import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -12,12 +11,14 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { accountsQuery, membersQuery, ticketsQuery } from '../api/queries';
-import { updateTickets } from '../api/tickets';
-import { useChange } from '../api/useChange';
+import { getAccounts } from '../api/accounts';
+import { getMembers } from '../api/members';
+import { useLoad } from '../../shared/useLoad';
+import { getTickets, updateTickets } from '../api/tickets';
+import { useChange } from '../../shared/useChange';
 import { hrefOf, openScreen } from '../screens';
 import { countOf } from '../shared/format';
-import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
+import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import { canOpen, namesOfMembersWith, type Member } from '../users/members';
 import { SavedViews } from '../views/SavedViews';
@@ -59,15 +60,10 @@ export function SupportScreen(props: {
   onCloseTicket: () => void;
 }) {
   const { user, ticketId, onCloseTicket } = props;
-  const queries = useQueries({
-    queries: [accountsQuery, ticketsQuery(), membersQuery],
-  });
-  const { isLoading, failed } = stateOf(queries);
-  const [
-    { data: accounts = [] },
-    { data: tickets = [] },
-    { data: members = [] },
-  ] = queries;
+  const { data, isLoading, error, retry } = useLoad(() =>
+    Promise.all([getAccounts(), getTickets(), getMembers()]),
+  );
+  const [accounts = [], tickets = [], members = []] = data ?? [];
   const [filters, setFilters] = useState(defaultFilters);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -101,9 +97,9 @@ export function SupportScreen(props: {
       title: `${countOf(ids.length, 'ticket')} ${describeChanges(changes)}`,
     }),
   );
-  const running = update.isPending ? update.variables.changes : null;
+  const running = update.input?.changes;
   const updateSelected = (changes: TicketChanges) =>
-    update.mutate({ ids: selected, changes });
+    update.run({ ids: selected, changes });
 
   const columns: TableColumn<Ticket>[] = [
     { key: 'id', title: 'ID', mono: true, width: 108 },
@@ -149,8 +145,8 @@ export function SupportScreen(props: {
     { key: 'updated', title: 'Updated', mono: true, width: 176 },
   ];
 
-  if (failed.length > 0)
-    return <LoadFailed title="Support queue" failed={failed} />;
+  if (error)
+    return <LoadFailed title="Support queue" error={error} onRetry={retry} />;
 
   return (
     <>

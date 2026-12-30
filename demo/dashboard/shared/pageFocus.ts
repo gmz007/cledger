@@ -50,11 +50,23 @@ export function useKeepFocus() {
 
 /** Focuses a link on the page that is shown next, or else that page. */
 export function focusLinkAfterChange(href: string) {
+  function focusLink() {
+    const link = document.querySelector<HTMLElement>(`main a[href="${href}"]`);
+    link?.focus();
+    return link !== null;
+  }
+
   // The page listens first. So by now it is shown, and the drawer that closed
   // has moved the focus, which would be to the first button of the page.
-  function focusLink() {
+  function focusPageThenLink() {
     focusPage();
-    document.querySelector<HTMLElement>(`main a[href="${href}"]`)?.focus();
+    if (focusLink()) return;
+    // The link comes with the records, unless the focus has moved on by then.
+    const observer = new MutationObserver(() => {
+      const isWaiting = document.activeElement?.matches('main');
+      if (!isWaiting || focusLink()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   }
-  window.addEventListener('hashchange', focusLink, { once: true });
+  window.addEventListener('hashchange', focusPageThenLink, { once: true });
 }

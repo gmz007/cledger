@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, useToast } from 'cledger';
 import { saveWebhook } from '../api/integrations';
-import { fieldError, useChange } from '../api/useChange';
+import { fieldError, useChange } from '../../shared/useChange';
 import { eventNames } from '../audit/events';
 import { looksLikeAddress } from '../settings/singleSignOn';
 import { CheckboxList } from '../shared/CheckboxList';
@@ -47,7 +47,7 @@ export function WebhookModal(props: {
             type="submit"
             form="save-webhook"
             variant="primary"
-            loading={save.isPending}
+            loading={save.isSaving}
           >
             {webhook ? 'Save changes' : 'Add webhook'}
           </Button>
@@ -62,7 +62,7 @@ export function WebhookModal(props: {
             setShowErrors(true);
             return;
           }
-          save.mutate(
+          save.run(
             { id: webhook?.id, url: url.trim(), events },
             { onSuccess: onClose },
           );
@@ -80,7 +80,7 @@ export function WebhookModal(props: {
             onChange={(event) => {
               setUrl(event.target.value);
               // Whether the new address is taken shows when it is saved.
-              if (save.isError) save.reset();
+              if (save.error) save.reset();
             }}
           />
         </Field>

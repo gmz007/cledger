@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -9,21 +8,16 @@ import {
   Skeleton,
   useToast,
 } from 'cledger';
-import { preferencesQuery } from '../api/queries';
-import { savePreferences } from '../api/members';
-import { useChange } from '../api/useChange';
+import { useLoad } from '../../shared/useLoad';
+import { getPreferences, savePreferences } from '../api/members';
+import { useChange } from '../../shared/useChange';
 import { CheckboxList } from '../shared/CheckboxList';
 import { screens } from '../screens';
 import { emailTopics, type Member, type Preferences } from './members';
 
 export function PreferencesModal(props: { user: Member; onClose: () => void }) {
   const { user, onClose } = props;
-  const {
-    data: saved,
-    isLoadingError,
-    error,
-    refetch,
-  } = useQuery(preferencesQuery);
+  const { data: saved, error, retry } = useLoad(getPreferences);
   const [changes, setChanges] = useState<Partial<Preferences>>({});
   const preferences = saved && { ...saved, ...changes };
 
@@ -46,18 +40,18 @@ export function PreferencesModal(props: { user: Member; onClose: () => void }) {
             form="preferences"
             variant="primary"
             disabled={!preferences}
-            loading={save.isPending}
+            loading={save.isSaving}
           >
             Save preferences
           </Button>
         </>
       }
     >
-      {isLoadingError ? (
+      {error ? (
         <ErrorState
           title="Couldn’t load your preferences"
           description={error.message}
-          actions={<Button onClick={() => void refetch()}>Try again</Button>}
+          actions={<Button onClick={retry}>Try again</Button>}
         />
       ) : (
         <form
@@ -65,7 +59,7 @@ export function PreferencesModal(props: { user: Member; onClose: () => void }) {
           aria-busy={!preferences}
           onSubmit={(event) => {
             event.preventDefault();
-            if (preferences) save.mutate(preferences, { onSuccess: onClose });
+            if (preferences) save.run(preferences, { onSuccess: onClose });
           }}
         >
           {preferences ? (

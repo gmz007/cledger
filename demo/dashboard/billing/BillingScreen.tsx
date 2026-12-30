@@ -1,4 +1,3 @@
-import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -11,13 +10,16 @@ import {
   Table,
   type DateRange,
 } from 'cledger';
+import { getAccounts } from '../api/accounts';
+import { getInvoices } from '../api/billing';
+import { getEvents } from '../api/auditLog';
+import { useLoad } from '../../shared/useLoad';
 import type { PaymentMethod } from '../accounts/accounts';
-import { accountsQuery, eventsQuery, invoicesQuery } from '../api/queries';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
 import { addDays, formatDate, isWithin, today } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf, formatMoney, formatShortMoney } from '../shared/format';
-import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
+import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import type { Member } from '../users/members';
 import { BillingRunModal } from './BillingRunModal';
@@ -73,15 +75,10 @@ export function BillingScreen(props: {
   onCloseInvoice: () => void;
 }) {
   const { user, invoiceId, onCloseInvoice } = props;
-  const queries = useQueries({
-    queries: [accountsQuery, invoicesQuery(), eventsQuery()],
-  });
-  const { isLoading, failed } = stateOf(queries);
-  const [
-    { data: accounts = [] },
-    { data: invoices = [] },
-    { data: events = [] },
-  ] = queries;
+  const { data, isLoading, error, retry } = useLoad(() =>
+    Promise.all([getAccounts(), getInvoices(), getEvents()]),
+  );
+  const [accounts = [], invoices = [], events = []] = data ?? [];
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
   const [isRunning, setIsRunning] = useState(false);
@@ -102,7 +99,8 @@ export function BillingScreen(props: {
     setPage(1);
   }
 
-  if (failed.length > 0) return <LoadFailed title="Billing" failed={failed} />;
+  if (error)
+    return <LoadFailed title="Billing" error={error} onRetry={retry} />;
 
   return (
     <>

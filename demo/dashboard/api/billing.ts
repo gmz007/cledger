@@ -8,7 +8,7 @@ import {
   type InvoiceAction,
 } from '../billing/invoices';
 import { addDays, addMonths, today } from '../shared/dates';
-import { db, find, logEvent, ofAccount } from './database';
+import { db, find, logEvent, ofAccount } from '../data';
 
 export async function getInvoices(accountId?: string): Promise<Invoice[]> {
   await simulateLoad();

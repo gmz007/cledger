@@ -10,7 +10,7 @@ import {
   type TableColumn,
 } from 'cledger';
 import { revokeApiKey, rotateApiKey } from '../api/integrations';
-import { useChange } from '../api/useChange';
+import { useChange } from '../../shared/useChange';
 import { formatDate } from '../shared/dates';
 import {
   keyStatusColors,
@@ -134,8 +134,8 @@ export function ApiKeysPanel(props: { apiKeys: ApiKey[]; loading: boolean }) {
         <ConfirmDialog
           open
           onClose={closeDialog}
-          onConfirm={() => rotate.mutate(dialog.key, { onSuccess: showSecret })}
-          confirmLoading={rotate.isPending}
+          onConfirm={() => rotate.run(dialog.key, { onSuccess: showSecret })}
+          confirmLoading={rotate.isSaving}
           title="Rotate API key"
           description={`${dialog.key.prefix}… · ${dialog.key.name}`}
           warning={{
@@ -150,10 +150,8 @@ export function ApiKeysPanel(props: { apiKeys: ApiKey[]; loading: boolean }) {
         <ConfirmDialog
           open
           onClose={closeDialog}
-          onConfirm={() =>
-            revoke.mutate(dialog.key, { onSuccess: closeDialog })
-          }
-          confirmLoading={revoke.isPending}
+          onConfirm={() => revoke.run(dialog.key, { onSuccess: closeDialog })}
+          confirmLoading={revoke.isSaving}
           title="Revoke API key"
           description={`${dialog.key.prefix}… · ${dialog.key.name}`}
           warning={{

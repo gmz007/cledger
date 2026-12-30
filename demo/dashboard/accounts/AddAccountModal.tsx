@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, Select, useToast } from 'cledger';
 import { addAccount } from '../api/accounts';
-import { useChange } from '../api/useChange';
+import { useChange } from '../../shared/useChange';
 import { formatMoney } from '../shared/format';
 import { toOptions } from '../shared/toOptions';
 import { planOptions, yearlyRevenue, type Plan } from './accounts';
@@ -43,7 +43,7 @@ export function AddAccountModal(props: {
             type="submit"
             form="add-account"
             variant="primary"
-            loading={add.isPending}
+            loading={add.isSaving}
           >
             Add account
           </Button>
@@ -58,7 +58,7 @@ export function AddAccountModal(props: {
             setShowErrors(true);
             return;
           }
-          add.mutate(
+          add.run(
             {
               name: name.trim(),
               contact: contact.trim(),

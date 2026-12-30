@@ -1,4 +1,3 @@
-import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Badge,
@@ -11,12 +10,11 @@ import {
   Skeleton,
   Tabs,
 } from 'cledger';
-import {
-  accountQuery,
-  eventsQuery,
-  invoicesQuery,
-  ticketsQuery,
-} from '../api/queries';
+import { getAccount } from '../api/accounts';
+import { getInvoices } from '../api/billing';
+import { getTickets } from '../api/tickets';
+import { getEvents } from '../api/auditLog';
+import { useLoad } from '../../shared/useLoad';
 import type { AuditEvent } from '../audit/events';
 import { ActivityList } from '../audit/ActivityList';
 import { daysOverdue, totalAmount, type Invoice } from '../billing/invoices';
@@ -30,7 +28,7 @@ import {
   formatMoney,
   formatStorage,
 } from '../shared/format';
-import { LoadFailed, stateOf } from '../shared/loading';
+import { LoadFailed } from '../shared/loading';
 import type { Ticket } from '../support/tickets';
 import { TicketTable } from '../support/TicketTable';
 import type { Member } from '../users/members';
@@ -49,24 +47,20 @@ export function AccountPage(props: {
   user: Member;
 }) {
   const { accountId, tab, user } = props;
-  const queries = useQueries({
-    queries: [
-      accountQuery(accountId),
-      invoicesQuery(accountId),
-      ticketsQuery(accountId),
-      eventsQuery(accountId),
-    ],
-  });
-  const { failed } = stateOf(queries);
-  const [
-    { data: account },
-    { data: invoices },
-    { data: tickets },
-    { data: events },
-  ] = queries;
+  const { data, error, retry } = useLoad(
+    () =>
+      Promise.all([
+        getAccount(accountId),
+        getInvoices(accountId),
+        getTickets(accountId),
+        getEvents(accountId),
+      ]),
+    [accountId],
+  );
+  const [account, invoices, tickets, events] = data ?? [];
 
-  if (failed.length > 0)
-    return <LoadFailed title={accountId} failed={failed} />;
+  if (error)
+    return <LoadFailed title={accountId} error={error} onRetry={retry} />;
   // All at once, as banners that come later would push the rest down.
   if (!account || !invoices || !tickets || !events) {
     return <LoadingAccount id={accountId} />;
@@ -96,12 +90,12 @@ function LoadedAccount(props: {
   const closeDialog = () => setDialog(null);
 
   const change = useAccountChange();
-  const running = change.isPending ? change.variables.type : null;
+  const running = change.input?.type;
   /** What the buttons that change the account at once have in common. */
   const buttonFor = (type: 'suspend' | 'reactivate' | 'renew') => ({
-    disabled: running !== null,
+    disabled: change.isSaving,
     loading: running === type,
-    onClick: () => change.mutate({ type, accountIds: [account.id] }),
+    onClick: () => change.run({ type, accountIds: [account.id] }),
   });
 
   const overdue = invoices.filter((invoice) => daysOverdue(invoice) > 0);

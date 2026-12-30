@@ -1,4 +1,3 @@
-import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -11,13 +10,15 @@ import {
   Table,
   type TableColumn,
 } from 'cledger';
+import { getAccounts } from '../api/accounts';
+import { getDailyCalls } from '../api/usage';
+import { useLoad } from '../../shared/useLoad';
 import { planOptions, type Account } from '../accounts/accounts';
-import { accountsQuery, dailyCallsQuery } from '../api/queries';
 import { hrefOf } from '../screens';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
 import { formatDate } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
-import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
+import { LoadFailed, LoadingTiles } from '../shared/loading';
 import {
   countOf,
   formatMillions,
@@ -46,9 +47,10 @@ const exportColumns: ExportColumn<Account>[] = [
 ];
 
 export function UsageScreen({ user }: { user: Member }) {
-  const queries = useQueries({ queries: [accountsQuery, dailyCallsQuery] });
-  const { isLoading, failed } = stateOf(queries);
-  const [{ data: accounts = [] }, { data: days = [] }] = queries;
+  const { data, isLoading, error, retry } = useLoad(() =>
+    Promise.all([getAccounts(), getDailyCalls()]),
+  );
+  const [accounts = [], days = []] = data ?? [];
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
 
@@ -116,7 +118,7 @@ export function UsageScreen({ user }: { user: Member }) {
     },
   ];
 
-  if (failed.length > 0) return <LoadFailed title="Usage" failed={failed} />;
+  if (error) return <LoadFailed title="Usage" error={error} onRetry={retry} />;
 
   return (
     <>

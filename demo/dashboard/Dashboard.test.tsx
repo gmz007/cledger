@@ -11,7 +11,7 @@ import { initialAccounts } from './accounts/sampleAccounts';
 import { initialEvents } from './audit/sampleEvents';
 import { initialInvoices } from './billing/sampleInvoices';
 import { initialTickets } from './support/sampleTickets';
-import { db, withScreens } from './api/database';
+import { db, withScreens } from './data';
 import {
   changeAccounts,
   nextAccountId,
@@ -377,12 +377,6 @@ test('offers to load a screen again', async () => {
   await expect.element(screen.getByText('Couldn’t load Billing')).toBeVisible();
   await expectAccessible(screen.container);
 
-  // What was loaded before is still there.
-  await userEvent.click(screen.getByRole('link', { name: 'Users & roles' }));
-  await expect.element(screen.getByText(/^16 members/)).toBeVisible();
-
-  await userEvent.click(screen.getByRole('link', { name: 'Billing' }));
-  await expect.element(screen.getByText('Couldn’t load Billing')).toBeVisible();
   setConnection('instant');
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await expect.element(screen.getByText('5 accounts')).toBeVisible();

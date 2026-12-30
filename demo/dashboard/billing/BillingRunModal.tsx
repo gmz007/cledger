@@ -1,9 +1,8 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, DatePicker, Field, Modal, Table, useToast } from 'cledger';
-import { billingRunQuery } from '../api/queries';
-import { runBilling } from '../api/billing';
-import { useChange } from '../api/useChange';
+import { useLoad } from '../../shared/useLoad';
+import { previewBillingRun, runBilling } from '../api/billing';
+import { useChange } from '../../shared/useChange';
 import { addDays, formatDate, today } from '../shared/dates';
 import { countOf, formatMoney } from '../shared/format';
 import { totalAmount } from './invoices';
@@ -11,15 +10,15 @@ import { totalAmount } from './invoices';
 /** Issues the invoices for the periods that start soon, all at once. */
 export function BillingRunModal({ onClose }: { onClose: () => void }) {
   const [until, setUntil] = useState(addDays(today, 7));
-  const { data, isPending, isPlaceholderData, error } = useQuery({
-    ...billingRunQuery(until),
-    // The list stays in place while the one for another day loads.
-    placeholderData: keepPreviousData,
-  });
-  const invoices = data ?? [];
+  const { data, latestData, error } = useLoad(
+    () => previewBillingRun(until),
+    [until],
+  );
+  // The list stays in place while the one for another day loads.
+  const invoices = latestData ?? [];
 
   const toast = useToast();
-  const run = useChange(runBilling, (issued) =>
+  const issue = useChange(runBilling, (issued) =>
     toast.show({
       status: 'success',
       title: 'Billing run completed',
@@ -38,9 +37,9 @@ export function BillingRunModal({ onClose }: { onClose: () => void }) {
           <Button onClick={onClose}>Cancel</Button>
           <Button
             variant="primary"
-            disabled={isPending || isPlaceholderData || invoices.length === 0}
-            loading={run.isPending}
-            onClick={() => run.mutate(until, { onSuccess: onClose })}
+            disabled={!data || invoices.length === 0}
+            loading={issue.isSaving}
+            onClick={() => issue.run(until, { onSuccess: onClose })}
           >
             {invoices.length === 0
               ? 'Issue invoices'
@@ -85,7 +84,7 @@ export function BillingRunModal({ onClose }: { onClose: () => void }) {
             },
           ]}
           data={invoices}
-          loading={isPending}
+          loading={!latestData && !error}
           rowKey={({ accountId }) => accountId}
           empty="Nothing to invoice until then. Choose a later day."
         />

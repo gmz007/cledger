@@ -4,7 +4,7 @@ import {
   simulateSave,
 } from '../../shared/connection';
 import type { ListId, NewSavedView, SavedView } from '../views/views';
-import { db } from './database';
+import { db } from '../data';
 
 export async function getViews(list: ListId): Promise<SavedView[]> {
   await simulateLoad();

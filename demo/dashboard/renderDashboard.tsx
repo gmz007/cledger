@@ -4,7 +4,7 @@ import { ToastProvider } from 'cledger';
 import { expectAccessible as checkAccessible } from '../../src/test/accessibility';
 import { setConnection } from '../shared/connection';
 import { Dashboard } from './Dashboard';
-import { resetDatabase } from './api/database';
+import { resetDatabase } from './data';
 
 /** Starts every test of a file with the first records and no delays. */
 export function startFresh() {

@@ -1,6 +1,6 @@
 import { simulateLoad, simulateSave } from '../../shared/connection';
 import type { AuditEvent } from '../audit/events';
-import { db, logEvent, ofAccount } from './database';
+import { db, logEvent, ofAccount } from '../data';
 
 export async function getEvents(accountId?: string): Promise<AuditEvent[]> {
   await simulateLoad();

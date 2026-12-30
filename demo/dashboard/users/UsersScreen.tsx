@@ -1,4 +1,3 @@
-import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Badge,
@@ -13,11 +12,11 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { membersQuery, rolesQuery } from '../api/queries';
-import { updateMember } from '../api/members';
-import { useChange } from '../api/useChange';
+import { useLoad } from '../../shared/useLoad';
+import { getMembers, getRoles, updateMember } from '../api/members';
+import { useChange } from '../../shared/useChange';
 import { countOf } from '../shared/format';
-import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
+import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import { InviteMemberModal } from './InviteMemberModal';
 import { ManageRolesModal } from './ManageRolesModal';
@@ -38,9 +37,10 @@ const statusColors = {
 const noFilters = { query: '', role: 'all', status: 'all' };
 
 export function UsersScreen({ user }: { user: Member }) {
-  const queries = useQueries({ queries: [membersQuery, rolesQuery] });
-  const { isLoading, failed } = stateOf(queries);
-  const [{ data: members = [] }, { data: roles }] = queries;
+  const { data, isLoading, error, retry } = useLoad(() =>
+    Promise.all([getMembers(), getRoles()]),
+  );
+  const [members = [], roles] = data ?? [];
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
   const [inviting, setInviting] = useState(false);
@@ -60,7 +60,7 @@ export function UsersScreen({ user }: { user: Member }) {
       title: `${member.name} ${doneText(changes)}`,
     }),
   );
-  const changing = update.isPending ? update.variables.member.email : null;
+  const changing = update.input?.member.email;
 
   const columns: TableColumn<Member>[] = [
     {
@@ -111,20 +111,20 @@ export function UsersScreen({ user }: { user: Member }) {
               .filter((role) => role !== member.role)
               .map((role) => ({
                 label: `Change role to ${role}`,
-                onClick: () => update.mutate({ member, changes: { role } }),
+                onClick: () => update.run({ member, changes: { role } }),
               })),
             { type: 'divider' },
             member.status === 'Suspended'
               ? {
                   label: 'Reactivate',
                   onClick: () =>
-                    update.mutate({ member, changes: { suspended: false } }),
+                    update.run({ member, changes: { suspended: false } }),
                 }
               : {
                   label: 'Suspend',
                   destructive: true,
                   onClick: () =>
-                    update.mutate({ member, changes: { suspended: true } }),
+                    update.run({ member, changes: { suspended: true } }),
                 },
           ]}
         />
@@ -132,8 +132,8 @@ export function UsersScreen({ user }: { user: Member }) {
     },
   ];
 
-  if (failed.length > 0)
-    return <LoadFailed title="Users & roles" failed={failed} />;
+  if (error)
+    return <LoadFailed title="Users & roles" error={error} onRetry={retry} />;
 
   return (
     <>

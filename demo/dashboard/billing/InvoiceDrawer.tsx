@@ -9,7 +9,7 @@ import {
 } from 'cledger';
 import { plans } from '../accounts/accounts';
 import { updateInvoice } from '../api/billing';
-import { useChange } from '../api/useChange';
+import { useChange } from '../../shared/useChange';
 import { hrefOf } from '../screens';
 import { addDays, addMonths, formatDate } from '../shared/dates';
 import { countOf, formatCount, formatMoney } from '../shared/format';
@@ -35,13 +35,13 @@ export function InvoiceDrawer(props: {
   const update = useChange(updateInvoice, (_, { id, action }) =>
     toast.show({ status: 'success', title: `${id} ${doneTexts[action]}` }),
   );
-  const running = update.isPending ? update.variables.action : null;
+  const running = update.input?.action;
 
   const late = daysOverdue(invoice);
   const lastDay = addDays(addMonths(invoice.periodStart, 3), -1);
 
   const start = (action: InvoiceAction) =>
-    update.mutate({ id: invoice.id, action }, { onSuccess: onClose });
+    update.run({ id: invoice.id, action }, { onSuccess: onClose });
 
   return (
     <Drawer
@@ -53,13 +53,13 @@ export function InvoiceDrawer(props: {
         invoice.status === 'Open' ? (
           <>
             <Button
-              disabled={running !== null}
+              disabled={update.isSaving}
               onClick={() => setCrediting(true)}
             >
               Credit
             </Button>
             <Button
-              disabled={running !== null}
+              disabled={update.isSaving}
               loading={running === 'remind'}
               onClick={() => start('remind')}
             >
@@ -67,7 +67,7 @@ export function InvoiceDrawer(props: {
             </Button>
             <Button
               variant="primary"
-              disabled={running !== null}
+              disabled={update.isSaving}
               loading={running === 'pay'}
               onClick={() => start('pay')}
             >

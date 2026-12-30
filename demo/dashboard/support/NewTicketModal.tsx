@@ -11,7 +11,7 @@ import {
 } from 'cledger';
 import type { Account } from '../accounts/accounts';
 import { addTicket } from '../api/tickets';
-import { useChange } from '../api/useChange';
+import { useChange } from '../../shared/useChange';
 import { openScreen } from '../screens';
 import { priorityOptions, type Priority } from './tickets';
 
@@ -58,7 +58,7 @@ export function NewTicketModal(props: {
             type="submit"
             form="new-ticket"
             variant="primary"
-            loading={add.isPending}
+            loading={add.isSaving}
           >
             Create ticket
           </Button>
@@ -73,7 +73,7 @@ export function NewTicketModal(props: {
             setShowErrors(true);
             return;
           }
-          add.mutate(
+          add.run(
             { accountId, subject: subject.trim(), priority, text: text.trim() },
             { onSuccess: onClose },
           );

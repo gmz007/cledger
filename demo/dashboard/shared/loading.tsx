@@ -1,4 +1,3 @@
-import type { UseQueryResult } from '@tanstack/react-query';
 import {
   Button,
   ErrorState,
@@ -10,19 +9,13 @@ import {
 } from 'cledger';
 import { hrefOf } from '../screens';
 
-/** Whether a screen that needs several queries can be shown. */
-export const stateOf = (queries: readonly UseQueryResult[]) => ({
-  isLoading: queries.some(({ isPending }) => isPending),
-  /** Those with nothing to show. One that fails later keeps what it had. */
-  failed: queries.filter(({ isLoadingError }) => isLoadingError),
-});
-
 /** What a screen shows in place of its content when that didn't load. */
 export function LoadFailed(props: {
   title: string;
-  failed: readonly UseQueryResult[];
+  error: Error;
+  onRetry: () => void;
 }) {
-  const { title, failed } = props;
+  const { title, error, onRetry } = props;
   return (
     <>
       <PageHeader title={title} />
@@ -31,15 +24,12 @@ export function LoadFailed(props: {
           title={`Couldn’t load ${title}`}
           description={
             <>
-              {failed[0]?.error?.message} You can choose how loading goes in{' '}
+              {error.message} You can choose how loading goes in{' '}
               <a href={hrefOf('about')}>About Meridian</a>.
             </>
           }
           actions={
-            <Button
-              variant="primary"
-              onClick={() => failed.forEach((query) => void query.refetch())}
-            >
+            <Button variant="primary" onClick={onRetry}>
               Try again
             </Button>
           }

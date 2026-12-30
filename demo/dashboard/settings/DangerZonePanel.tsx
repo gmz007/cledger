@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, ConfirmDialog, Panel, useToast } from 'cledger';
 import { deleteWorkspace } from '../api/settings';
-import { useChange } from '../api/useChange';
+import { useChange } from '../../shared/useChange';
 import { openScreen } from '../screens';
 
 export function DangerZonePanel(props: {
@@ -31,8 +31,8 @@ export function DangerZonePanel(props: {
       <ConfirmDialog
         open={deleting}
         onClose={() => setDeleting(false)}
-        onConfirm={() => remove.mutate()}
-        confirmLoading={remove.isPending}
+        onConfirm={() => remove.run()}
+        confirmLoading={remove.isSaving}
         title="Delete workspace"
         description={workspaceName}
         warning={{

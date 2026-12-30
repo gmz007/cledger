@@ -15,7 +15,7 @@ import {
   type RoleScreens,
 } from '../users/members';
 import { initialPreferences } from '../users/sampleMembers';
-import { currentUser, db, logEvent, withScreens } from './database';
+import { currentUser, db, logEvent, withScreens } from '../data';
 
 export async function getMembers(): Promise<Member[]> {
   await simulateLoad();

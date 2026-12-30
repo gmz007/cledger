@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, Select } from 'cledger';
 import { createApiKey } from '../api/integrations';
-import { fieldError, useChange } from '../api/useChange';
+import { fieldError, useChange } from '../../shared/useChange';
 import { formatDate } from '../shared/dates';
 import { toOptions } from '../shared/toOptions';
 import {
@@ -42,7 +42,7 @@ export function CreateKeyModal(props: {
             type="submit"
             form="create-key"
             variant="primary"
-            loading={create.isPending}
+            loading={create.isSaving}
           >
             Create key
           </Button>
@@ -57,7 +57,7 @@ export function CreateKeyModal(props: {
             setShowErrors(true);
             return;
           }
-          create.mutate(
+          create.run(
             { name: name.trim(), scopes: chosen, expires },
             { onSuccess: onCreated },
           );
@@ -73,7 +73,7 @@ export function CreateKeyModal(props: {
             onChange={(event) => {
               setName(event.target.value);
               // Whether the new name is taken shows when it is saved.
-              if (create.isError) create.reset();
+              if (create.error) create.reset();
             }}
           />
         </Field>

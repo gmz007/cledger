@@ -15,7 +15,7 @@ import {
   find,
   logEvent,
   ofAccount,
-} from './database';
+} from '../data';
 
 /** Minutes to the first response, as the service agreement promises. */
 const responseTimes = { Urgent: 240, High: 480, Normal: 2880, Low: 8640 };

@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { useQueries } from '@tanstack/react-query';
 import { PageHeader, Panel, RadioGroup, Table } from 'cledger';
+import { getAccounts } from '../api/accounts';
+import { getMembers } from '../api/members';
+import { useLoad } from '../../shared/useLoad';
 import {
   getConnection,
   setConnection,
   type Connection,
 } from '../../shared/connection';
 import { planNames, plans, totalSeats } from '../accounts/accounts';
-import { accountsQuery, membersQuery } from '../api/queries';
 import { hrefOf } from '../screens';
 import { formatCount, formatMoney } from '../shared/format';
-import { LoadingTiles, stateOf } from '../shared/loading';
+import { LoadingTiles } from '../shared/loading';
 import { overagePrice } from '../usage/usage';
 
 const connectionOptions = [
@@ -27,15 +28,16 @@ const connectionOptions = [
   {
     value: 'failing',
     label: 'Not at all',
-    help: 'Everything fails. Screens keep what they loaded before.',
+    help: 'Everything fails, to see how errors look.',
   },
 ] as const;
 
 /** The story behind the example, and a tour of it. */
 export function AboutScreen() {
-  const queries = useQueries({ queries: [accountsQuery, membersQuery] });
-  const { isLoading } = stateOf(queries);
-  const [{ data: accounts }, { data: members }] = queries;
+  const { data, isLoading } = useLoad(() =>
+    Promise.all([getAccounts(), getMembers()]),
+  );
+  const [accounts, members] = data ?? [];
   const [connection, chooseConnection] = useState<Connection>(getConnection);
 
   return (

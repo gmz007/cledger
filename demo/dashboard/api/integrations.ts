@@ -18,7 +18,7 @@ import {
 import { addDays, daysBetween, today } from '../shared/dates';
 import { shortName } from '../users/members';
 import { rateLimit } from '../integrations/sampleIntegrations';
-import { currentTime, currentUser, db, find, logEvent } from './database';
+import { currentTime, currentUser, db, find, logEvent } from '../data';
 
 export async function getApiKeys(): Promise<ApiKey[]> {
   await simulateLoad();

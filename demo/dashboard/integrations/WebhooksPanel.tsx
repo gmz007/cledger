@@ -9,7 +9,7 @@ import {
   type TableColumn,
 } from 'cledger';
 import { deleteWebhook } from '../api/integrations';
-import { useChange } from '../api/useChange';
+import { useChange } from '../../shared/useChange';
 import { countOf, formatCount } from '../shared/format';
 import { DeliveryLog } from './DeliveryLog';
 import { WebhookModal } from './WebhookModal';
@@ -125,9 +125,9 @@ export function WebhooksPanel(props: {
           open
           onClose={closeDialog}
           onConfirm={() =>
-            remove.mutate(dialog.webhook, { onSuccess: closeDialog })
+            remove.run(dialog.webhook, { onSuccess: closeDialog })
           }
-          confirmLoading={remove.isPending}
+          confirmLoading={remove.isSaving}
           title="Delete webhook"
           description={dialog.webhook.url}
           warning={{
