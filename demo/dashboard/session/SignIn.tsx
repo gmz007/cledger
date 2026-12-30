@@ -3,9 +3,11 @@ import { Banner, Button, Field, Input } from 'cledger';
 import { signIn } from '../api/api';
 import { fieldError, useChange } from '../api/useChange';
 import { openScreen } from '../screens';
+import type { Session } from './session';
 
 /** Signs in as any member of the example. Nothing else is checked. */
-export function SignIn({ singleSignOn }: { singleSignOn: boolean }) {
+export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
+  const { singleSignOn, providerName } = workspace;
   const [email, setEmail] = useState('a.whitfield@meridian.example');
   const enter = useChange(async () => {
     await signIn(email);
@@ -38,7 +40,7 @@ export function SignIn({ singleSignOn }: { singleSignOn: boolean }) {
           />
         </Field>
         <Button type="submit" variant="primary" loading={enter.isPending}>
-          {singleSignOn ? 'Continue with Okta' : 'Email me a link'}
+          {singleSignOn ? `Continue with ${providerName}` : 'Email me a link'}
         </Button>
         <Banner
           status="info"

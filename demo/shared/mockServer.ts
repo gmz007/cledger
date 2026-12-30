@@ -70,7 +70,7 @@ export function createServer(routes: Route[]) {
       for (const { pattern, handle, ...route } of routes) {
         const match = route.method === method && pattern.exec(pathname);
         if (!match) continue;
-        const result = handle({
+        const result = await handle({
           id: decodeURIComponent(match[1] ?? ''),
           query: searchParams,
           body: body && JSON.parse(body),

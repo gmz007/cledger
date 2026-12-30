@@ -40,6 +40,12 @@ export function useChange<Input = void, Result = void>(
   return change;
 }
 
+/** The same by the name of the field, for a form with more than a few. */
+export const fieldErrors = (error: Error | null): Record<string, string> =>
+  error instanceof ApiError && error.field
+    ? { [error.field]: error.message }
+    : {};
+
 /** What is wrong with a field, if that is why a request failed. */
 export const fieldError = (error: Error | null) =>
   error instanceof ApiError && error.field ? error.message : undefined;

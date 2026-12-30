@@ -17,16 +17,18 @@ import {
   useToast,
 } from 'cledger';
 import { saveSettings, settingsQuery } from '../api/api';
-import { useChange } from '../api/useChange';
+import { fieldErrors, useChange } from '../api/useChange';
 import { IntegrationsSection } from '../integrations/IntegrationsSection';
 import { hrefOf, openScreen } from '../screens';
 import { LoadFailed } from '../shared/loading';
 import { DangerZonePanel } from './DangerZonePanel';
 import {
   findErrors,
+  sectionsWith,
   sections,
   type SectionId,
   type Settings,
+  type SettingsErrors,
 } from './settings';
 import { SettingsFields } from './SettingsFields';
 
@@ -86,10 +88,12 @@ function SettingsSection(props: DraftProps & { saved: Settings }) {
   const form = useRef<HTMLFormElement>(null);
   const toast = useToast();
 
-  const errors = findErrors(draft);
-  const sectionsWithErrors = sections.filter(({ fields }) =>
-    fields.some((name) => errors[name]),
-  );
+  const save = useChange(saveSettings, () => {
+    toast.show({ status: 'success', title: 'Settings saved' });
+  });
+
+  const errors = { ...findErrors(draft), ...fieldErrors(save.error) };
+  const sectionsWithErrors = sectionsWith(errors);
   const isValid = sectionsWithErrors.length === 0;
   const changeCount = Object.keys(saved).filter(
     (key) => saved[key as keyof Settings] !== draft[key as keyof Settings],
@@ -102,16 +106,12 @@ function SettingsSection(props: DraftProps & { saved: Settings }) {
         ?.querySelector<HTMLElement>('[aria-invalid="true"]')
         ?.focus();
     }
-  }, [saveFailed, section]);
+  }, [saveFailed, save.error, section]);
 
   function clearErrors() {
     setVisited([]);
     setSaveFailed(false);
   }
-
-  const save = useChange(saveSettings, () => {
-    toast.show({ status: 'success', title: 'Settings saved' });
-  });
 
   function submit() {
     if (isValid) {
@@ -121,13 +121,27 @@ function SettingsSection(props: DraftProps & { saved: Settings }) {
           onDraftChange((now) => (now === draft ? null : now));
           clearErrors();
         },
+        onError: (error) => showErrors(fieldErrors(error)),
       });
       return;
     }
+    showErrors(errors);
+  }
+
+  /** Opens a section with an error, unless there is one in this section. */
+  function showErrors(errors: SettingsErrors) {
+    const wrong = sectionsWith(errors);
+    if (wrong.length === 0) return;
     setSaveFailed(true);
-    if (!sectionsWithErrors.some(({ id }) => id === section)) {
-      openScreen('settings', sectionsWithErrors[0]!.id);
+    if (!wrong.some(({ id }) => id === section)) {
+      openScreen('settings', wrong[0]!.id);
     }
+  }
+
+  function change(part: Partial<Settings>) {
+    // What the server refused may be right now.
+    if (save.isError) save.reset();
+    onDraftChange({ ...draft, ...part });
   }
 
   return (
@@ -158,7 +172,7 @@ function SettingsSection(props: DraftProps & { saved: Settings }) {
         <SettingsFields
           section={section}
           draft={draft}
-          onChange={(part) => onDraftChange({ ...draft, ...part })}
+          onChange={change}
           onVisit={(name) => setVisited([...visited, name])}
           errorOf={(name) =>
             saveFailed || visited.includes(name) ? errors[name] : undefined
@@ -175,6 +189,7 @@ function SettingsSection(props: DraftProps & { saved: Settings }) {
               <Button
                 disabled={save.isPending}
                 onClick={() => {
+                  save.reset();
                   onDraftChange(null);
                   clearErrors();
                 }}

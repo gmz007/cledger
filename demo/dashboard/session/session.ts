@@ -6,6 +6,6 @@ export interface Session {
   user: Member | null;
   workspace: Pick<
     Settings,
-    'workspaceName' | 'singleSignOn' | 'sessionTimeout'
+    'workspaceName' | 'singleSignOn' | 'providerName' | 'sessionTimeout'
   >;
 }

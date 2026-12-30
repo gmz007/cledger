@@ -3,6 +3,7 @@ import { Button, Field, Input, Modal, useToast } from 'cledger';
 import { saveWebhook } from '../api/api';
 import { fieldError, useChange } from '../api/useChange';
 import { eventNames } from '../audit/events';
+import { looksLikeAddress } from '../settings/singleSignOn';
 import { CheckboxList } from './CheckboxList';
 import { webhookEvents, type Webhook } from './webhooks';
 
@@ -30,8 +31,7 @@ export function WebhookModal(props: {
   );
 
   const urlError =
-    !/^https:\/\/[^\s/]+\.[^\s/]+(\/\S*)?$/.test(url.trim()) &&
-    'Enter a full address that starts with https://.';
+    !looksLikeAddress(url) && 'Enter a full address that starts with https://.';
   const eventsError = events.length === 0 && 'Choose at least one event.';
 
   return (

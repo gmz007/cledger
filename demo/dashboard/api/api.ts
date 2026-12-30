@@ -22,6 +22,11 @@ import type {
 import { server } from '../server/server';
 import type { Session } from '../session/session';
 import type { Settings } from '../settings/settings';
+import type {
+  AddressCheck,
+  AddressKind,
+  Certificate,
+} from '../settings/singleSignOn';
 import type { Ticket, TicketChanges } from '../support/tickets';
 import type { DailyCalls } from '../usage/usage';
 import type { Member, MemberChanges, NewMember } from '../users/members';
@@ -53,6 +58,8 @@ export const eventsQuery = (accountId?: string) =>
   load<AuditEvent[]>(`/events${ofAccount(accountId)}`);
 export const membersQuery = load<Member[]>('/members');
 export const settingsQuery = load<Settings>('/settings');
+export const addressCheckQuery = (kind: AddressKind, url: string) =>
+  load<AddressCheck>(`/address-checks/${kind}?url=${encodeURIComponent(url)}`);
 export const apiKeysQuery = load<ApiKey[]>('/api-keys');
 export const integrationsQuery = load<Integration[]>('/integrations');
 export const webhooksQuery = load<Webhook[]>('/webhooks');
@@ -112,6 +119,13 @@ export const updateMember = (input: {
 
 export const saveSettings = (settings: Settings) =>
   request('PUT', '/settings', settings);
+
+/** Returns what is in the file. It isn't used until the settings are saved. */
+export const uploadCertificate = async (file: File) =>
+  request<Certificate>('POST', '/certificates', {
+    fileName: file.name,
+    content: await file.text(),
+  });
 
 export const createApiKey = (key: NewApiKey) =>
   request<CreatedApiKey>('POST', '/api-keys', key);
