@@ -55,6 +55,11 @@ ul.prose {
   color: var(--cl-secondary);
 }
 
+// Several values in one cell of a table, each on its own line.
+.cell-lines {
+  padding-block: 5px;
+}
+
 // Keeps the height of the line of text that a bar stands for.
 .loading-line {
   display: inline-flex;
