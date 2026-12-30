@@ -4,6 +4,9 @@ A React component library for dense, data-heavy interfaces such as admin dashboa
 
 > cledger is in early development. Component APIs may change between minor versions until 1.0.
 
+> [!NOTE]
+> cledger is vibe coded: the code is written by AI and directed by a human.
+
 ## Features
 
 - **Ready to use.** Import one stylesheet, with fonts included, and start building.
