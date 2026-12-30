@@ -147,6 +147,13 @@ export function TablePage() {
               description: 'Shows grey bars in place of the rows.',
             },
             {
+              name: 'loadingRows',
+              type: 'number',
+              defaultValue: '7',
+              description:
+                'How many rows of bars to show until the number of records is known. With pages, a full page by default.',
+            },
+            {
               name: 'pageSize',
               type: 'number',
               description: 'How many rows to show at a time. Adds the pages.',
@@ -232,6 +239,13 @@ export function TablePage() {
               description: 'A smaller second line, such as an ID.',
             },
             {
+              name: 'detailMono',
+              type: 'boolean',
+              defaultValue: 'true',
+              description:
+                'Uses the monospaced font for the second line. Turn it off for words.',
+            },
+            {
               name: 'compare',
               type: '(a, b) => number',
               description:
@@ -269,8 +283,9 @@ export function TablePage() {
           ]}
         />
         <p>
-          Missing values, and a render that returns false, show as a dash. Long
-          values are cut off and shown in full on hover.
+          Missing values, and a render that returns false, show as a dash, or as
+          nothing in a column with hideTitle. Long values are cut off and shown
+          in full on hover.
         </p>
         <p>
           With a total, the table shows data as it is. Filter and sort on the
@@ -288,6 +303,10 @@ export function TablePage() {
         <p>
           If the first load fails, there is no total yet. Show an ErrorState in
           place of the table.
+        </p>
+        <p>
+          Screen readers name the checkbox of a row after its first column, so
+          put the name of the record there.
         </p>
         <p>
           Rows on other pages stay selected, and the checkbox in the header

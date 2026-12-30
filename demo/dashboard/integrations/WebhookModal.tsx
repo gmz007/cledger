@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Field, Input, Modal, useToast } from 'cledger';
+import { Button, Field, Input, Modal, useErrorFocus, useToast } from 'cledger';
 import { saveWebhook } from '../api/integrations';
 import { fieldError, useChange } from '../../shared/useChange';
 import { eventNames } from '../audit/events';
@@ -21,6 +21,7 @@ export function WebhookModal(props: {
   const [url, setUrl] = useState(webhook?.url ?? 'https://');
   const [events, setEvents] = useState(webhook?.events ?? []);
   const [showErrors, setShowErrors] = useState(false);
+  const { formRef, focusFirstError } = useErrorFocus();
 
   const toast = useToast();
   const save = useChange(saveWebhook, () =>
@@ -55,16 +56,18 @@ export function WebhookModal(props: {
       }
     >
       <form
+        ref={formRef}
         id="save-webhook"
         onSubmit={(event) => {
           event.preventDefault();
           if (urlError || eventsError) {
             setShowErrors(true);
+            focusFirstError();
             return;
           }
           save.run(
             { id: webhook?.id, url: url.trim(), events },
-            { onSuccess: onClose },
+            { onSuccess: onClose, onError: focusFirstError },
           );
         }}
       >

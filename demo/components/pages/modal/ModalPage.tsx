@@ -60,6 +60,13 @@ export function ModalPage() {
                 'Runs on Escape, the close button or a click outside.',
             },
             {
+              name: 'closeOnOutsideClick',
+              type: 'boolean',
+              defaultValue: 'true',
+              description:
+                'Turn it off when closing loses something, such as a key that is shown once.',
+            },
+            {
               name: 'title',
               required: true,
               type: 'ReactNode',

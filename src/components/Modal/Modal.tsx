@@ -8,6 +8,11 @@ export interface ModalProps {
    * nothing once a field has changed.
    */
   onClose: () => void;
+  /**
+   * Set it to false when closing loses something that can't be shown again,
+   * such as a new API key.
+   */
+  closeOnOutsideClick?: boolean;
   title: ReactNode;
   /** One line under the title, such as what the change affects. */
   description?: ReactNode;

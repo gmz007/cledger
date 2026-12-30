@@ -26,6 +26,7 @@ export function KeySecretModal(props: {
     <Modal
       open
       onClose={onClose}
+      closeOnOutsideClick={false}
       title={`Key for ${created.key.name}`}
       description={created.key.scopes.join(', ')}
       footer={

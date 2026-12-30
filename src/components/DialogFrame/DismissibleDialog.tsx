@@ -5,6 +5,7 @@ import { DialogFrame, type DialogFrameProps } from './DialogFrame.js';
 interface DismissibleDialogProps extends Omit<DialogFrameProps, 'onBeforeUse'> {
   open: boolean;
   onClose: () => void;
+  closeOnOutsideClick?: boolean;
 }
 
 /**
@@ -14,6 +15,7 @@ interface DismissibleDialogProps extends Omit<DialogFrameProps, 'onBeforeUse'> {
 export function DismissibleDialog({
   open,
   onClose,
+  closeOnOutsideClick = true,
   ...frame
 }: DismissibleDialogProps) {
   const firstValues = useRef(new Map<Element, string>());
@@ -38,7 +40,8 @@ export function DismissibleDialog({
     <Dialog.Root
       open={open}
       onOpenChange={(_open, { reason }) => {
-        if (reason === 'outside-press' && hasChanges()) return;
+        const staysOpen = !closeOnOutsideClick || hasChanges();
+        if (reason === 'outside-press' && staysOpen) return;
         onClose();
       }}
     >

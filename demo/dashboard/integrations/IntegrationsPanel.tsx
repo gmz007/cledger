@@ -40,6 +40,7 @@ export function IntegrationsPanel(props: {
       key: 'name',
       title: 'Service',
       detail: ({ purpose }) => purpose,
+      detailMono: false,
     },
     { key: 'lastSync', title: 'Last sync', width: 124 },
     {
@@ -79,6 +80,7 @@ export function IntegrationsPanel(props: {
         columns={columns}
         data={integrations}
         loading={loading}
+        loadingRows={6}
         rowKey={({ id }) => id}
       />
 

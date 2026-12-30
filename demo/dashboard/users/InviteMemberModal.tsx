@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Button, Field, Input, Modal, Select, useToast } from 'cledger';
+import {
+  Button,
+  Field,
+  Input,
+  Modal,
+  Select,
+  useErrorFocus,
+  useToast,
+} from 'cledger';
 import { inviteMember } from '../api/members';
 import { fieldError, useChange } from '../../shared/useChange';
 import {
@@ -20,6 +28,7 @@ export function InviteMemberModal(props: {
   const [job, setJob] = useState('');
   const [role, setRole] = useState<Role>('Support');
   const [showErrors, setShowErrors] = useState(false);
+  const { formRef, focusFirstError } = useErrorFocus();
 
   const toast = useToast();
   const invite = useChange(inviteMember, (_, member) =>
@@ -53,16 +62,18 @@ export function InviteMemberModal(props: {
       }
     >
       <form
+        ref={formRef}
         id="invite-member"
         onSubmit={(event) => {
           event.preventDefault();
           if (nameError || emailError) {
             setShowErrors(true);
+            focusFirstError();
             return;
           }
           invite.run(
             { name: name.trim(), email, job: job.trim(), role },
-            { onSuccess: onInvited },
+            { onSuccess: onInvited, onError: focusFirstError },
           );
         }}
       >

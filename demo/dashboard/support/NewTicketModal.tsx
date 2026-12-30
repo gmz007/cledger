@@ -7,6 +7,7 @@ import {
   Modal,
   Select,
   Textarea,
+  useErrorFocus,
   useToast,
 } from 'cledger';
 import type { Account } from '../accounts/accounts';
@@ -25,6 +26,7 @@ export function NewTicketModal(props: {
   const [priority, setPriority] = useState<Priority>('Normal');
   const [text, setText] = useState('');
   const [showErrors, setShowErrors] = useState(false);
+  const { formRef, focusFirstError } = useErrorFocus();
 
   const toast = useToast();
   const add = useChange(addTicket, ({ id, assignee }) =>
@@ -66,11 +68,13 @@ export function NewTicketModal(props: {
       }
     >
       <form
+        ref={formRef}
         id="new-ticket"
         onSubmit={(event) => {
           event.preventDefault();
           if (accountId === null || subjectError || textError) {
             setShowErrors(true);
+            focusFirstError();
             return;
           }
           add.run(

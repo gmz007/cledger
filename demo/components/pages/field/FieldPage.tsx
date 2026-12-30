@@ -3,6 +3,8 @@ import { Example } from '../../ui/Example';
 import { PropsTable } from '../../ui/PropsTable';
 import { Messages } from './demos/Messages';
 import messagesCode from './demos/Messages.tsx?raw';
+import { ErrorFocus } from './demos/ErrorFocus';
+import errorFocusCode from './demos/ErrorFocus.tsx?raw';
 import { Validation } from './demos/Validation';
 import validationCode from './demos/Validation.tsx?raw';
 
@@ -13,7 +15,7 @@ export function FieldPage() {
       <p className="lead">
         A label, help text and error message for one control.
       </p>
-      <CodeBlock code="import { Field } from 'cledger';" />
+      <CodeBlock code="import { Field, useErrorFocus } from 'cledger';" />
 
       <section>
         <h2>When to use</h2>
@@ -49,6 +51,14 @@ export function FieldPage() {
             code={validationCode}
           >
             <Validation />
+          </Example>
+          <Example
+            layout="stack"
+            title="After a failed check"
+            description="Create the key without filling anything in. The focus goes to the first error."
+            code={errorFocusCode}
+          >
+            <ErrorFocus />
           </Example>
         </div>
       </section>
@@ -104,6 +114,12 @@ export function FieldPage() {
           An error replaces the help text and gives the control a red border. In
           high-contrast mode, which has no red, the message starts with an
           exclamation mark and the border is thicker.
+        </p>
+        <p>
+          <code>useErrorFocus()</code> returns <code>formRef</code>, for the
+          form, and <code>focusFirstError()</code>. Call that together with the
+          state change that shows the errors, and the focus moves to the first
+          of them.
         </p>
       </section>
     </>
