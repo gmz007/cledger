@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -7,17 +8,22 @@ import {
   PageHeader,
   Panel,
   Select,
-  StatTiles,
   Table,
   useToast,
   type TableColumn,
 } from 'cledger';
-import type { EventCode } from '../audit/events';
+import {
+  accountsQuery,
+  membersQuery,
+  ticketsQuery,
+  updateTickets,
+} from '../api/api';
+import { useChange } from '../api/useChange';
 import { hrefOf, openScreen } from '../screens';
 import { countOf } from '../shared/format';
+import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
-import { canOpen, namesOfMembersWith, shortName } from '../users/members';
-import type { Workspace } from '../workspace';
+import { canOpen, namesOfMembersWith, type Member } from '../users/members';
 import { TicketDrawer } from './TicketDrawer';
 import {
   formatTimeLeft,
@@ -25,6 +31,7 @@ import {
   priorities,
   priorityOptions,
   type Ticket,
+  type TicketChanges,
 } from './tickets';
 
 const statusOptions = [
@@ -47,12 +54,20 @@ const defaultFilters = {
 };
 
 export function SupportScreen(props: {
-  workspace: Workspace;
+  user: Member;
   ticketId?: string;
   onCloseTicket: () => void;
 }) {
-  const { workspace, ticketId, onCloseTicket } = props;
-  const { accounts, tickets, setTickets, members, user, logEvent } = workspace;
+  const { user, ticketId, onCloseTicket } = props;
+  const queries = useQueries({
+    queries: [accountsQuery, ticketsQuery(), membersQuery],
+  });
+  const { isLoading, failed } = stateOf(queries);
+  const [
+    { data: accounts = [] },
+    { data: tickets = [] },
+    { data: members = [] },
+  ] = queries;
   const [filters, setFilters] = useState(defaultFilters);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -79,28 +94,15 @@ export function SupportScreen(props: {
     setPage(1);
   }
 
-  function update(ids: string[], change: Partial<Ticket>, event: EventCode) {
-    setTickets((all) =>
-      all.map((ticket) =>
-        ids.includes(ticket.id) ? { ...ticket, ...change } : ticket,
-      ),
-    );
-    for (const { id, accountId } of tickets) {
-      if (ids.includes(id)) logEvent(event, id, { accountId });
-    }
-  }
-
-  function updateSelected(change: Partial<Ticket>, done: string) {
-    update(
-      selected,
-      change,
-      change.status === 'Closed' ? 'ticket.close' : 'ticket.update',
-    );
+  const update = useChange(updateTickets, (_, { ids, changes }) =>
     toast.show({
       status: 'success',
-      title: `${countOf(selected.length, 'ticket')} ${done}`,
-    });
-  }
+      title: `${countOf(ids.length, 'ticket')} ${doneText(changes)}`,
+    }),
+  );
+  const running = update.isPending ? update.variables.changes : null;
+  const updateSelected = (changes: TicketChanges) =>
+    update.mutate({ ids: selected, changes });
 
   const columns: TableColumn<Ticket>[] = [
     { key: 'id', title: 'ID', mono: true, width: 108 },
@@ -146,13 +148,21 @@ export function SupportScreen(props: {
     { key: 'updated', title: 'Updated', mono: true, width: 176 },
   ];
 
+  if (failed.length > 0)
+    return <LoadFailed title="Support queue" failed={failed} />;
+
   return (
     <>
       <PageHeader
         title="Support queue"
-        description={`${countOf(open.length, 'open ticket')} · target 10`}
+        description={
+          isLoading
+            ? 'Loading…'
+            : `${countOf(open.length, 'open ticket')} · target 10`
+        }
       />
-      <StatTiles
+      <LoadingTiles
+        isLoading={isLoading}
         items={[
           { label: 'Open', value: open.length },
           {
@@ -207,6 +217,7 @@ export function SupportScreen(props: {
           density="compact"
           columns={columns}
           data={shown}
+          loading={isLoading}
           rowKey={(ticket) => ticket.id}
           pageSize={10}
           page={page}
@@ -216,27 +227,37 @@ export function SupportScreen(props: {
           selectionActions={
             <>
               <DropdownMenu
-                trigger={<Button variant="text">Assign&ensp;▾</Button>}
+                trigger={
+                  <Button
+                    variant="text"
+                    loading={running?.assignee !== undefined}
+                  >
+                    Assign&ensp;▾
+                  </Button>
+                }
                 items={people.map((assignee) => ({
                   label: assignee,
-                  onClick: () =>
-                    updateSelected({ assignee }, `assigned to ${assignee}`),
+                  onClick: () => updateSelected({ assignee }),
                 }))}
               />
               <DropdownMenu
-                trigger={<Button variant="text">Change priority&ensp;▾</Button>}
+                trigger={
+                  <Button
+                    variant="text"
+                    loading={running?.priority !== undefined}
+                  >
+                    Change priority&ensp;▾
+                  </Button>
+                }
                 items={priorities.map((priority) => ({
                   label: priority,
-                  onClick: () =>
-                    updateSelected(
-                      { priority },
-                      `set to ${priority.toLowerCase()} priority`,
-                    ),
+                  onClick: () => updateSelected({ priority }),
                 }))}
               />
               <Button
                 variant="text"
-                onClick={() => updateSelected({ status: 'Closed' }, 'closed')}
+                loading={running?.status !== undefined}
+                onClick={() => updateSelected({ status: 'Closed' })}
               >
                 Close
               </Button>
@@ -261,12 +282,8 @@ export function SupportScreen(props: {
         <TicketDrawer
           ticket={openTicket}
           accountName={nameOf(openTicket)}
-          author={shortName(user)}
           people={people}
           onClose={onCloseTicket}
-          onChange={(change, event = 'ticket.update') =>
-            update([openTicket.id], change, event)
-          }
         />
       )}
     </>
@@ -289,4 +306,10 @@ function matches(
       filters.assignee === (assignee ?? 'nobody')) &&
     (filters.status === 'all' || filters.status === status)
   );
+}
+
+function doneText({ assignee, priority }: TicketChanges) {
+  if (assignee) return `assigned to ${assignee}`;
+  if (priority) return `set to ${priority.toLowerCase()} priority`;
+  return 'closed';
 }

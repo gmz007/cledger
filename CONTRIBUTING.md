@@ -30,6 +30,8 @@ The tests need a browser. Run `npx playwright install chromium` once to install 
 
 The bar with the menu stays above every demo. A layout as tall as the window has to leave out its height, `--demo-bar-height`. AppShell already does.
 
+A demo loads and saves its records through an API, as an app would. `demo/shared/mockServer.ts` answers the requests inside the page, after a short delay. Each demo has its own endpoints and records, as in `demo/dashboard/server/`, and its screens only use the functions in its `api/` folder.
+
 ## Merging a pull request
 
 Each push runs the tests in Chromium only. When a pull request is ready, add the `ready-to-merge` label to run them in Firefox and WebKit too, and merge once every check passes. While the label is on, each push runs all three browsers.

@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -6,15 +7,16 @@ import {
   PageHeader,
   Panel,
   Select,
-  StatTiles,
   Table,
 } from 'cledger';
 import type { PaymentMethod } from '../accounts/accounts';
+import { accountsQuery, invoicesQuery } from '../api/api';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
 import { addDays, formatDate, today } from '../shared/dates';
 import { countOf, formatMoney, formatShortMoney } from '../shared/format';
+import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
-import type { Workspace } from '../workspace';
+import type { Member } from '../users/members';
 import { InvoiceDrawer } from './InvoiceDrawer';
 import {
   daysOverdue,
@@ -46,12 +48,14 @@ const paymentMethods: PaymentMethod[] = [
 const noFilters = { query: '', status: 'all', method: 'all' };
 
 export function BillingScreen(props: {
-  workspace: Workspace;
+  user: Member;
   invoiceId?: string;
   onCloseInvoice: () => void;
 }) {
-  const { workspace, invoiceId, onCloseInvoice } = props;
-  const { accounts, invoices, user } = workspace;
+  const { user, invoiceId, onCloseInvoice } = props;
+  const queries = useQueries({ queries: [accountsQuery, invoicesQuery()] });
+  const { isLoading, failed } = stateOf(queries);
+  const [{ data: accounts = [] }, { data: invoices = [] }] = queries;
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
 
@@ -71,13 +75,20 @@ export function BillingScreen(props: {
     setPage(1);
   }
 
+  if (failed.length > 0) return <LoadFailed title="Billing" failed={failed} />;
+
   return (
     <>
       <PageHeader
         title="Billing"
-        description={`Every account is invoiced for three months at a time · ${countOf(invoices.length, 'invoice')} in the last year`}
+        description={
+          isLoading
+            ? 'Loading…'
+            : `Every account is invoiced for three months at a time · ${countOf(invoices.length, 'invoice')} in the last year`
+        }
       />
-      <StatTiles
+      <LoadingTiles
+        isLoading={isLoading}
         items={[
           {
             label: 'Invoiced this quarter',
@@ -107,6 +118,7 @@ export function BillingScreen(props: {
       />
       <div className="main-and-side">
         <ColumnChartPanel
+          isLoading={isLoading}
           title="Outstanding by age"
           note="Days after the due date"
           columnTitle="Age"
@@ -151,6 +163,7 @@ export function BillingScreen(props: {
               ),
             }))}
             rowKey={({ method }) => method}
+            loading={isLoading}
           />
         </Panel>
       </div>
@@ -185,6 +198,7 @@ export function BillingScreen(props: {
         <InvoiceTable
           invoices={shown}
           user={user}
+          loading={isLoading}
           page={page}
           onPageChange={setPage}
           empty={
@@ -205,7 +219,7 @@ export function BillingScreen(props: {
       {openInvoice && (
         <InvoiceDrawer
           invoice={openInvoice}
-          workspace={workspace}
+          hasAccount={accounts.some(({ id }) => id === openInvoice.accountId)}
           onClose={onCloseInvoice}
         />
       )}

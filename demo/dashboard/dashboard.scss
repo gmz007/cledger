@@ -55,6 +55,16 @@ ul.prose {
   color: var(--cl-secondary);
 }
 
+// Keeps the height of the line of text that a bar stands for.
+.loading-line {
+  display: inline-flex;
+  align-items: center;
+
+  &::before {
+    content: '\200b';
+  }
+}
+
 // Charts
 
 .chart {

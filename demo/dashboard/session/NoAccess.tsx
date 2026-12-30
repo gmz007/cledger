@@ -1,12 +1,14 @@
+import { useQuery } from '@tanstack/react-query';
 import { Button, useToast } from 'cledger';
+import { membersQuery, requestAccess } from '../api/api';
+import { useChange } from '../api/useChange';
 import { screens, type ScreenId } from '../screens';
-import { roleNames, roles } from '../users/members';
-import type { Workspace } from '../workspace';
+import { roleNames, roles, type Member } from '../users/members';
 import { MessagePage } from './MessagePage';
 
-export function NoAccess(props: { screen: ScreenId; workspace: Workspace }) {
-  const { screen, workspace } = props;
-  const { user, members, logEvent } = workspace;
+export function NoAccess(props: { screen: ScreenId; user: Member }) {
+  const { screen, user } = props;
+  const { data: members = [] } = useQuery(membersQuery);
   const toast = useToast();
 
   const { label } = screens[screen];
@@ -16,24 +18,25 @@ export function NoAccess(props: { screen: ScreenId; workspace: Workspace }) {
   const approver = members.find(
     ({ role, status }) => role === 'Administrator' && status === 'Active',
   );
+  const request = useChange(requestAccess, () =>
+    toast.show({
+      status: 'success',
+      title: 'Access requested',
+      description: approver && `${approver.name} can change your role.`,
+    }),
+  );
 
   return (
     <MessagePage
       title={`You don’t have access to ${label}`}
-      footnote={`Approver: ${approver?.email}`}
+      footnote={`Approver: ${approver?.email ?? '…'}`}
       actions={
         <>
           <Button onClick={() => window.history.back()}>Go back</Button>
           <Button
             variant="primary"
-            onClick={() => {
-              logEvent('access.request', label);
-              toast.show({
-                status: 'success',
-                title: 'Access requested',
-                description: `${approver?.name} can change your role.`,
-              });
-            }}
+            loading={request.isPending}
+            onClick={() => request.mutate(label)}
           >
             Request access
           </Button>

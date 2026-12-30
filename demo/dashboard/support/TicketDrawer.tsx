@@ -11,7 +11,8 @@ import {
   Textarea,
   useToast,
 } from 'cledger';
-import type { EventCode } from '../audit/events';
+import { replyToTicket, updateTickets } from '../api/api';
+import { useChange } from '../api/useChange';
 import { toOptions } from '../shared/toOptions';
 import {
   formatTimeLeft,
@@ -19,31 +20,54 @@ import {
   priorityOptions,
   type Message,
   type Ticket,
+  type TicketChanges,
 } from './tickets';
 
 export function TicketDrawer(props: {
   ticket: Ticket;
   accountName: string;
-  /** Signs the replies. */
-  author: string;
   people: string[];
   onClose: () => void;
-  onChange: (change: Partial<Ticket>, event?: EventCode) => void;
 }) {
-  const { ticket, accountName, author, people, onClose, onChange } = props;
+  const { ticket, accountName, people, onClose } = props;
   const [tab, setTab] = useState<'detail' | 'messages'>('detail');
   const [reply, setReply] = useState('');
   const replyBox = useRef<HTMLTextAreaElement>(null);
   const toast = useToast();
 
-  function changeStatus(status: Ticket['status']) {
-    onChange({ status }, status === 'Closed' ? 'ticket.close' : undefined);
-    onClose();
+  const update = useChange(updateTickets, (_, { changes: { status } }) => {
+    if (!status) return;
     toast.show({
       status: 'success',
       title: `${ticket.id} ${status === 'Open' ? 'reopened' : status.toLowerCase()}`,
     });
+  });
+  const newStatus = update.isPending ? update.variables.changes.status : null;
+  const send = useChange(replyToTicket, () =>
+    toast.show({ status: 'success', title: 'Reply sent' }),
+  );
+
+  // Shown until they are saved, also when one is made before another is done.
+  const [unsaved, setUnsaved] = useState<TicketChanges>({});
+  function change(changes: TicketChanges) {
+    setUnsaved({ ...unsaved, ...changes });
+    update.mutate(
+      { ids: [ticket.id], changes },
+      // Only runs for the last one.
+      { onSettled: () => setUnsaved({}) },
+    );
   }
+
+  /** What the buttons that change the status have in common. */
+  const buttonFor = (status: Ticket['status']) => ({
+    disabled: Boolean(newStatus),
+    loading: newStatus === status,
+    onClick: () =>
+      update.mutate(
+        { ids: [ticket.id], changes: { status } },
+        { onSuccess: onClose },
+      ),
+  });
 
   function writeReply() {
     // The box can't take the focus until its tab is shown.
@@ -56,10 +80,11 @@ export function TicketDrawer(props: {
       replyBox.current?.focus();
       return;
     }
-    const message = { author, sentAt: 'Just now', text: reply.trim() };
-    onChange({ messages: [...ticket.messages, message] }, 'ticket.reply');
-    setReply('');
-    toast.show({ status: 'success', title: 'Reply sent' });
+    send.mutate(
+      { id: ticket.id, text: reply.trim() },
+      // Keeps what was typed in the meantime.
+      { onSuccess: () => setReply((now) => (now === reply ? '' : now)) },
+    );
   }
 
   return (
@@ -72,16 +97,15 @@ export function TicketDrawer(props: {
         <>
           {ticket.status === 'Open' ? (
             <>
-              <Button onClick={() => changeStatus('Snoozed')}>Snooze</Button>
-              <Button onClick={() => changeStatus('Closed')}>
-                Close ticket
-              </Button>
+              <Button {...buttonFor('Snoozed')}>Snooze</Button>
+              <Button {...buttonFor('Closed')}>Close ticket</Button>
             </>
           ) : (
-            <Button onClick={() => changeStatus('Open')}>Reopen</Button>
+            <Button {...buttonFor('Open')}>Reopen</Button>
           )}
           <Button
             variant="primary"
+            loading={send.isPending}
             onClick={tab === 'messages' ? sendReply : writeReply}
           >
             {tab === 'messages' ? 'Send reply' : 'Reply'}
@@ -99,10 +123,10 @@ export function TicketDrawer(props: {
             label: 'Detail',
             content: (
               <Detail
-                ticket={ticket}
+                ticket={{ ...ticket, ...unsaved }}
                 accountName={accountName}
                 people={people}
-                onChange={onChange}
+                onChange={change}
               />
             ),
           },
@@ -133,7 +157,7 @@ function Detail(props: {
   ticket: Ticket;
   accountName: string;
   people: string[];
-  onChange: (change: Partial<Ticket>) => void;
+  onChange: (changes: TicketChanges) => void;
 }) {
   const { ticket, accountName, people, onChange } = props;
   return (

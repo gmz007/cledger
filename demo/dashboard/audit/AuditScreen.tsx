@@ -1,3 +1,4 @@
+import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -9,10 +10,11 @@ import {
   Table,
   type TableColumn,
 } from 'cledger';
+import { eventsQuery } from '../api/api';
 import { formatTime } from '../shared/dates';
 import { countOf } from '../shared/format';
+import { LoadFailed, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
-import type { Workspace } from '../workspace';
 import { eventNames, type AuditEvent } from './events';
 
 /** The kinds of record that events are about, from the start of their code. */
@@ -58,8 +60,10 @@ const columns: TableColumn<AuditEvent & { number: number }>[] = [
 
 const noFilters = { query: '', area: 'all', actor: 'all', result: 'all' };
 
-export function AuditScreen({ workspace }: { workspace: Workspace }) {
-  const { events } = workspace;
+export function AuditScreen() {
+  const queries = useQueries({ queries: [eventsQuery()] });
+  const { isLoading, failed } = stateOf(queries);
+  const [{ data: events = [] }] = queries;
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
 
@@ -74,11 +78,18 @@ export function AuditScreen({ workspace }: { workspace: Workspace }) {
     setPage(1);
   }
 
+  if (failed.length > 0)
+    return <LoadFailed title="Audit log" failed={failed} />;
+
   return (
     <>
       <PageHeader
         title="Audit log"
-        description={`${countOf(events.length, 'event')} since 24 Aug 2026 · what you do here is added`}
+        description={
+          isLoading
+            ? 'Loading…'
+            : `${countOf(events.length, 'event')} since 24 Aug 2026 · what you do here is added`
+        }
       />
       <Panel flush>
         <div className="filters">
@@ -116,6 +127,7 @@ export function AuditScreen({ workspace }: { workspace: Workspace }) {
           density="compact"
           columns={columns}
           data={shown}
+          loading={isLoading}
           rowKey={({ number }) => String(number)}
           pageSize={15}
           page={page}

@@ -43,7 +43,7 @@ export function SaveButton() {
 - **Design tokens** (`src/styles`) define the shared colors, typography and shadows as CSS variables.
 - **Demos** (`demo`) are separate apps built with the library, and not part of the package:
   - **Components** shows each component with live examples and its options.
-  - **Meridian dashboard** is an admin app for a fictional company, with its own customers, invoices and support tickets.
+  - **Meridian dashboard** is an admin app for a fictional company, with its own customers, invoices and support tickets, loaded and saved through a mock API.
 
 ## Development
 

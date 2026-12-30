@@ -1,21 +1,34 @@
-import { ConfirmDialog } from 'cledger';
+import { useQuery } from '@tanstack/react-query';
+import { ConfirmDialog, Skeleton, useToast } from 'cledger';
+import { deleteAccount, ticketsQuery } from '../api/api';
+import { useChange } from '../api/useChange';
+import { openScreen } from '../screens';
 import { formatDate } from '../shared/dates';
 import { formatCount } from '../shared/format';
-import type { Ticket } from '../support/tickets';
 import type { Account } from './accounts';
 
 export function DeleteAccountDialog(props: {
   account: Account;
-  tickets: Ticket[];
   onClose: () => void;
-  onDelete: () => void;
 }) {
-  const { account, tickets, onClose, onDelete } = props;
+  const { account, onClose } = props;
+  const toast = useToast();
+  const tickets = useQuery(ticketsQuery(account.id));
+  const remove = useChange(
+    async () => {
+      await deleteAccount(account.id);
+      // Leaves the page of the account before that finds it gone.
+      openScreen('accounts');
+    },
+    () => toast.show({ title: `${account.name} deleted` }),
+  );
+
   return (
     <ConfirmDialog
       open
       onClose={onClose}
-      onConfirm={onDelete}
+      onConfirm={() => remove.mutate(undefined, { onSuccess: onClose })}
+      confirmLoading={remove.isPending}
       title="Delete account"
       description={`${account.id} · ${account.name}`}
       warning={{
@@ -29,8 +42,11 @@ export function DeleteAccountDialog(props: {
           { label: 'Provisioned seats', value: formatCount(account.seats) },
           {
             label: 'Support tickets',
-            value: tickets.filter(({ accountId }) => accountId === account.id)
-              .length,
+            value: tickets.isPending ? (
+              <Skeleton width={16} />
+            ) : (
+              tickets.data?.length
+            ),
           },
           {
             label: 'Usage history',

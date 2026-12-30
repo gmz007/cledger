@@ -18,6 +18,7 @@ import {
   type Account,
   type Plan,
 } from './accounts';
+import { useAccountChange } from './useAccountChange';
 
 const startOptions = [
   { value: 'next-cycle', label: 'Next billing cycle' },
@@ -36,14 +37,14 @@ const startDates: Record<Start, string> = {
 export function ChangePlanModal(props: {
   accounts: Account[];
   onClose: () => void;
-  onChange: (plan: Plan) => void;
 }) {
-  const { accounts, onClose, onChange } = props;
+  const { accounts, onClose } = props;
   const [plan, setPlan] = useState<Plan>(accounts[0]?.plan ?? 'Standard');
   const [error, setError] = useState('');
   const planSelect = useRef<HTMLButtonElement>(null);
   const [start, setStart] = useState<Start>('next-cycle');
   const seats = totalSeats(accounts);
+  const change = useAccountChange();
 
   return (
     <Modal
@@ -54,7 +55,12 @@ export function ChangePlanModal(props: {
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" form="change-plan" variant="primary">
+          <Button
+            type="submit"
+            form="change-plan"
+            variant="primary"
+            loading={change.isPending}
+          >
             Change plan
           </Button>
         </>
@@ -73,7 +79,14 @@ export function ChangePlanModal(props: {
             planSelect.current?.focus();
             return;
           }
-          onChange(plan);
+          change.mutate(
+            {
+              type: 'change-plan',
+              accountIds: accounts.map(({ id }) => id),
+              plan,
+            },
+            { onSuccess: onClose },
+          );
         }}
       >
         <Field

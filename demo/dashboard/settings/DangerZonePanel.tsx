@@ -1,12 +1,24 @@
 import { useState } from 'react';
-import { Button, ConfirmDialog, Panel } from 'cledger';
+import { Button, ConfirmDialog, Panel, useToast } from 'cledger';
+import { deleteWorkspace } from '../api/api';
+import { useChange } from '../api/useChange';
+import { openScreen } from '../screens';
 
 export function DangerZonePanel(props: {
   workspaceName: string;
-  onDeleteWorkspace: () => void;
+  onDeleted: () => void;
 }) {
-  const { workspaceName, onDeleteWorkspace } = props;
+  const { workspaceName, onDeleted } = props;
   const [deleting, setDeleting] = useState(false);
+  const toast = useToast();
+  const remove = useChange(deleteWorkspace, () => {
+    onDeleted();
+    openScreen('overview');
+    toast.show({
+      title: 'Workspace deleted',
+      description: 'The example starts again with its first records.',
+    });
+  });
 
   return (
     <Panel title="Danger zone" destructive>
@@ -19,10 +31,8 @@ export function DangerZonePanel(props: {
       <ConfirmDialog
         open={deleting}
         onClose={() => setDeleting(false)}
-        onConfirm={() => {
-          setDeleting(false);
-          onDeleteWorkspace();
-        }}
+        onConfirm={() => remove.mutate()}
+        confirmLoading={remove.isPending}
         title="Delete workspace"
         description={workspaceName}
         warning={{

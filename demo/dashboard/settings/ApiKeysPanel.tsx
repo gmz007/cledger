@@ -7,15 +7,16 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
+import { revokeApiKey } from '../api/api';
+import { useChange } from '../api/useChange';
 import type { ApiKey } from './settings';
 
-export function ApiKeysPanel(props: {
-  apiKeys: ApiKey[];
-  onRevoke: (key: ApiKey) => void;
-}) {
-  const { apiKeys, onRevoke } = props;
+export function ApiKeysPanel({ apiKeys }: { apiKeys: ApiKey[] }) {
   const [revoking, setRevoking] = useState<ApiKey | null>(null);
   const toast = useToast();
+  const revoke = useChange(revokeApiKey, (_, { name }) =>
+    toast.show({ title: `${name} revoked` }),
+  );
 
   const columns: TableColumn<ApiKey>[] = [
     {
@@ -56,11 +57,10 @@ export function ApiKeysPanel(props: {
         <ConfirmDialog
           open
           onClose={() => setRevoking(null)}
-          onConfirm={() => {
-            onRevoke(revoking);
-            setRevoking(null);
-            toast.show({ title: `${revoking.name} revoked` });
-          }}
+          onConfirm={() =>
+            revoke.mutate(revoking, { onSuccess: () => setRevoking(null) })
+          }
+          confirmLoading={revoke.isPending}
           title="Revoke API key"
           description={`${revoking.prefix}… · ${revoking.name}`}
           warning={{

@@ -1,26 +1,17 @@
 import { useState } from 'react';
 import { Banner, Button, Field, Input } from 'cledger';
+import { signIn } from '../api/api';
+import { fieldError, useChange } from '../api/useChange';
 import { openScreen } from '../screens';
-import type { Member } from '../users/members';
-import type { Workspace } from '../workspace';
 
 /** Signs in as any member of the example. Nothing else is checked. */
-export function SignIn({ workspace }: { workspace: Workspace }) {
-  const { members, user, settings, signIn } = workspace;
-  const [email, setEmail] = useState(user.email);
-  const [error, setError] = useState('');
-
-  function submit() {
-    const member = members.find(
-      (candidate) => candidate.email === email.trim().toLowerCase(),
-    );
-    if (member?.status !== 'Active') {
-      setError(reasonAgainst(member));
-      return;
-    }
-    signIn(member);
+export function SignIn({ singleSignOn }: { singleSignOn: boolean }) {
+  const [email, setEmail] = useState('a.whitfield@meridian.example');
+  const enter = useChange(async () => {
+    await signIn(email);
+    // Before the app is back, so that it doesn't show the last screen first.
     openScreen('overview');
-  }
+  });
 
   return (
     <main className="session" tabIndex={-1}>
@@ -28,26 +19,26 @@ export function SignIn({ workspace }: { workspace: Workspace }) {
         className="sign-in"
         onSubmit={(event) => {
           event.preventDefault();
-          submit();
+          enter.mutate();
         }}
       >
         <div>
           <h1>Sign in to Meridian</h1>
           <p>Accounts, billing, usage and support in one place.</p>
         </div>
-        <Field label="Work email" required error={error}>
+        <Field label="Work email" required error={fieldError(enter.error)}>
           <Input
             type="email"
             autoComplete="off"
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
-              setError('');
+              if (enter.isError) enter.reset();
             }}
           />
         </Field>
-        <Button type="submit" variant="primary">
-          {settings.singleSignOn ? 'Continue with Okta' : 'Email me a link'}
+        <Button type="submit" variant="primary" loading={enter.isPending}>
+          {singleSignOn ? 'Continue with Okta' : 'Email me a link'}
         </Button>
         <Banner
           status="info"
@@ -57,11 +48,4 @@ export function SignIn({ workspace }: { workspace: Workspace }) {
       </form>
     </main>
   );
-}
-
-function reasonAgainst(member?: Member) {
-  if (!member) return 'Nobody at Meridian uses this address.';
-  return member.status === 'Suspended'
-    ? 'This member is suspended. Ask an administrator.'
-    : 'This member hasn’t accepted the invitation yet.';
 }
