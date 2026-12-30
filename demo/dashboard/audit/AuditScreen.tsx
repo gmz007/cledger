@@ -12,13 +12,14 @@ import {
   type DateRange,
   type TableColumn,
 } from 'cledger';
-import { eventsQuery } from '../api/api';
+import { auditRetentionQuery, eventsQuery } from '../api/api';
 import { formatTime, isWithin, today } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf } from '../shared/format';
 import { LoadFailed, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import { eventNames, type AuditEvent } from './events';
+import { RetentionModal } from './RetentionModal';
 
 /** The kinds of record that events are about, from the start of their code. */
 const areas = [
@@ -29,6 +30,7 @@ const areas = [
   { value: 'usage', label: 'Usage' },
   { value: 'ticket', label: 'Tickets' },
   { value: 'member', label: 'Members' },
+  { value: 'role', label: 'Roles' },
   { value: 'access', label: 'Access requests' },
   { value: 'apikey', label: 'API keys' },
   { value: 'integration', label: 'Integrations' },
@@ -81,11 +83,12 @@ const exportColumns: ExportColumn<AuditEvent>[] = [
 ];
 
 export function AuditScreen() {
-  const queries = useQueries({ queries: [eventsQuery()] });
+  const queries = useQueries({ queries: [eventsQuery(), auditRetentionQuery] });
   const { isLoading, failed } = stateOf(queries);
-  const [{ data: events = [] }] = queries;
+  const [{ data: events = [] }, { data: retention }] = queries;
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
+  const [configuring, setConfiguring] = useState(false);
 
   const actors = [...new Set(events.map(({ actor }) => actor))].sort();
   const shown = events
@@ -108,15 +111,20 @@ export function AuditScreen() {
         description={
           isLoading
             ? 'Loading…'
-            : `${countOf(events.length, 'event')} since 24 Aug 2026 · what you do here is added`
+            : `${countOf(events.length, 'event')} since 24 Aug 2026 · kept for ${retention?.months} months`
         }
         actions={
-          <ExportButton
-            name="audit-log"
-            noun="event"
-            rows={shown}
-            columns={exportColumns}
-          />
+          <>
+            <Button disabled={!retention} onClick={() => setConfiguring(true)}>
+              Configure retention
+            </Button>
+            <ExportButton
+              name="audit-log"
+              noun="event"
+              rows={shown}
+              columns={exportColumns}
+            />
+          </>
         }
       />
       <Panel flush>
@@ -182,6 +190,12 @@ export function AuditScreen() {
           }
         />
       </Panel>
+      {configuring && retention && (
+        <RetentionModal
+          saved={retention.months}
+          onClose={() => setConfiguring(false)}
+        />
+      )}
     </>
   );
 }

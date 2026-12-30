@@ -1,19 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { Button, useToast } from 'cledger';
-import { membersQuery, requestAccess } from '../api/api';
+import { membersQuery, requestAccess, rolesQuery } from '../api/api';
 import { useChange } from '../api/useChange';
 import { screens, type ScreenId } from '../screens';
-import { roleNames, roles, type Member } from '../users/members';
+import { roleNames, type Member } from '../users/members';
 import { MessagePage } from './MessagePage';
 
 export function NoAccess(props: { screen: ScreenId; user: Member }) {
   const { screen, user } = props;
-  const { data: members = [] } = useQuery(membersQuery);
+  const [{ data: members = [] }, { data: roles }] = useQueries({
+    queries: [membersQuery, rolesQuery],
+  });
   const toast = useToast();
 
   const { label } = screens[screen];
   const allowedRoles = roleNames.filter((role) =>
-    roles[role].screens.includes(screen),
+    roles?.[role].includes(screen),
   );
   const approver = members.find(
     ({ role, status }) => role === 'Administrator' && status === 'Active',
@@ -44,7 +46,7 @@ export function NoAccess(props: { screen: ScreenId; user: Member }) {
       }
     >
       Your role is {user.role}. {label} needs the role{' '}
-      {allowedRoles.join(' or ')}.
+      {roles ? allowedRoles.join(' or ') : '…'}.
     </MessagePage>
   );
 }

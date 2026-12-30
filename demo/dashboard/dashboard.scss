@@ -246,6 +246,11 @@ ul.prose {
   width: min(360px, 100%);
 }
 
+.sign-in-options {
+  display: flex;
+  justify-content: space-between;
+}
+
 .message-page {
   display: grid;
   gap: 8px;

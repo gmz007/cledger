@@ -1,19 +1,42 @@
 import { useState } from 'react';
-import { Banner, Button, Field, Input } from 'cledger';
-import { signIn } from '../api/api';
-import { fieldError, useChange } from '../api/useChange';
+import { Banner, Button, Field, Input, useToast } from 'cledger';
+import { resetPassword, signIn } from '../api/api';
+import { fieldErrors, useChange } from '../api/useChange';
 import { openScreen } from '../screens';
 import type { Session } from './session';
 
-/** Signs in as any member of the example. Nothing else is checked. */
+/** Signs in as any member of the example. */
 export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
   const { singleSignOn, providerName } = workspace;
   const [email, setEmail] = useState('a.whitfield@meridian.example');
+  const [password, setPassword] = useState('');
+  const [usesPassword, setUsesPassword] = useState(false);
+  const toast = useToast();
+
   const enter = useChange(async () => {
-    await signIn(email);
+    const { startScreen } = await signIn(
+      usesPassword ? { email, password } : { email },
+    );
     // Before the app is back, so that it doesn't show the last screen first.
-    openScreen('overview');
+    openScreen(startScreen);
   });
+  const reset = useChange(resetPassword, () =>
+    toast.show({
+      status: 'info',
+      title: 'Check your email',
+      description: 'If we know the address, a link to a new password is there.',
+    }),
+  );
+  const errors = { ...fieldErrors(reset.error), ...fieldErrors(enter.error) };
+
+  function clearErrors() {
+    if (enter.isError) enter.reset();
+    if (reset.isError) reset.reset();
+  }
+
+  const withoutPassword = singleSignOn
+    ? `Continue with ${providerName}`
+    : 'Email me a link';
 
   return (
     <main className="session" tabIndex={-1}>
@@ -28,24 +51,61 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
           <h1>Sign in to Meridian</h1>
           <p>Accounts, billing, usage and support in one place.</p>
         </div>
-        <Field label="Work email" required error={fieldError(enter.error)}>
+        <Field label="Work email" required error={errors.email}>
           <Input
             type="email"
             autoComplete="off"
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
-              if (enter.isError) enter.reset();
+              clearErrors();
             }}
           />
         </Field>
+        {usesPassword && (
+          <Field label="Password" required error={errors.password}>
+            <Input
+              type="password"
+              autoComplete="off"
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                clearErrors();
+              }}
+            />
+          </Field>
+        )}
         <Button type="submit" variant="primary" loading={enter.isPending}>
-          {singleSignOn ? `Continue with ${providerName}` : 'Email me a link'}
+          {usesPassword ? 'Sign in' : withoutPassword}
         </Button>
+        <div className="sign-in-options">
+          <Button
+            variant="text"
+            onClick={() => {
+              setUsesPassword(!usesPassword);
+              clearErrors();
+            }}
+          >
+            {usesPassword ? withoutPassword : 'Use a password'}
+          </Button>
+          {usesPassword && (
+            <Button
+              variant="text"
+              loading={reset.isPending}
+              onClick={() => reset.mutate(email)}
+            >
+              Forgot password?
+            </Button>
+          )}
+        </div>
         <Banner
           status="info"
           title="This is an example"
-          description="Any address from Users & roles works, and the role decides which screens open. Try s.nakamura@meridian.example, who can’t open Billing."
+          description={
+            usesPassword
+              ? `The password is bridge-2016 for everyone.${singleSignOn ? ' While single sign-on is enforced, only administrators can use it.' : ''}`
+              : 'Any address from Users & roles works, and the role decides which screens open. Try s.nakamura@meridian.example, who can’t open Billing.'
+          }
         />
       </form>
     </main>

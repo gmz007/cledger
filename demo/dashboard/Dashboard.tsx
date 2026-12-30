@@ -40,6 +40,8 @@ import { LoadFailed } from './shared/loading';
 import { SupportScreen } from './support/SupportScreen';
 import { UsageScreen } from './usage/UsageScreen';
 import { canOpen, shortName, type Member } from './users/members';
+import { PreferencesModal } from './users/PreferencesModal';
+import { ProfileModal } from './users/ProfileModal';
 import { UsersScreen } from './users/UsersScreen';
 import './dashboard.scss';
 
@@ -77,6 +79,7 @@ function App() {
   const user = session.data?.user;
   const workspace = session.data?.workspace;
   const leave = useChange(signOut);
+  const [dialog, setDialog] = useState<'profile' | 'preferences' | null>(null);
   // Kept here so that it survives a visit to another screen.
   const [settingsDraft, setSettingsDraft] = useState<Settings | null>(null);
 
@@ -215,6 +218,12 @@ function App() {
               </Button>
             }
             items={[
+              { label: 'Profile', onClick: () => setDialog('profile') },
+              {
+                label: 'Preferences',
+                onClick: () => setDialog('preferences'),
+              },
+              { type: 'divider' },
               {
                 label: 'Workspace settings',
                 onClick: () => openScreen('settings'),
@@ -229,6 +238,12 @@ function App() {
         <LoadFailed title="Meridian" failed={[session]} />
       )}
       {user && renderScreen(user)}
+      {user && dialog === 'profile' && (
+        <ProfileModal user={user} onClose={() => setDialog(null)} />
+      )}
+      {user && dialog === 'preferences' && (
+        <PreferencesModal user={user} onClose={() => setDialog(null)} />
+      )}
     </AppShell>
   );
 }

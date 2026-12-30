@@ -203,7 +203,8 @@ export function AboutScreen() {
             </li>
             <li>
               Sign out, and come back as s.nakamura@meridian.example, who can’t
-              open Billing.
+              open Billing until you change what the role Support opens in{' '}
+              <a href={hrefOf('users')}>Users & roles</a>.
             </li>
             <li>
               See the pages nobody wants:{' '}
