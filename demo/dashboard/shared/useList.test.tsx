@@ -149,3 +149,21 @@ test('offers to load the selected rows again when that failed', async () => {
     .element(screen.getByRole('button', { name: /^Reassign/ }))
     .toBeEnabled();
 });
+
+test('goes back to the same search and page', async () => {
+  const screen = await renderDashboard('accounts');
+  const search = screen.getByRole('searchbox', { name: 'Search accounts' });
+  await userEvent.fill(search, 'growth');
+  await expect.element(screen.getByText(/of 14/)).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+  await expect.element(screen.getByText(/^Showing 11/)).toBeVisible();
+
+  await userEvent.click(screen.getByRole('row').nth(1).getByRole('link'));
+  await expect
+    .element(screen.getByRole('button', { name: 'Delete account' }))
+    .toBeVisible();
+  window.history.back();
+
+  await expect.element(search).toHaveValue('growth');
+  await expect.element(screen.getByText(/^Showing 11/)).toBeVisible();
+});

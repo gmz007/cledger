@@ -25,3 +25,10 @@ export const syncOptions: { value: SyncInterval; label: string }[] = [
   { value: 'hour', label: 'Every hour' },
   { value: 'day', label: 'Every day' },
 ];
+
+/** What the button of a service and its dialog are called. */
+export const integrationActions = {
+  Connected: 'Configure',
+  'Sign-in expired': 'Reconnect',
+  'Not connected': 'Connect',
+} as const;

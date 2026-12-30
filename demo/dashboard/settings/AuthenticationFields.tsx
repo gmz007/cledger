@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import {
+  Checkbox,
   DescriptionList,
   Field,
   FileUpload,
   Input,
   Panel,
   Select,
-  Switch,
+  Skeleton,
 } from 'cledger';
 import { uploadCertificate } from '../api/settings';
 import { fieldError, useChange } from '../../shared/useChange';
@@ -27,26 +28,59 @@ export function AuthenticationFields(props: FieldsProps) {
   );
 }
 
+/** The same panels, with a bar in place of every field. */
+export function LoadingAuthentication() {
+  const loadingFields = (count: number) =>
+    Array.from({ length: count }, (_, index) => (
+      <Skeleton key={index} height={69} />
+    ));
+  return (
+    <div className="stack" aria-busy="true">
+      <Panel title="Access">
+        <div className="stack">
+          <Skeleton height={38} />
+          <Skeleton height={38} />
+          <Skeleton height={38} />
+        </div>
+      </Panel>
+      <Panel title="Identity provider" extra="SAML 2.0">
+        <div className="stack">
+          <div className="settings-fields">{loadingFields(2)}</div>
+          {loadingFields(1)}
+          <Skeleton height={56} />
+          <Skeleton height={78} />
+        </div>
+      </Panel>
+      <Panel title="Member directory" extra="SCIM 2.0">
+        <div className="settings-fields">{loadingFields(2)}</div>
+      </Panel>
+      <Panel title="Sessions">
+        <div className="settings-fields">{loadingFields(3)}</div>
+      </Panel>
+    </div>
+  );
+}
+
 function AccessPanel({ draft, onChange, errorOf }: FieldsProps) {
   return (
     <Panel title="Access">
       <div className="stack">
-        <Switch
+        <Checkbox
           checked={draft.singleSignOn}
           onChange={(event) => onChange({ singleSignOn: event.target.checked })}
           help={`All members sign in with ${draft.providerName}. Only administrators can still use a password.`}
           error={errorOf('singleSignOn')}
         >
           Enforce single sign-on
-        </Switch>
-        <Switch
+        </Checkbox>
+        <Checkbox
           checked={draft.twoFactor}
           onChange={(event) => onChange({ twoFactor: event.target.checked })}
           help="Applies to members with the role Administrator."
         >
           Require two-factor for admins
-        </Switch>
-        <Switch
+        </Checkbox>
+        <Checkbox
           checked={draft.personalTokens}
           onChange={(event) =>
             onChange({ personalTokens: event.target.checked })
@@ -54,7 +88,7 @@ function AccessPanel({ draft, onChange, errorOf }: FieldsProps) {
           help="Members can create tokens with their own permissions."
         >
           Allow personal API tokens
-        </Switch>
+        </Checkbox>
       </div>
     </Panel>
   );

@@ -60,7 +60,12 @@ const columns: TableColumn<NumberedEvent>[] = [
   },
   { key: 'actor', title: 'Actor' },
   { key: 'event', title: 'Event', mono: true, width: 176 },
-  { key: 'target', title: 'Target', width: '26%' },
+  {
+    key: 'target',
+    title: 'Target',
+    width: '26%',
+    render: ({ target, reason }) => (reason ? `${target} · ${reason}` : target),
+  },
   {
     key: 'result',
     title: 'Result',
@@ -84,6 +89,7 @@ const exportColumns: ExportColumn<AuditEvent>[] = [
   { title: 'Actor', valueOf: ({ actor }) => actor },
   { title: 'Event', valueOf: ({ event }) => event },
   { title: 'Target', valueOf: ({ target }) => target },
+  { title: 'Reason', valueOf: ({ reason }) => reason },
   { title: 'Result', valueOf: ({ result }) => result },
   { title: 'Source IP', valueOf: ({ address }) => address },
 ];
@@ -93,7 +99,7 @@ export function AuditScreen() {
     Promise.all([getEventSummary(), getAuditRetention()]),
   );
   const [summary, retention] = data ?? [];
-  const list = useList(searchEvents, noFilters, 15);
+  const list = useList('audit', searchEvents, noFilters, 15);
   const [configuring, setConfiguring] = useState(false);
 
   if (error)

@@ -77,7 +77,7 @@ test('disconnects Okta only once nobody has to sign in with it', async () => {
 
   await userEvent.click(screen.getByRole('link', { name: 'Authentication' }));
   await userEvent.click(
-    screen.getByRole('switch', { name: /Enforce single sign-on/ }),
+    screen.getByRole('checkbox', { name: /Enforce single sign-on/ }),
   );
   await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   await expect.element(page.getByText('Settings saved')).toBeVisible();

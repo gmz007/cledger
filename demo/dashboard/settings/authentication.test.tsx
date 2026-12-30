@@ -76,7 +76,7 @@ test('replaces the certificate with one from a file', async () => {
 
 test('enforces single sign-on only with a connected provider', async () => {
   const screen = await renderDashboard('settings/authentication');
-  const enforce = screen.getByRole('switch', { name: /Enforce single/ });
+  const enforce = screen.getByRole('checkbox', { name: /Enforce single/ });
   const save = screen.getByRole('button', { name: 'Save changes' });
 
   await userEvent.click(enforce);

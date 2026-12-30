@@ -26,6 +26,7 @@ import { SessionExpired } from './session/SessionExpired';
 import { SignIn } from './session/SignIn';
 import { sections, type Settings } from './settings/settings';
 import { SettingsScreen } from './settings/SettingsScreen';
+import { useWarnBeforeLeaving } from './shared/useWarnBeforeLeaving';
 import {
   focusLinkAfterChange,
   focusPageIfLost,
@@ -62,10 +63,17 @@ export function Dashboard() {
   const session = useLoad(getSession);
   const user = session.data?.user;
   const workspace = session.data?.workspace;
-  const leave = useChange(signOut);
   const [dialog, setDialog] = useState<'profile' | 'preferences' | null>(null);
-  // Kept here so that it survives a visit to another screen.
+  // Kept here so that it survives a visit to another screen, and a session that
+  // expires if the same person signs in again.
   const [settingsDraft, setSettingsDraft] = useState<Settings | null>(null);
+  const [draftOwner, setDraftOwner] = useState(user?.email);
+  if (user && user.email !== draftOwner) {
+    setDraftOwner(user.email);
+    setSettingsDraft(null);
+  }
+  useWarnBeforeLeaving(settingsDraft !== null);
+  const leave = useChange(signOut, () => setSettingsDraft(null));
 
   const [screenName, recordId, tab] = path.split('/').slice(1);
   const requested = screenName || 'overview';
@@ -76,6 +84,9 @@ export function Dashboard() {
   );
   const isMissingAccount = account === null;
   const screen = isScreen(requested) && !isMissingAccount ? requested : null;
+
+  const section = sections.find(({ id }) => id === recordId)?.id;
+  const isUnknownSection = screen === 'settings' && recordId && !section;
 
   const label = screen ? screens[screen].label : 'Not found';
   const isExpired = requested === 'session-expired';
@@ -117,7 +128,9 @@ export function Dashboard() {
   }
 
   function renderScreen(user: Member) {
-    if (!screen) return <NotFound path={path} />;
+    if (!screen || isUnknownSection) {
+      return <NotFound path={path} isAccount={isMissingAccount} />;
+    }
     if (!canOpen(user, screen)) {
       return <NoAccess screen={screen} user={user} />;
     }
@@ -160,9 +173,7 @@ export function Dashboard() {
       case 'settings':
         return (
           <SettingsScreen
-            section={
-              sections.find(({ id }) => id === recordId)?.id ?? 'general'
-            }
+            section={section ?? 'general'}
             draft={settingsDraft}
             onDraftChange={setSettingsDraft}
           />

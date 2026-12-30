@@ -25,6 +25,7 @@ import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf, formatMoney, formatShortMoney } from '../shared/format';
 import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
+import { UnknownRecord } from '../shared/UnknownRecord';
 import { ListFailed, useList } from '../shared/useList';
 import type { Member } from '../users/members';
 import { BillingRunModal } from './BillingRunModal';
@@ -82,7 +83,7 @@ export function BillingScreen(props: {
     error,
     retry,
   } = useLoad(getBillingSummary);
-  const list = useList(searchInvoices, noFilters);
+  const list = useList('billing', searchInvoices, noFilters);
   const opened = useLoad(
     async () => (invoiceId ? getInvoice(invoiceId) : null),
     [invoiceId],
@@ -122,12 +123,19 @@ export function BillingScreen(props: {
               list={list}
               columns={exportColumns}
             />
-            <Button variant="primary" onClick={() => setIsRunning(true)}>
+            <Button
+              variant="primary"
+              disabled={isLoading}
+              onClick={() => setIsRunning(true)}
+            >
               Run billing
             </Button>
           </>
         }
       />
+      {invoiceId && opened.data === null && (
+        <UnknownRecord name={`Invoice ${invoiceId}`} onClose={onCloseInvoice} />
+      )}
       <LoadingTiles
         isLoading={isLoading}
         items={[
@@ -251,6 +259,7 @@ export function BillingScreen(props: {
       {isRunning && <BillingRunModal onClose={() => setIsRunning(false)} />}
       {openInvoice && (
         <InvoiceDrawer
+          user={user}
           invoice={openInvoice}
           hasAccount={openInvoice.hasAccount}
           onClose={onCloseInvoice}

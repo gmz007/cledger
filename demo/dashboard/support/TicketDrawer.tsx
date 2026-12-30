@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import {
   Banner,
   Button,
+  ConfirmDialog,
   DescriptionList,
   Drawer,
   Field,
@@ -38,6 +39,8 @@ export function TicketDrawer(props: {
   const { user, ticket, accountName, people, onClose } = props;
   const [tab, setTab] = useState<'detail' | 'messages' | 'history'>('detail');
   const [reply, setReply] = useState('');
+  // The status to set once it is clear that the reply can go.
+  const [leaving, setLeaving] = useState<'Snoozed' | 'Closed' | null>(null);
   const replyBox = useRef<HTMLTextAreaElement>(null);
   const toast = useToast();
 
@@ -68,12 +71,17 @@ export function TicketDrawer(props: {
   const buttonFor = (status: Ticket['status']) => ({
     disabled: Boolean(newStatus),
     loading: newStatus === status,
-    onClick: () =>
-      update.run(
-        { ids: [ticket.id], changes: { status } },
-        { onSuccess: onClose },
-      ),
+    onClick: () => {
+      if (status !== 'Open' && reply.trim() !== '') setLeaving(status);
+      else setStatus(status);
+    },
   });
+
+  const setStatus = (status: Ticket['status']) =>
+    update.run(
+      { ids: [ticket.id], changes: { status } },
+      { onSuccess: onClose, onError: () => setLeaving(null) },
+    );
 
   function writeReply() {
     // The box can't take the focus until its tab is shown.
@@ -160,6 +168,21 @@ export function TicketDrawer(props: {
             content: <TicketHistory ticket={ticket} />,
           },
         ]}
+      />
+      <ConfirmDialog
+        open={leaving !== null}
+        onClose={() => setLeaving(null)}
+        onConfirm={() => leaving && setStatus(leaving)}
+        confirmLoading={update.isSaving}
+        title="Discard your reply?"
+        description={`${ticket.id} · ${ticket.subject}`}
+        warning={{
+          title: 'Your reply wasn’t sent',
+          description: 'It will be lost. Cancel to send it first.',
+        }}
+        confirmLabel={
+          leaving === 'Snoozed' ? 'Discard and snooze' : 'Discard and close'
+        }
       />
     </Drawer>
   );

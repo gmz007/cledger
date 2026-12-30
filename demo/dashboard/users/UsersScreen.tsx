@@ -47,7 +47,7 @@ export function UsersScreen({ user }: { user: Member }) {
     Promise.all([countMembers(), getRoles()]),
   );
   const [counts, roles] = data ?? [];
-  const list = useList(searchMembers, noFilters);
+  const list = useList('users', searchMembers, noFilters);
   const [inviting, setInviting] = useState(false);
   const [managingRoles, setManagingRoles] = useState(false);
   const toast = useToast();

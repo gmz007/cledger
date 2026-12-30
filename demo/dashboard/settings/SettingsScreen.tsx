@@ -21,6 +21,7 @@ import { fieldErrors, useChange } from '../../shared/useChange';
 import { IntegrationsSection } from '../integrations/IntegrationsSection';
 import { hrefOf, openScreen } from '../screens';
 import { LoadFailed } from '../shared/loading';
+import { LoadingAuthentication } from './AuthenticationFields';
 import { DangerZonePanel } from './DangerZonePanel';
 import {
   findErrors,
@@ -64,6 +65,8 @@ export function SettingsScreen(props: DraftProps) {
       >
         {settings ? (
           <SettingsSection {...props} saved={settings} />
+        ) : section === 'authentication' ? (
+          <LoadingAuthentication />
         ) : (
           <Panel title={sections.find(({ id }) => id === section)?.label}>
             <div className="settings-fields" aria-busy="true">

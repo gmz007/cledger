@@ -61,7 +61,7 @@ export function UsageScreen({ user }: { user: Member }) {
     Promise.all([getUsageSummary(), getDailyCalls()]),
   );
   const [summary = noSummary, days = []] = data ?? [];
-  const list = useList(searchUsage, noFilters);
+  const list = useList('usage', searchUsage, noFilters);
 
   const columns: TableColumn<Account>[] = [
     {

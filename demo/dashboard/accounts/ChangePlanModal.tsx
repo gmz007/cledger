@@ -11,6 +11,7 @@ import {
 import { today } from '../shared/dates';
 import { countOf, formatMoney } from '../shared/format';
 import {
+  canMoveTo,
   planOptions,
   totalRevenue,
   totalSeats,
@@ -43,6 +44,8 @@ export function ChangePlanModal(props: {
   const [error, setError] = useState('');
   const planSelect = useRef<HTMLButtonElement>(null);
   const [start, setStart] = useState<Start>('next-cycle');
+  const [startsOn, setStartsOn] = useState<string | null>(startDates[start]);
+  const [reason, setReason] = useState('');
   const seats = totalSeats(accounts);
   const change = useAccountChange();
 
@@ -70,7 +73,7 @@ export function ChangePlanModal(props: {
         id="change-plan"
         onSubmit={(event) => {
           event.preventDefault();
-          if (accounts.every((account) => account.plan === plan)) {
+          if (!accounts.some((account) => canMoveTo(account, plan))) {
             setError(
               accounts.length === 1
                 ? `${accounts[0]!.name} is already on ${plan}. Choose another plan.`
@@ -79,11 +82,15 @@ export function ChangePlanModal(props: {
             planSelect.current?.focus();
             return;
           }
+          // The form isn't sent without a date.
+          if (!startsOn) return;
           change.run(
             {
               type: 'change-plan',
               accountIds: accounts.map(({ id }) => id),
               plan,
+              startsOn,
+              reason: reason.trim() || undefined,
             },
             { onSuccess: onClose },
           );
@@ -109,21 +116,32 @@ export function ChangePlanModal(props: {
             label="Effective from"
             help="Prorated charges appear on the following invoice."
           >
-            <Select options={startOptions} value={start} onChange={setStart} />
+            <Select
+              options={startOptions}
+              value={start}
+              onChange={(next) => {
+                setStart(next);
+                setStartsOn(startDates[next]);
+              }}
+            />
           </Field>
           <Field label="Date">
             <DatePicker
-              // Starts again from the date of the chosen option.
-              key={start}
               required
               min={startDates.now}
-              defaultValue={startDates[start]}
+              value={startsOn}
+              onChange={setStartsOn}
               disabled={start !== 'custom'}
             />
           </Field>
         </div>
         <Field label="Reason (internal)">
-          <Textarea rows={2} placeholder="Optional note for the audit log" />
+          <Textarea
+            rows={2}
+            placeholder="Optional note for the audit log"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
         </Field>
         <Banner
           status="info"

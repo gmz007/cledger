@@ -1,4 +1,4 @@
-import { Button, ErrorState, Panel, ProgressBar } from 'cledger';
+import { Button, ErrorState, Panel, ProgressBar, Skeleton } from 'cledger';
 import {
   getApiKeys,
   getIntegrations,
@@ -75,7 +75,7 @@ function RateLimitPanel({ rateLimit }: { rateLimit?: RateLimit }) {
       ) : (
         <div className="rate-limit" aria-busy="true">
           <LoadingLine width={200} />
-          <LoadingLine width={320} />
+          <Skeleton width={320} height={16} />
           <LoadingLine width={260} />
         </div>
       )}

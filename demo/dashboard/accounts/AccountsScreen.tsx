@@ -84,7 +84,7 @@ export function AccountsScreen({ user }: { user: Member }) {
     Promise.all([getAccountSummary(), getMembers()]),
   );
   const [summary = noSummary, members = []] = data ?? [];
-  const list = useList(searchAccounts, noFilters);
+  const list = useList('accounts', searchAccounts, noFilters);
   const selection = useSelectedRows(searchAccounts, list.appliedFilters);
   const selected = selection.rows;
   const change = useAccountChange();

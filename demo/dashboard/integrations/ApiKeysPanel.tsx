@@ -42,37 +42,39 @@ export function ApiKeysPanel(props: { apiKeys: ApiKey[]; loading: boolean }) {
     {
       key: 'name',
       title: 'Name',
-      width: '26%',
-      detail: ({ createdBy, created }) =>
-        `${createdBy} · ${formatDate(created)}`,
-    },
-    {
-      key: 'prefix',
-      title: 'Key',
-      mono: true,
-      width: 120,
-      render: ({ prefix }) => `${prefix}…`,
+      detail: ({ prefix, createdBy }) => `${prefix}… · ${createdBy}`,
     },
     {
       key: 'scopes',
       title: 'Permissions',
       mono: true,
-      // The first one and, below it, the others.
-      render: ({ scopes }) => scopes[0],
-      detail: ({ scopes }) => scopes.slice(1).join(', '),
+      width: 148,
+      render: ({ scopes }) => (
+        <div className="cell-lines">
+          {scopes.map((scope) => (
+            <div key={scope}>{scope}</div>
+          ))}
+        </div>
+      ),
     },
-    { key: 'lastUsed', title: 'Last used', width: 124 },
+    { key: 'lastUsed', title: 'Last used', mono: true, width: 124 },
+    {
+      key: 'validUntil',
+      title: 'Valid until',
+      mono: true,
+      width: 124,
+      render: ({ revoked, expires }) => {
+        const end = revoked ?? expires;
+        return end ? formatDate(end) : 'No end date';
+      },
+    },
     {
       key: 'status',
       title: 'Status',
-      width: 132,
+      width: 120,
       render: (key) => {
         const status = statusOfKey(key);
         return <Badge status={keyStatusColors[status]}>{status}</Badge>;
-      },
-      detail: ({ revoked, expires }) => {
-        const end = revoked ?? expires;
-        return end && formatDate(end);
       },
     },
     {

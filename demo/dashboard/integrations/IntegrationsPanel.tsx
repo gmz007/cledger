@@ -11,13 +11,11 @@ import {
 import { disconnectIntegration } from '../api/integrations';
 import { useChange } from '../../shared/useChange';
 import { IntegrationModal } from './IntegrationModal';
-import { integrationStatusColors, type Integration } from './integrations';
-
-const actionNames = {
-  Connected: 'Configure',
-  'Sign-in expired': 'Reconnect',
-  'Not connected': 'Connect',
-};
+import {
+  integrationActions,
+  integrationStatusColors,
+  type Integration,
+} from './integrations';
 
 export function IntegrationsPanel(props: {
   integrations: Integration[];
@@ -42,7 +40,7 @@ export function IntegrationsPanel(props: {
       detail: ({ purpose }) => purpose,
       detailMono: false,
     },
-    { key: 'lastSync', title: 'Last sync', width: 124 },
+    { key: 'lastSync', title: 'Last sync', mono: true, width: 124 },
     {
       key: 'status',
       title: 'Status',
@@ -58,10 +56,10 @@ export function IntegrationsPanel(props: {
       width: 124,
       render: (integration) => (
         <Button
-          aria-label={`${actionNames[integration.status]} ${integration.name}`}
+          aria-label={`${integrationActions[integration.status]} ${integration.name}`}
           onClick={() => setDialog({ kind: 'setup', integration })}
         >
-          {actionNames[integration.status]}
+          {integrationActions[integration.status]}
         </Button>
       ),
     },

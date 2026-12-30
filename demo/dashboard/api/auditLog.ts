@@ -58,9 +58,9 @@ export async function saveAuditRetention(months: number): Promise<void> {
 }
 
 function matches(entry: AuditEvent, filters: EventFilters) {
-  const { time, actor, event, target, result } = entry;
+  const { time, actor, event, target, reason = '', result } = entry;
   return (
-    hasText(filters.query, [actor, event, eventNames[event], target]) &&
+    hasText(filters.query, [actor, event, eventNames[event], target, reason]) &&
     (filters.area === 'all' || event.startsWith(`${filters.area}.`)) &&
     (filters.actor === 'all' || filters.actor === actor) &&
     (filters.result === 'all' || filters.result === result) &&

@@ -1,5 +1,6 @@
 import { simulateLoad, simulateSave } from '../../shared/connection';
 import {
+  canMoveTo,
   isPaying,
   totalSeats,
   yearlyRevenue,
@@ -122,9 +123,7 @@ export async function changeAccounts(
   const { type, accountIds } = accountChange;
   const before = db.accounts.filter(
     (account) =>
-      accountIds.includes(account.id) &&
-      // Suspending one again would lose the status it goes back to.
-      (type !== 'suspend' || isPaying(account)),
+      accountIds.includes(account.id) && isChanged(account, accountChange),
   );
   const accounts = before.map((account) => ({
     ...account,
@@ -132,7 +131,11 @@ export async function changeAccounts(
   }));
   replaceAccounts(accounts);
   for (const { id, name } of accounts) {
-    logEvent(events[type], name, { accountId: id });
+    logEvent(events[type], name, {
+      accountId: id,
+      reason:
+        accountChange.type === 'change-plan' ? accountChange.reason : undefined,
+    });
   }
   const previous = before.map((account) => ({
     id: account.id,
@@ -193,6 +196,19 @@ const events: Record<AccountChange['type'], EventCode> = {
   'change-plan': 'account.change_plan',
 };
 
+/** Whether a change does something to an account that is chosen for it. */
+function isChanged(account: Account, change: AccountChange) {
+  switch (change.type) {
+    case 'suspend':
+      // Suspending one again would lose the status it goes back to.
+      return isPaying(account);
+    case 'change-plan':
+      return canMoveTo(account, change.plan);
+    default:
+      return true;
+  }
+}
+
 /** The fields that a change gives an account. */
 function newFields(account: Account, change: AccountChange): Partial<Account> {
   switch (change.type) {
@@ -205,7 +221,10 @@ function newFields(account: Account, change: AccountChange): Partial<Account> {
     case 'reassign':
       return { owner: change.owner };
     case 'change-plan':
-      return { plan: change.plan };
+      // Going back to the plan it has calls off a later move at once.
+      return change.startsOn > today && change.plan !== account.plan
+        ? { nextPlan: { plan: change.plan, startsOn: change.startsOn } }
+        : { plan: change.plan, nextPlan: undefined };
   }
 }
 
@@ -218,5 +237,8 @@ function replaceAccounts(changed: Account[]) {
 /** Only the fields that change, so that undo keeps any later changes. */
 const pick = (account: Account, fields: Partial<Account>): Partial<Account> =>
   Object.fromEntries(
-    Object.entries(account).filter(([field]) => field in fields),
+    Object.keys(fields).map((field) => [
+      field,
+      account[field as keyof Account],
+    ]),
   );
