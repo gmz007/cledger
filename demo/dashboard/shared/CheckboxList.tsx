@@ -21,6 +21,7 @@ export function CheckboxList<Value extends string>(props: {
         <Checkbox
           key={value}
           checked={values.includes(value)}
+          aria-invalid={error ? true : undefined}
           onChange={(event) =>
             onChange(
               event.target.checked

@@ -30,7 +30,7 @@ export function CheckboxPage() {
           <Example
             layout="stack"
             title="States"
-            description="Off, on and disabled."
+            description="Off, on, disabled, and with help text."
             code={statesCode}
           >
             <States />
@@ -91,6 +91,12 @@ export function CheckboxPage() {
               type: 'boolean',
               defaultValue: 'false',
               description: 'Blocks changes and greys it out.',
+            },
+            {
+              name: 'help',
+              type: 'ReactNode',
+              description:
+                'What the option changes, under the label. An error takes its place.',
             },
             {
               name: 'error',

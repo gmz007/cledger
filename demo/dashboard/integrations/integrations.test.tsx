@@ -20,6 +20,7 @@ test('creates a key and shows its secret once', async () => {
   await expect
     .element(dialog.getByText('Choose at least one permission.'))
     .toBeVisible();
+  await expect.element(name).toHaveFocus();
   await expectAccessible(document.body);
 
   await userEvent.click(dialog.getByRole('checkbox', { name: 'usage:read' }));
@@ -28,6 +29,7 @@ test('creates a key and shows its secret once', async () => {
   await expect
     .element(dialog.getByText('Another key has this name.'))
     .toBeVisible();
+  await expect.element(name).toHaveFocus();
 
   await userEvent.fill(name, 'Night report');
   await userEvent.click(create);
@@ -36,6 +38,9 @@ test('creates a key and shows its secret once', async () => {
     .element(secret.getByRole('textbox', { name: 'Key' }))
     .toHaveValue(expect.stringMatching(/^mrd_[0-9a-f]{32}$/));
 
+  // A stray click must not lose it.
+  await userEvent.click(document.body, { position: { x: 5, y: 5 } });
+  await expect.element(secret).toBeVisible();
   await userEvent.click(secret.getByRole('button', { name: 'Done' }));
   await expect
     .element(screen.getByRole('row', { name: /Night report/ }))

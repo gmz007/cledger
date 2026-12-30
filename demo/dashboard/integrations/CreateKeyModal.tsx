@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Field, Input, Modal, Select } from 'cledger';
+import { Button, Field, Input, Modal, Select, useErrorFocus } from 'cledger';
 import { createApiKey } from '../api/integrations';
 import { fieldError, useChange } from '../../shared/useChange';
 import { formatDate } from '../shared/dates';
@@ -22,6 +22,7 @@ export function CreateKeyModal(props: {
   const [chosen, setChosen] = useState<Scope[]>([]);
   const [lifetime, setLifetime] = useState('90');
   const [showErrors, setShowErrors] = useState(false);
+  const { formRef, focusFirstError } = useErrorFocus();
   const create = useChange(createApiKey);
 
   const expires = expiryAfter(lifetime);
@@ -50,16 +51,18 @@ export function CreateKeyModal(props: {
       }
     >
       <form
+        ref={formRef}
         id="create-key"
         onSubmit={(event) => {
           event.preventDefault();
           if (nameError || scopesError) {
             setShowErrors(true);
+            focusFirstError();
             return;
           }
           create.run(
             { name: name.trim(), scopes: chosen, expires },
-            { onSuccess: onCreated },
+            { onSuccess: onCreated, onError: focusFirstError },
           );
         }}
       >

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Button, Field, Input, Modal, Select, Table } from 'cledger';
@@ -108,6 +108,25 @@ test('closes on a click outside', async () => {
   });
 
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('stays open on a click outside when the app asks for it', async () => {
+  const onClose = vi.fn();
+  const screen = await render(
+    <Modal open onClose={onClose} closeOnOutsideClick={false} title="New key">
+      This key is shown only now.
+    </Modal>,
+  );
+  await expect.element(screen.getByRole('dialog')).toBeVisible();
+
+  await userEvent.click(document.body, {
+    position: { x: 5, y: 5 },
+    force: true,
+  });
+  expect(onClose).not.toHaveBeenCalled();
+
+  await userEvent.keyboard('{Escape}');
+  expect(onClose).toHaveBeenCalledOnce();
 });
 
 test('a click outside does not discard what has been filled in', async () => {

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -23,7 +24,10 @@ export type { TableSort };
 
 interface ColumnBase<Row> {
   title: string;
-  /** Leaves the title to screen readers, for a column of buttons. */
+  /**
+   * Leaves the title to screen readers, for a column of buttons. A row without
+   * any stays blank there.
+   */
   hideTitle?: boolean;
   /**
    * Makes the value a link to this address, such as the page of the record.
@@ -34,6 +38,8 @@ interface ColumnBase<Row> {
   onClick?: (row: Row) => void;
   /** A second, smaller line under the value, such as a record ID. */
   detail?: (row: Row) => ReactNode;
+  /** Set it to false for a second line of words. True by default. */
+  detailMono?: boolean;
   /** Orders two rows, and makes the column sortable. For rows that are all loaded. */
   compare?: (a: Row, b: Row) => number;
   /** Makes the column sortable by the server. See `onSortChange`. */
@@ -79,6 +85,11 @@ export interface TableProps<Row> {
   empty?: ReactNode;
   /** Shows grey bars in place of the rows. */
   loading?: boolean;
+  /**
+   * How many rows of bars to show while the number of records isn't known. By
+   * default a full page, or 7 without pages.
+   */
+  loadingRows?: number;
   /** How many rows to show at a time. Adds the pagination. */
   pageSize?: number;
   /**
@@ -121,6 +132,7 @@ export function Table<Row>({
   maxHeight,
   empty = 'No records',
   loading,
+  loadingRows,
   pageSize,
   page,
   onPageChange,
@@ -134,6 +146,7 @@ export function Table<Row>({
   const [ownSort, setOwnSort] = useState<TableSort | null>(null);
   const [ownPage, setOwnPage] = useState(1);
   const [lastTotal, setLastTotal] = useState(total);
+  const id = useId();
   const scroller = useRef<HTMLDivElement>(null);
   const scrolls = useScrolls(scroller);
   const lastToggledKey = useRef<string | null>(null);
@@ -288,7 +301,7 @@ export function Table<Row>({
           <tbody>
             {waiting && (
               <LoadingRows
-                count={rowsOnPage || pageSize || 7}
+                count={rowsOnPage || loadingRows || pageSize || 7}
                 columns={columns}
                 selectable={selectedKeys !== undefined}
               />
@@ -296,6 +309,8 @@ export function Table<Row>({
             {!waiting &&
               rows.map((row, index) => {
                 const key = keys[index]!;
+                const checkboxId = `${id}-checkbox-${index}`;
+                const nameId = `${id}-name-${index}`;
                 return (
                   <tr
                     key={key}
@@ -304,15 +319,19 @@ export function Table<Row>({
                     {selectedKeys && (
                       <td className={styles.selection}>
                         <Checkbox
-                          aria-label={`Select row ${key}`}
+                          id={checkboxId}
+                          // Named after what the first column shows.
+                          aria-label="Select row"
+                          aria-labelledby={`${checkboxId} ${nameId}`}
                           checked={selected.has(key)}
                           onChange={(event) => toggleRow(key, event)}
                         />
                       </td>
                     )}
-                    {columns.map((column) => (
+                    {columns.map((column, position) => (
                       <BodyCell
                         key={column.key}
+                        valueId={position === 0 ? nameId : undefined}
                         row={row}
                         column={column}
                         onNavigate={onNavigate}
@@ -388,10 +407,12 @@ function HeaderCell(props: {
 }
 
 function BodyCell<Row>({
+  valueId,
   row,
   column,
   onNavigate,
 }: {
+  valueId?: string;
   row: Row;
   column: TableColumn<Row>;
   onNavigate?: (href: string) => void;
@@ -404,10 +425,11 @@ function BodyCell<Row>({
   return (
     <td>
       <div
+        id={valueId}
         className={classNames(styles.value, column.mono && styles.mono)}
         onMouseEnter={showFullText}
       >
-        {empty && <span className={styles.none}>—</span>}
+        {empty && !column.hideTitle && <span className={styles.none}>—</span>}
         {!empty && (
           <CellValue row={row} column={column} onNavigate={onNavigate}>
             {value}
@@ -415,7 +437,13 @@ function BodyCell<Row>({
         )}
       </div>
       {column.detail && (
-        <div className={styles.detail} onMouseEnter={showFullText}>
+        <div
+          className={classNames(
+            styles.detail,
+            column.detailMono !== false && styles.mono,
+          )}
+          onMouseEnter={showFullText}
+        >
           {column.detail(row)}
         </div>
       )}

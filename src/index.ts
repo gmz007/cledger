@@ -54,6 +54,7 @@ export { ErrorState } from './components/ErrorState/ErrorState.js';
 export type { ErrorStateProps } from './components/ErrorState/ErrorState.js';
 export { Field } from './components/Field/Field.js';
 export type { FieldProps } from './components/Field/Field.js';
+export { useErrorFocus } from './components/Field/useErrorFocus.js';
 export { FileUpload } from './components/FileUpload/FileUpload.js';
 export type {
   FileUploadProps,

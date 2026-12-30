@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Button, Field, Input, Modal, Select, useToast } from 'cledger';
+import {
+  Button,
+  Field,
+  Input,
+  Modal,
+  Select,
+  useErrorFocus,
+  useToast,
+} from 'cledger';
 import { setUpIntegration } from '../api/integrations';
 import { useChange } from '../../shared/useChange';
 import { syncOptions, type Integration } from './integrations';
@@ -15,6 +23,7 @@ export function IntegrationModal(props: {
   const [address, setAddress] = useState(integration.address);
   const [syncEvery, setSyncEvery] = useState(integration.syncEvery);
   const [showErrors, setShowErrors] = useState(false);
+  const { formRef, focusFirstError } = useErrorFocus();
   const isConnected = status === 'Connected';
 
   const toast = useToast();
@@ -55,11 +64,13 @@ export function IntegrationModal(props: {
       }
     >
       <form
+        ref={formRef}
         id="set-up-integration"
         onSubmit={(event) => {
           event.preventDefault();
           if (addressError) {
             setShowErrors(true);
+            focusFirstError();
             return;
           }
           setUp.run(

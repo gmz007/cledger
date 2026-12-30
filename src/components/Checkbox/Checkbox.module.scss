@@ -36,6 +36,14 @@
   }
 }
 
+.help {
+  // In line with the label, and as close to it as in Switch.
+  margin-top: -2px;
+  margin-left: 21px;
+  color: var(--cl-muted);
+  @include note-text;
+}
+
 .checkbox {
   appearance: none;
   box-sizing: border-box;

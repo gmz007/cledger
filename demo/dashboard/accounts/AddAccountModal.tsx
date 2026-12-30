@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { Button, Field, Input, Modal, Select, useToast } from 'cledger';
+import {
+  Button,
+  Field,
+  Input,
+  Modal,
+  Select,
+  useErrorFocus,
+  useToast,
+} from 'cledger';
 import { addAccount } from '../api/accounts';
 import { useChange } from '../../shared/useChange';
 import { formatMoney } from '../shared/format';
@@ -20,6 +28,7 @@ export function AddAccountModal(props: {
   const [owner, setOwner] = useState(defaultOwner);
   const [plan, setPlan] = useState<Plan>('Standard');
   const [showErrors, setShowErrors] = useState(false);
+  const { formRef, focusFirstError } = useErrorFocus();
 
   const toast = useToast();
   const add = useChange(addAccount, (account) =>
@@ -51,11 +60,13 @@ export function AddAccountModal(props: {
       }
     >
       <form
+        ref={formRef}
         id="add-account"
         onSubmit={(event) => {
           event.preventDefault();
           if (nameError || seatsError) {
             setShowErrors(true);
+            focusFirstError();
             return;
           }
           add.run(

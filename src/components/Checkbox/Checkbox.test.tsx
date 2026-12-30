@@ -168,3 +168,25 @@ test('shows an error and has it read out with the checkbox', async () => {
   expect(label.getBoundingClientRect().top).toBe(top);
   await expectAccessible(screen.container);
 });
+
+test('shows its help text, and an error in place of it', async () => {
+  const checkbox = (error?: string) => (
+    <Checkbox help="Applies to administrators." error={error}>
+      Require two-factor
+    </Checkbox>
+  );
+  const screen = await render(checkbox());
+  const control = screen.getByRole('checkbox', { name: 'Require two-factor' });
+  await expect
+    .element(control)
+    .toHaveAccessibleDescription('Applies to administrators.');
+  await expectAccessible(screen.container);
+
+  await screen.rerender(checkbox('Connect a provider first.'));
+  await expect
+    .element(control)
+    .toHaveAccessibleDescription('Connect a provider first.');
+  await expect
+    .element(screen.getByText('Applies to administrators.'))
+    .not.toBeInTheDocument();
+});

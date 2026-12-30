@@ -120,6 +120,7 @@ export function ApiKeysPanel(props: { apiKeys: ApiKey[]; loading: boolean }) {
         columns={columns}
         data={apiKeys}
         loading={loading}
+        loadingRows={5}
         rowKey={({ prefix }) => prefix}
         empty="No keys yet. Keys that can use the API appear here."
       />

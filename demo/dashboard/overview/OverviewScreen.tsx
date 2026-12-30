@@ -202,6 +202,7 @@ export function OverviewScreen({ user }: { user: Member }) {
           columns={renewalColumns}
           data={renewals}
           loading={isLoading}
+          loadingRows={4}
           rowKey={({ id }) => id}
           empty="No renewals at risk. Accounts whose renewal is due appear here."
         />
@@ -221,6 +222,7 @@ export function OverviewScreen({ user }: { user: Member }) {
           columns={topAccountColumns}
           data={topAccounts}
           loading={isLoading}
+          loadingRows={5}
           rowKey={({ id }) => id}
         />
       </Panel>

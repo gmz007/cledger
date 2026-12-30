@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Banner, Button, Field, Input, useToast } from 'cledger';
+import { Banner, Button, Field, Input, useErrorFocus, useToast } from 'cledger';
 import { resetPassword, signIn } from '../api/session';
 import { fieldErrors, useChange } from '../../shared/useChange';
 import { openScreen } from '../screens';
@@ -12,6 +12,7 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
   const [password, setPassword] = useState('');
   const [usesPassword, setUsesPassword] = useState(false);
   const toast = useToast();
+  const { formRef, focusFirstError } = useErrorFocus();
 
   const enter = useChange(async () => {
     const { startScreen } = await signIn(
@@ -41,10 +42,11 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
   return (
     <main className="session" tabIndex={-1}>
       <form
+        ref={formRef}
         className="sign-in"
         onSubmit={(event) => {
           event.preventDefault();
-          enter.run();
+          enter.run(undefined, { onError: focusFirstError });
         }}
       >
         <div>
@@ -92,7 +94,7 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
             <Button
               variant="text"
               loading={reset.isSaving}
-              onClick={() => reset.run(email)}
+              onClick={() => reset.run(email, { onError: focusFirstError })}
             >
               Forgot password?
             </Button>

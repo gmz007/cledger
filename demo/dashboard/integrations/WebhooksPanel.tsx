@@ -109,6 +109,7 @@ export function WebhooksPanel(props: {
         columns={columns}
         data={webhooks}
         loading={loading}
+        loadingRows={2}
         rowKey={({ id }) => id}
         empty="No webhooks yet. Addresses that are told about events appear here."
       />

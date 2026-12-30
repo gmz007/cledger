@@ -87,9 +87,11 @@ test('Shift+click selects a range in the order shown', async () => {
   // Ascending by seats: ACC-3, ACC-1, ACC-4, ACC-2.
   await screen.getByRole('button', { name: 'Seats' }).click();
 
-  await screen.getByRole('checkbox', { name: 'Select row ACC-3' }).click();
   await screen
-    .getByRole('checkbox', { name: 'Select row ACC-4' })
+    .getByRole('checkbox', { name: 'Select row Corbel Retail' })
+    .click();
+  await screen
+    .getByRole('checkbox', { name: 'Select row Vantage Municipal' })
     .click({ modifiers: ['Shift'] });
 
   await expect
@@ -469,7 +471,7 @@ test('offers actions for the selected rows', async () => {
   await expect.element(suspend).toBeDisabled();
 
   await userEvent.click(
-    screen.getByRole('checkbox', { name: 'Select row ACC-2' }),
+    screen.getByRole('checkbox', { name: 'Select row Ardent Health' }),
   );
   await expect.element(screen.getByText('1 selected')).toBeVisible();
   await userEvent.click(suspend);
@@ -811,4 +813,84 @@ test('shows the order that the app sets', async () => {
 
   await screen.rerender(table('ascending'));
   await expect.element(cells).toMatchTextContent(/Corbel.*Vantage.*Ardent/);
+});
+
+test('names the checkbox of a row after its first column', async () => {
+  const screen = await render(<SelectableTable />);
+
+  await expect
+    .element(
+      screen.getByRole('checkbox', {
+        name: 'Select row Halliwell Freight',
+        exact: true,
+      }),
+    )
+    .toBeVisible();
+});
+
+test('leaves an empty value blank in a column without a title', async () => {
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={[
+        { key: 'name', title: 'Account' },
+        {
+          key: 'actions',
+          title: 'Actions',
+          hideTitle: true,
+          render: () => false,
+        },
+      ]}
+      data={accounts.slice(0, 1)}
+      rowKey={rowKey}
+    />,
+  );
+
+  await expect
+    .element(screen.getByRole('row', { name: /Halliwell/ }))
+    .toHaveTextContent('Halliwell Freight');
+});
+
+test('shows a second line of words in the font for words', async () => {
+  const table = (detailMono?: boolean) => (
+    <Table
+      label="Accounts"
+      columns={[
+        {
+          key: 'name',
+          title: 'Account',
+          detail: () => 'Second line',
+          detailMono,
+        },
+      ]}
+      data={accounts.slice(0, 1)}
+      rowKey={rowKey}
+    />
+  );
+  const screen = await render(table());
+  const fontOf = () =>
+    getComputedStyle(screen.getByText('Second line').element()).fontFamily;
+  expect(fontOf()).toContain('Mono');
+
+  await screen.rerender(table(false));
+  expect(fontOf()).not.toContain('Mono');
+});
+
+test('loads as many rows as the app expects', async () => {
+  const table = (loading: boolean) => (
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={loading ? [] : accounts}
+      rowKey={rowKey}
+      loading={loading}
+      loadingRows={accounts.length}
+    />
+  );
+  const screen = await render(table(true));
+  const height = screen.container.clientHeight;
+
+  await screen.rerender(table(false));
+  await expect.element(screen.getByText('Halliwell Freight')).toBeVisible();
+  expect(screen.container.clientHeight).toBe(height);
 });

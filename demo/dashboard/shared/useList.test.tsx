@@ -47,13 +47,13 @@ test('changes selected rows of several pages at once', async () => {
   const [first] = db.accounts;
   const eleventh = db.accounts[10]!;
   await userEvent.click(
-    screen.getByRole('checkbox', { name: `Select row ${first!.id}` }),
+    screen.getByRole('checkbox', { name: `Select row ${first!.name}` }),
   );
   await userEvent.click(
     screen.getByRole('button', { name: 'Page 2', exact: true }),
   );
   await userEvent.click(
-    screen.getByRole('checkbox', { name: `Select row ${eleventh.id}` }),
+    screen.getByRole('checkbox', { name: `Select row ${eleventh.name}` }),
   );
   await expect.element(screen.getByText('2 selected')).toBeVisible();
 
@@ -133,7 +133,7 @@ test('searches once typing pauses', async () => {
 test('offers to load the selected rows again when that failed', async () => {
   const screen = await renderDashboard('accounts');
   const checkbox = screen.getByRole('checkbox', {
-    name: `Select row ${db.accounts[0]!.id}`,
+    name: `Select row ${db.accounts[0]!.name}`,
   });
   await expect.element(checkbox).toBeVisible();
   setConnection('failing');
