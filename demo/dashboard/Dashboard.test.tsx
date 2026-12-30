@@ -12,6 +12,7 @@ import { initialEvents } from './audit/sampleEvents';
 import { initialInvoices } from './billing/sampleInvoices';
 import { initialTickets } from './support/sampleTickets';
 import { db, withScreens } from './data';
+import { today } from './shared/dates';
 import {
   changeAccounts,
   nextAccountId,
@@ -54,7 +55,7 @@ test.each([
   ['users', 'Users & roles'],
   ['audit', 'Audit log'],
   ['about', 'About Meridian'],
-  ['accounts/ACC-9911', 'That page doesn’t exist'],
+  ['accounts/ACC-9911', 'That account doesn’t exist'],
   ['session-expired', 'Your session expired'],
 ])('shows /%s', async (path, title) => {
   const screen = await renderDashboard(path);
@@ -146,11 +147,65 @@ test('changes the plan of an account only to another one', async () => {
 
   await userEvent.click(plan);
   await userEvent.click(page.getByRole('option', { selected: false }).first());
+  await userEvent.click(
+    dialog.getByRole('combobox', { name: 'Effective from' }),
+  );
+  await userEvent.click(page.getByRole('option', { name: 'Immediately' }));
   await userEvent.click(change);
   await expect.element(dialog).not.toBeInTheDocument();
   await expect
     .element(page.getByText(/^Waypoint Insurance moved to/))
     .toBeVisible();
+});
+
+test('moves an account to a plan on the chosen day, and keeps the reason', async () => {
+  const screen = await renderDashboard('accounts/ACC-3102');
+  const openDialog = () =>
+    userEvent.click(screen.getByRole('button', { name: 'Change plan' }));
+  const dialog = page.getByRole('dialog', { name: 'Change plan' });
+  const choose = async (field: string, option: string) => {
+    await userEvent.click(dialog.getByRole('combobox', { name: field }));
+    await userEvent.click(page.getByRole('option', { name: option }));
+  };
+  const save = () =>
+    userEvent.click(dialog.getByRole('button', { name: 'Change plan' }));
+
+  await openDialog();
+  await choose('New plan', 'Enterprise');
+  await choose('Effective from', 'Custom date');
+  await userEvent.fill(
+    dialog.getByRole('textbox', { name: /Reason/ }),
+    'Agreed on the phone',
+  );
+  await save();
+  await expect
+    .element(screen.getByText('Growth, Enterprise from 01 Nov 2026'))
+    .toBeVisible();
+  await userEvent.click(screen.getByRole('tab', { name: /^Activity/ }));
+  await expect.element(screen.getByText('Agreed on the phone')).toBeVisible();
+
+  // The plan it has now calls the move off.
+  await openDialog();
+  await save();
+  await expect
+    .element(page.getByText('Vandermere Retail will stay on Growth'))
+    .toBeVisible();
+  await userEvent.click(page.getByRole('button', { name: 'Undo' }).first());
+  await expect
+    .element(screen.getByText('Growth, Enterprise from 01 Nov 2026'))
+    .toBeVisible();
+});
+
+test('changes and counts only the accounts on another plan', async () => {
+  const onGrowth = db.accounts.filter(({ plan }) => plan === 'Growth');
+  const other = db.accounts.find(({ plan }) => plan === 'Standard')!;
+  const { accounts } = await changeAccounts({
+    type: 'change-plan',
+    plan: 'Growth',
+    startsOn: today,
+    accountIds: [onGrowth[0]!.id, onGrowth[1]!.id, other.id],
+  });
+  expect(accounts.map(({ id }) => id)).toEqual([other.id]);
 });
 
 test('focuses the page when the row that was used is gone', async () => {
@@ -318,6 +373,76 @@ test('answers a ticket and closes it', async () => {
   await expectAccessible(screen.container);
 });
 
+test('asks before a ticket closes with a reply that was not sent', async () => {
+  const screen = await renderDashboard('support');
+  await userEvent.click(screen.getByRole('button', { name: /^SAML/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'Reply' }));
+  await userEvent.keyboard('Half a reply');
+  const close = screen.getByRole('button', { name: 'Close ticket' });
+  const question = page.getByRole('alertdialog', {
+    name: 'Discard your reply?',
+  });
+
+  await userEvent.click(close);
+  await userEvent.click(question.getByRole('button', { name: 'Cancel' }));
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Reply' }))
+    .toHaveValue('Half a reply');
+
+  await userEvent.click(close);
+  await expectAccessible(question.element());
+  await userEvent.click(
+    question.getByRole('button', { name: 'Discard and close' }),
+  );
+  await expect
+    .element(screen.getByRole('button', { name: /^SAML/ }))
+    .not.toBeInTheDocument();
+});
+
+test('says that a record or a page doesn’t exist', async () => {
+  const screen = await renderDashboard('billing/INV-99999');
+  await expect
+    .element(screen.getByText('Invoice INV-99999 doesn’t exist'))
+    .toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+  await expect
+    .element(screen.getByText('Invoice INV-99999 doesn’t exist'))
+    .not.toBeInTheDocument();
+
+  open('support', 'TKT-1');
+  await expect
+    .element(screen.getByText('Ticket TKT-1 doesn’t exist'))
+    .toBeVisible();
+  open('settings', 'nowhere');
+  await expect
+    .element(screen.getByRole('heading', { name: 'That page doesn’t exist' }))
+    .toBeVisible();
+  open('accounts', 'ACC-1');
+  await expect
+    .element(
+      screen.getByRole('heading', { name: 'That account doesn’t exist' }),
+    )
+    .toBeVisible();
+});
+
+test('drops unsaved settings when someone signs out', async () => {
+  const screen = await renderDashboard('settings');
+  const name = screen.getByRole('textbox', { name: /Workspace name/ });
+  await userEvent.fill(name, 'A draft');
+  await userEvent.click(screen.getByRole('button', { name: /A\. Whitfield/ }));
+  await userEvent.click(page.getByRole('menuitem', { name: 'Sign out' }));
+  await userEvent.fill(
+    screen.getByRole('textbox', { name: /mail/ }),
+    'a.whitfield@meridian.example',
+  );
+  await userEvent.keyboard('{Enter}');
+  await expect
+    .element(screen.getByRole('heading', { name: 'Overview' }))
+    .toBeVisible();
+  open('settings');
+  await expect.element(name).toHaveValue(db.settings.workspaceName);
+});
+
 test('keeps unsaved settings while another screen is open', async () => {
   const screen = await renderDashboard('settings');
   const name = screen.getByRole('textbox', { name: /Workspace name/ });
@@ -478,7 +603,12 @@ test('undoes a change to several accounts, except a deleted one', async () => {
     owner: 'M. Coyle',
     accountIds,
   });
-  await changeAccounts({ type: 'change-plan', plan: 'Standard', accountIds });
+  await changeAccounts({
+    type: 'change-plan',
+    plan: 'Standard',
+    startsOn: today,
+    accountIds,
+  });
   db.accounts = db.accounts.filter((account) => account.id !== second!.id);
 
   await undoAccountChange(previous);

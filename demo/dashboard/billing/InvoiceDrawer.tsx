@@ -13,6 +13,7 @@ import { useChange } from '../../shared/useChange';
 import { hrefOf } from '../screens';
 import { addDays, addMonths, formatDate } from '../shared/dates';
 import { countOf, formatCount, formatMoney } from '../shared/format';
+import { canOpen, type Member } from '../users/members';
 import { daysOverdue, type Invoice, type InvoiceAction } from './invoices';
 import { InvoiceStatus } from './InvoiceTable';
 
@@ -23,12 +24,13 @@ const doneTexts: Record<InvoiceAction, string> = {
 };
 
 export function InvoiceDrawer(props: {
+  user: Member;
   invoice: Invoice;
   /** Whether its account is still there. */
   hasAccount: boolean;
   onClose: () => void;
 }) {
-  const { invoice, hasAccount, onClose } = props;
+  const { invoice, onClose } = props;
   const [crediting, setCrediting] = useState(false);
   const toast = useToast();
 
@@ -91,13 +93,7 @@ export function InvoiceDrawer(props: {
             { label: 'Status', value: <InvoiceStatus invoice={invoice} /> },
             {
               label: 'Account',
-              value: hasAccount ? (
-                <a href={hrefOf('accounts', invoice.accountId)}>
-                  {invoice.accountId}
-                </a>
-              ) : (
-                'Deleted'
-              ),
+              value: <AccountLink {...props} />,
             },
             { label: 'Issued', value: formatDate(invoice.issued), mono: true },
             { label: 'Due', value: formatDate(invoice.due), mono: true },
@@ -145,5 +141,18 @@ export function InvoiceDrawer(props: {
         confirmLabel="Credit invoice"
       />
     </Drawer>
+  );
+}
+
+function AccountLink(props: {
+  user: Member;
+  invoice: Invoice;
+  hasAccount: boolean;
+}) {
+  const { user, invoice, hasAccount } = props;
+  if (!hasAccount) return 'Deleted';
+  if (!canOpen(user, 'accounts')) return invoice.accountId;
+  return (
+    <a href={hrefOf('accounts', invoice.accountId)}>{invoice.accountId}</a>
   );
 }

@@ -122,4 +122,23 @@ a.card {
     width: auto;
     margin-left: auto;
   }
+
+  // On a phone, the filters fill their rows, with the wide ones on their own.
+  @media (max-width: 599px) {
+    &.filters > * {
+      flex: 1 1 130px;
+      width: auto;
+      min-width: 0;
+    }
+
+    &.filters > :first-child,
+    &.filters > .period {
+      flex-basis: 100%;
+      width: auto;
+    }
+
+    &.filters > .saved-views {
+      flex: none;
+    }
+  }
 }

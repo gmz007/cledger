@@ -20,6 +20,11 @@ export function PreferencesModal(props: { user: Member; onClose: () => void }) {
   const { data: saved, error, retry } = useLoad(getPreferences);
   const [changes, setChanges] = useState<Partial<Preferences>>({});
   const preferences = saved && { ...saved, ...changes };
+  const isChanged =
+    preferences &&
+    (preferences.startScreen !== saved.startScreen ||
+      preferences.emails.length !== saved.emails.length ||
+      preferences.emails.some((topic) => !saved.emails.includes(topic)));
 
   const toast = useToast();
   const save = useChange(savePreferences, () =>
@@ -39,7 +44,7 @@ export function PreferencesModal(props: { user: Member; onClose: () => void }) {
             type="submit"
             form="preferences"
             variant="primary"
-            disabled={!preferences}
+            disabled={!isChanged}
             loading={save.isSaving}
           >
             Save preferences

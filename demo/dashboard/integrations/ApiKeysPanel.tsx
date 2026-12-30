@@ -61,7 +61,7 @@ export function ApiKeysPanel(props: { apiKeys: ApiKey[]; loading: boolean }) {
       render: ({ scopes }) => scopes[0],
       detail: ({ scopes }) => scopes.slice(1).join(', '),
     },
-    { key: 'lastUsed', title: 'Last used', width: 124 },
+    { key: 'lastUsed', title: 'Last used', mono: true, width: 124 },
     {
       key: 'status',
       title: 'Status',

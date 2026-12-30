@@ -49,6 +49,8 @@ export interface AuditEvent {
   actor: string;
   event: EventCode;
   target: string;
+  /** Why, in the words of the person who did it. */
+  reason?: string;
   accountId?: string;
   result: EventResult;
   /** The IP address it came from. */

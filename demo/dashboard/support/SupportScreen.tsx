@@ -27,6 +27,7 @@ import { hrefOf, openScreen } from '../screens';
 import { countOf } from '../shared/format';
 import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
+import { UnknownRecord } from '../shared/UnknownRecord';
 import {
   ListFailed,
   SelectionFailed,
@@ -79,7 +80,7 @@ export function SupportScreen(props: {
     Promise.all([getTicketSummary(), getAccountNames(), getMembers()]),
   );
   const [summary = noSummary, accounts = [], members = []] = data ?? [];
-  const list = useList(searchTickets, defaultFilters);
+  const list = useList('support', searchTickets, defaultFilters);
   const selection = useSelectedRows(searchTickets, list.appliedFilters);
   const opened = useLoad(
     async () => (ticketId ? getTicket(ticketId) : null),
@@ -181,6 +182,9 @@ export function SupportScreen(props: {
           </>
         }
       />
+      {ticketId && opened.data === null && (
+        <UnknownRecord name={`Ticket ${ticketId}`} onClose={onCloseTicket} />
+      )}
       <LoadingTiles
         isLoading={isLoading}
         items={[

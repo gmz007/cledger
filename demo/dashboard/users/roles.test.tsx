@@ -238,7 +238,7 @@ test('sends a link for a forgotten password', async () => {
 test('lets everyone use a password without single sign-on', async () => {
   const screen = await renderDashboard('settings/authentication');
   await userEvent.click(
-    screen.getByRole('switch', { name: /Enforce single sign-on/ }),
+    screen.getByRole('checkbox', { name: /Enforce single sign-on/ }),
   );
   await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   await expect.element(page.getByText('Settings saved')).toBeVisible();

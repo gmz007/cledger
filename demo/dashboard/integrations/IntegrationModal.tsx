@@ -10,7 +10,11 @@ import {
 } from 'cledger';
 import { setUpIntegration } from '../api/integrations';
 import { useChange } from '../../shared/useChange';
-import { syncOptions, type Integration } from './integrations';
+import {
+  integrationActions,
+  syncOptions,
+  type Integration,
+} from './integrations';
 
 /** Connects a service, or changes how a connected one works. */
 export function IntegrationModal(props: {
@@ -42,7 +46,7 @@ export function IntegrationModal(props: {
     <Modal
       open
       onClose={onClose}
-      title={isConnected ? `Configure ${name}` : `Connect ${name}`}
+      title={`${integrationActions[status]} ${name}`}
       description={purpose}
       footer={
         <>

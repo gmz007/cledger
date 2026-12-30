@@ -92,14 +92,15 @@ export function currentUser() {
 export function logEvent(
   event: EventCode,
   target: string,
-  details: { accountId?: string; result?: EventResult } = {},
+  details: { accountId?: string; result?: EventResult; reason?: string } = {},
 ) {
-  const { accountId, result = 'Success' } = details;
+  const { accountId, result = 'Success', reason } = details;
   const entry: AuditEvent = {
     time: currentTime(),
     actor: shortName(currentUser() as Member),
     event,
     target,
+    reason,
     accountId,
     result,
     // An address from a range that is kept for examples.

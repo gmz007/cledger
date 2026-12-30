@@ -27,6 +27,15 @@ test('quotes the values that would break a CSV file', () => {
   expect(csv).toBe('Account,Seats,Note\r\n"Calder ""C&V"", Voss",12,');
 });
 
+test('exports a text that starts like a formula as text', () => {
+  const rows = [{ name: '=1+2', change: -5 }];
+  const csv = toCsv(rows, [
+    { title: 'Account', valueOf: ({ name }) => name },
+    { title: 'Change', valueOf: ({ change }) => change },
+  ]);
+  expect(csv).toBe("Account,Change\r\n'=1+2,-5");
+});
+
 test('saves the filters as a view, and deletes it', async () => {
   const screen = await renderDashboard('accounts');
   await userEvent.click(screen.getByRole('combobox', { name: 'Region' }));

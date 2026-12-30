@@ -60,7 +60,9 @@ export const toCsv = <Row,>(rows: Row[], columns: ExportColumn<Row>[]) =>
 
 /** Quotes what has a comma, a quote or a line break in it. */
 function toCell(value: string | number) {
-  const text = String(value);
+  // A spreadsheet would run a text that starts like a formula.
+  const isFormula = typeof value === 'string' && /^[=+\-@\t\r]/.test(value);
+  const text = isFormula ? `'${value}` : String(value);
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 

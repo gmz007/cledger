@@ -16,6 +16,7 @@ export function ProfileModal(props: { user: Member; onClose: () => void }) {
   const { user, onClose } = props;
   const [job, setJob] = useState(user.job);
   const [office, setOffice] = useState(user.office);
+  const isChanged = job.trim() !== user.job || office !== user.office;
   const toast = useToast();
   const save = useChange(saveProfile, () =>
     toast.show({ status: 'success', title: 'Profile saved' }),
@@ -34,6 +35,7 @@ export function ProfileModal(props: { user: Member; onClose: () => void }) {
             type="submit"
             form="profile"
             variant="primary"
+            disabled={!isChanged}
             loading={save.isSaving}
           >
             Save profile

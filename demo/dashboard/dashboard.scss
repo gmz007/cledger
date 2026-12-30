@@ -58,6 +58,7 @@ ul.prose {
 // Keeps the height of the line of text that a bar stands for.
 .loading-line {
   display: inline-flex;
+  max-width: 100%;
   align-items: center;
 
   &::before {

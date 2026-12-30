@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, ErrorState } from 'cledger';
 import { useLoad } from '../../shared/useLoad';
+import { usePath } from '../../shared/usePath';
 import type { ListRequest, Page } from '../api/lists';
 
 type Search<Row, Filters> = (
@@ -10,21 +11,39 @@ type Search<Row, Filters> = (
 /** How long typing has to pause before a search starts, in milliseconds. */
 const typingPause = 300;
 
-/** Loads a long list one page at a time, as its filters and order ask. */
+/**
+ * Loads a long list one page at a time, as its filters and order ask. It keeps
+ * them in the history of the browser, so that Back leads to the same rows.
+ */
 export function useList<Row, Filters extends { query: string }>(
+  /** Tells it from the other lists in the history. */
+  name: string,
   search: Search<Row, Filters>,
   firstFilters: Filters,
   pageSize = 10,
 ) {
-  // What the fields show. While someone types, the request is still behind.
-  const [filters, setFilters] = useState(firstFilters);
   const typing = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [request, setRequest] = useState<ListRequest<Filters>>({
-    filters: firstFilters,
-    sort: null,
-    page: 1,
-    pageSize,
-  });
+  const [request, setRequest] = useState<ListRequest<Filters>>(
+    () =>
+      window.history.state?.[name] ?? {
+        filters: firstFilters,
+        sort: null,
+        page: 1,
+        pageSize,
+      },
+  );
+  // What the fields show. While someone types, the request is still behind.
+  const [filters, setFilters] = useState(request.filters);
+
+  // Again for every address, as a record can open over its list.
+  const path = usePath();
+  useEffect(() => {
+    window.history.replaceState(
+      { ...window.history.state, [name]: request },
+      '',
+    );
+  }, [name, request, path]);
+
   const { latestData, error, isLoading, retry } = useLoad(
     () => search(request),
     [request],

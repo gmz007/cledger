@@ -6,7 +6,7 @@ import { eventNames, type AuditEvent } from './events';
 export function ActivityList({ events }: { events: AuditEvent[] }) {
   return (
     <ul className="activity">
-      {events.map(({ time, actor, event, target, result }, index) => (
+      {events.map(({ time, actor, event, target, reason, result }, index) => (
         <li key={index}>
           <p>
             {eventNames[event]} · {target}
@@ -14,6 +14,7 @@ export function ActivityList({ events }: { events: AuditEvent[] }) {
               <span className="urgent"> · {result.toLowerCase()}</span>
             )}
           </p>
+          {reason && <p>{reason}</p>}
           <span>
             {actor} · {formatTime(time)}
           </span>

@@ -28,7 +28,7 @@ import {
   formatMoney,
   formatStorage,
 } from '../shared/format';
-import { LoadFailed } from '../shared/loading';
+import { LoadFailed, LoadingLine } from '../shared/loading';
 import type { Ticket } from '../support/tickets';
 import { TicketTable } from '../support/TicketTable';
 import type { Member } from '../users/members';
@@ -63,7 +63,7 @@ export function AccountPage(props: {
     return <LoadFailed title={accountId} error={error} onRetry={retry} />;
   // All at once, as banners that come later would push the rest down.
   if (!account || !invoices || !tickets || !events) {
-    return <LoadingAccount id={accountId} />;
+    return <LoadingAccount id={accountId} user={user} />;
   }
   return (
     <LoadedAccount
@@ -162,7 +162,12 @@ function LoadedAccount(props: {
                   </Badge>
                 ),
               },
-              { label: 'Plan', value: account.plan },
+              {
+                label: 'Plan',
+                value: account.nextPlan
+                  ? `${account.plan}, ${account.nextPlan.plan} from ${formatDate(account.nextPlan.startsOn)}`
+                  : account.plan,
+              },
               { label: 'Seats', value: formatCount(account.seats), mono: true },
               {
                 label: 'Yearly revenue',
@@ -262,11 +267,11 @@ function LoadedAccount(props: {
   );
 }
 
-function LoadingAccount({ id }: { id: string }) {
+function LoadingAccount({ id, user }: { id: string; user: Member }) {
   const loadingItems = (labels: string[]) =>
     labels.map((label, index) => ({
       label,
-      value: <Skeleton width={index % 2 === 0 ? 120 : 88} />,
+      value: <LoadingLine width={index % 2 === 0 ? 120 : 88} />,
     }));
   return (
     <>
@@ -286,12 +291,32 @@ function LoadingAccount({ id }: { id: string }) {
             ])}
           />
         </Panel>
-        <Panel title="People">
-          <DescriptionList
-            items={loadingItems(['Contact', 'Location', 'Owner at Meridian'])}
-          />
-        </Panel>
+        <div className="stack">
+          <Panel title="People">
+            <DescriptionList
+              items={loadingItems(['Contact', 'Location', 'Owner at Meridian'])}
+            />
+          </Panel>
+          <Panel title="Usage in August">
+            <div className="quotas">
+              <Skeleton height={37} />
+              <Skeleton height={37} />
+            </div>
+          </Panel>
+        </div>
       </div>
+      <Panel>
+        <div className="stack">
+          <Skeleton width={240} height={32} />
+          <InvoiceTable
+            data={[]}
+            user={user}
+            showAccount={false}
+            loading
+            loadingRows={4}
+          />
+        </div>
+      </Panel>
     </>
   );
 }

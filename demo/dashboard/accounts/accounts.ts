@@ -23,6 +23,8 @@ export interface Account {
   /** Who at Meridian looks after the account. */
   owner: string;
   plan: Plan;
+  /** The plan it moves to later, and the day it does. */
+  nextPlan?: { plan: Plan; startsOn: string };
   /** How many people can use the app. */
   seats: number;
   since: string;
@@ -81,6 +83,10 @@ export const yearlyRevenue = ({
 /** A suspended account pays nothing until it is reactivated. */
 export const isPaying = (account: Account) => account.status !== 'Suspended';
 
+/** An account can also go back to the plan it has, before it moves to another. */
+export const canMoveTo = (account: Account, plan: Plan) =>
+  account.plan !== plan || account.nextPlan !== undefined;
+
 export const totalRevenue = (accounts: Account[]) =>
   accounts.reduce((total, account) => total + yearlyRevenue(account), 0);
 
@@ -97,7 +103,7 @@ export type NewAccount = Pick<
 export type AccountChange = { accountIds: string[] } & (
   | { type: 'suspend' | 'reactivate' | 'renew' }
   | { type: 'reassign'; owner: string }
-  | { type: 'change-plan'; plan: Plan }
+  | { type: 'change-plan'; plan: Plan; startsOn: string; reason?: string }
 );
 
 export interface MonthlyRevenue {
