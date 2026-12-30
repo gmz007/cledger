@@ -1,25 +1,27 @@
-import type { Account } from '../accounts/accounts';
 import type { AuditEvent, EventCode, EventResult } from '../audit/events';
 import { today } from '../shared/dates';
-import { shortName, type Member, type Preferences } from '../users/members';
-import { HttpError } from '../../shared/mockServer';
-import { initialAccounts } from './data/accounts';
-import { initialEvents } from './data/events';
+import {
+  shortName,
+  type Member,
+  type MemberRecord,
+  type Preferences,
+} from '../users/members';
+import { initialAccounts } from '../accounts/sampleAccounts';
+import { initialEvents } from '../audit/sampleEvents';
 import {
   initialApiKeys,
   initialDeliveries,
   initialIntegrations,
   initialWebhooks,
-} from './data/integrations';
-import { initialInvoices } from './data/invoices';
+} from '../integrations/sampleIntegrations';
+import { initialInvoices } from '../billing/sampleInvoices';
+import { initialMembers, initialRoleScreens } from '../users/sampleMembers';
+import { initialSettings } from '../settings/sampleSettings';
 import {
-  initialMembers,
-  initialRoleScreens,
-  type MemberRecord,
-} from './data/members';
-import { initialSettings } from './data/settings';
-import { initialAssignmentRules, initialTickets } from './data/tickets';
-import { initialViews } from './data/views';
+  initialAssignmentRules,
+  initialTickets,
+} from '../support/sampleTickets';
+import { initialViews } from '../views/sampleViews';
 
 /** The number in the ID of the newest record, such as 24169 for INV-24169. */
 const highestNumber = (rows: { id: string }[]) =>
@@ -27,8 +29,6 @@ const highestNumber = (rows: { id: string }[]) =>
 
 const firstRecords = () => ({
   accounts: initialAccounts,
-  /** How accounts were before each change, to undo it. */
-  accountChanges: [] as { id: string; before: Partial<Account>[] }[],
   invoices: initialInvoices,
   lastInvoiceNumber: highestNumber(initialInvoices),
   tickets: initialTickets,
@@ -60,23 +60,22 @@ const firstRecords = () => ({
 export const db = firstRecords();
 
 /** Brings back the first records. */
-export const resetDatabase = () => Object.assign(db, firstRecords());
+export function resetDatabase() {
+  Object.assign(db, firstRecords());
+}
 
-/** The record that is asked for, or the answer that there is none. */
+/** The record that is asked for. Fails if there is none. */
 export function find<Row>(rows: Row[], isIt: (row: Row) => boolean) {
   const row = rows.find(isIt);
-  if (!row) throw new HttpError(404, 'The record doesn’t exist.');
+  if (!row) throw new Error('The record doesn’t exist.');
   return row;
 }
 
-/** The records of the account in `?accountId=`, or all without one. */
-export function ofAccount<Row extends { accountId?: string }>(
+/** The records of one account, or all of them without an ID. */
+export const ofAccount = <Row extends { accountId?: string }>(
   rows: Row[],
-  query: URLSearchParams,
-) {
-  const accountId = query.get('accountId');
-  return accountId ? rows.filter((row) => row.accountId === accountId) : rows;
-}
+  accountId?: string,
+) => (accountId ? rows.filter((row) => row.accountId === accountId) : rows);
 
 /** Adds what the role of a member opens. */
 export const withScreens = (member: MemberRecord): Member => ({

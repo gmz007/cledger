@@ -1,4 +1,4 @@
-import { route } from '../../shared/mockServer';
+import { change, load } from '../../shared/loadAndChange';
 import { formatTime } from '../shared/dates';
 import {
   describeChanges,
@@ -20,49 +20,57 @@ import {
 /** Minutes to the first response, as the service agreement promises. */
 const responseTimes = { Urgent: 240, High: 480, Normal: 2880, Low: 8640 };
 
-export const supportRoutes = [
-  route('GET', '/tickets', ({ query }) => ofAccount(db.tickets, query)),
-  route<NewTicket>('POST', '/tickets', ({ body }) => {
-    const { text, ...fields } = body;
-    const ticket: Ticket = {
-      ...fields,
-      id: `TKT-${++db.lastTicketNumber}`,
-      assignee: assigneeFor(body),
-      minutesLeft: responseTimes[body.priority],
-      updated: formatTime(currentTime()),
-      status: 'Open',
-      messages: [newMessage(text)],
-    };
-    db.tickets = [ticket, ...db.tickets];
-    logEvent('ticket.create', ticket.id, { accountId: ticket.accountId });
-    return ticket;
-  }),
-  route<{ ids: string[]; changes: TicketChanges }>(
-    'PATCH',
-    '/tickets',
-    ({ body: { ids, changes } }) => updateTickets(ids, () => changes),
-  ),
-  route<{ text: string }>('POST', '/tickets/:id/messages', ({ id, body }) => {
+export const ticketsQuery = (accountId?: string) =>
+  load(['tickets', accountId], () => ofAccount(db.tickets, accountId));
+
+export const addTicket = change(({ text, ...fields }: NewTicket): Ticket => {
+  const ticket: Ticket = {
+    ...fields,
+    id: `TKT-${++db.lastTicketNumber}`,
+    assignee: assigneeFor(fields),
+    minutesLeft: responseTimes[fields.priority],
+    updated: formatTime(currentTime()),
+    status: 'Open',
+    messages: [newMessage(text)],
+  };
+  db.tickets = [ticket, ...db.tickets];
+  logEvent('ticket.create', ticket.id, { accountId: ticket.accountId });
+  return ticket;
+});
+
+export const updateTickets = change(
+  ({ ids, changes }: { ids: string[]; changes: TicketChanges }) =>
+    applyToTickets(ids, () => changes),
+);
+
+export const replyToTicket = change(
+  ({ id, text }: { id: string; text: string }) => {
     const { accountId } = find(db.tickets, (ticket) => ticket.id === id);
     db.tickets = db.tickets.map((ticket) =>
       ticket.id === id
-        ? { ...ticket, messages: [...ticket.messages, newMessage(body.text)] }
+        ? { ...ticket, messages: [...ticket.messages, newMessage(text)] }
         : ticket,
     );
     logEvent('ticket.reply', id, { accountId });
-  }),
+  },
+);
 
-  route('GET', '/assignment-rules', () => db.assignmentRules),
-  route<{ rules: AssignmentRules; assignWaiting: boolean }>(
-    'PUT',
-    '/assignment-rules',
-    ({ body: { rules, assignWaiting } }) => {
-      db.assignmentRules = rules;
-      logEvent('settings.update', 'Assignment rules');
-      return { assigned: assignWaiting ? assignWaitingTickets() : 0 };
-    },
-  ),
-];
+export const assignmentRulesQuery = load(
+  ['assignment-rules'],
+  () => db.assignmentRules,
+);
+
+/**
+ * `assignWaiting` also applies them to the open tickets that nobody has.
+ * Returns how many of those now have someone.
+ */
+export const saveAssignmentRules = change(
+  (input: { rules: AssignmentRules; assignWaiting: boolean }) => {
+    db.assignmentRules = input.rules;
+    logEvent('settings.update', 'Assignment rules');
+    return { assigned: input.assignWaiting ? assignWaitingTickets() : 0 };
+  },
+);
 
 function assigneeFor(ticket: Pick<Ticket, 'accountId' | 'priority'>) {
   if (ticket.priority === 'Urgent' && db.assignmentRules.Urgent) {
@@ -80,14 +88,14 @@ function assignWaitingTickets() {
       ticket.assignee === null &&
       assigneeFor(ticket) !== null,
   );
-  updateTickets(
+  applyToTickets(
     waiting.map(({ id }) => id),
     (ticket) => ({ assignee: assigneeFor(ticket)! }),
   );
   return waiting.length;
 }
 
-function updateTickets(
+function applyToTickets(
   ids: string[],
   changesTo: (ticket: Ticket) => TicketChanges,
 ) {

@@ -12,7 +12,7 @@ import {
   type DateRange,
   type TableColumn,
 } from 'cledger';
-import { auditRetentionQuery, eventsQuery } from '../api/api';
+import { auditRetentionQuery, eventsQuery } from '../data/auditLog';
 import { formatTime, isWithin, today } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf } from '../shared/format';
@@ -111,7 +111,7 @@ export function AuditScreen() {
         description={
           isLoading
             ? 'Loading…'
-            : `${countOf(events.length, 'event')} since 24 Aug 2026 · kept for ${retention?.months} months`
+            : `${countOf(events.length, 'event')} since 24 Aug 2026 · kept for ${retention} months`
         }
         actions={
           <>
@@ -192,7 +192,7 @@ export function AuditScreen() {
       </Panel>
       {configuring && retention && (
         <RetentionModal
-          saved={retention.months}
+          saved={retention}
           onClose={() => setConfiguring(false)}
         />
       )}

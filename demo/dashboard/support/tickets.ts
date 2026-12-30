@@ -50,7 +50,7 @@ export function describeChanges({ assignee, priority, status }: TicketChanges) {
   return status === 'Open' ? 'reopened' : status!.toLowerCase();
 }
 
-/** What a person fills in to add a ticket. The server decides the rest. */
+/** What a person fills in to add a ticket. The rest is filled in for them. */
 export type NewTicket = Pick<Ticket, 'accountId' | 'subject' | 'priority'> & {
   text: string;
 };

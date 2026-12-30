@@ -7,8 +7,12 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { deliveriesQuery, resendDelivery, testWebhook } from '../api/api';
-import { useChange } from '../api/useChange';
+import {
+  deliveriesQuery,
+  resendDelivery,
+  testWebhook,
+} from '../data/integrations';
+import { useChange } from '../data/useChange';
 import { formatTime } from '../shared/dates';
 import { hasFailed, type Delivery, type Webhook } from './webhooks';
 

@@ -11,8 +11,8 @@ import {
   Textarea,
   useToast,
 } from 'cledger';
-import { replyToTicket, updateTickets } from '../api/api';
-import { useChange } from '../api/useChange';
+import { replyToTicket, updateTickets } from '../data/tickets';
+import { useChange } from '../data/useChange';
 import { hrefOf } from '../screens';
 import { toOptions } from '../shared/toOptions';
 import { canOpen, type Member } from '../users/members';

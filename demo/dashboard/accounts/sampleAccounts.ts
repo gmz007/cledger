@@ -1,4 +1,4 @@
-import type { Account } from '../../accounts/accounts';
+import type { Account } from './accounts';
 
 /** The newest first. */
 export const initialAccounts: Account[] = [

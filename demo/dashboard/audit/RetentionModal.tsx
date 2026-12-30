@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Banner, Button, Field, Modal, Select, useToast } from 'cledger';
-import { saveAuditRetention } from '../api/api';
-import { useChange } from '../api/useChange';
+import { saveAuditRetention } from '../data/auditLog';
+import { useChange } from '../data/useChange';
 
 const retentionOptions = [12, 24, 36, 84].map((months) => ({
   value: String(months),

@@ -8,8 +8,8 @@ import {
   Select,
   Switch,
 } from 'cledger';
-import { uploadCertificate } from '../api/api';
-import { fieldError, useChange } from '../api/useChange';
+import { uploadCertificate } from '../data/settings';
+import { fieldError, useChange } from '../data/useChange';
 import { daysBetween, formatDate, today } from '../shared/dates';
 import { countOf } from '../shared/format';
 import { timeoutOptions, type FieldsProps } from './settings';

@@ -16,8 +16,8 @@ import {
   SubNav,
   useToast,
 } from 'cledger';
-import { saveSettings, settingsQuery } from '../api/api';
-import { fieldErrors, useChange } from '../api/useChange';
+import { saveSettings, settingsQuery } from '../data/settings';
+import { fieldErrors, useChange } from '../data/useChange';
 import { IntegrationsSection } from '../integrations/IntegrationsSection';
 import { hrefOf, openScreen } from '../screens';
 import { LoadFailed } from '../shared/loading';
@@ -139,7 +139,7 @@ function SettingsSection(props: DraftProps & { saved: Settings }) {
   }
 
   function change(part: Partial<Settings>) {
-    // What the server refused may be right now.
+    // What was refused may be right now.
     if (save.isError) save.reset();
     onDraftChange({ ...draft, ...part });
   }

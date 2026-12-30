@@ -10,8 +10,8 @@ import {
   Skeleton,
   useToast,
 } from 'cledger';
-import { assignmentRulesQuery, saveAssignmentRules } from '../api/api';
-import { useChange } from '../api/useChange';
+import { assignmentRulesQuery, saveAssignmentRules } from '../data/tickets';
+import { useChange } from '../data/useChange';
 import { countOf } from '../shared/format';
 import type { AssignmentRules } from './tickets';
 

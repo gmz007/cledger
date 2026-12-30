@@ -1,6 +1,6 @@
 import { useToast } from 'cledger';
-import { changeAccounts, undoAccountChange } from '../api/api';
-import { useChange } from '../api/useChange';
+import { changeAccounts, undoAccountChange } from '../data/accounts';
+import { useChange } from '../data/useChange';
 import { countOf } from '../shared/format';
 import type { AccountChange } from './accounts';
 
@@ -13,7 +13,7 @@ export function useAccountChange() {
     { offersRetry: true },
   );
 
-  return useChange(changeAccounts, ({ id, accounts }, change) => {
+  return useChange(changeAccounts, ({ accounts, previous }, change) => {
     const [first] = accounts;
     const who =
       accounts.length === 1 && first
@@ -22,7 +22,7 @@ export function useAccountChange() {
     toast.show({
       status: 'success',
       title: `${who} ${doneText(change)}`,
-      actions: [{ label: 'Undo', onClick: () => undo.mutate(id) }],
+      actions: [{ label: 'Undo', onClick: () => undo.mutate(previous) }],
     });
   });
 }

@@ -4,8 +4,8 @@ import {
   type MonthlyRevenue,
 } from '../accounts/accounts';
 import { addMonths, today } from '../shared/dates';
-import { totalCalls, type DailyCalls } from '../usage/usage';
-import { initialAccounts } from './data/accounts';
+import { totalCalls, type DailyCalls } from './usage';
+import { initialAccounts } from '../accounts/sampleAccounts';
 
 const thisMonth = `${today.slice(0, 7)}-01`;
 

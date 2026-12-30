@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, useToast } from 'cledger';
-import { saveWebhook } from '../api/api';
-import { fieldError, useChange } from '../api/useChange';
+import { saveWebhook } from '../data/integrations';
+import { fieldError, useChange } from '../data/useChange';
 import { eventNames } from '../audit/events';
 import { looksLikeAddress } from '../settings/singleSignOn';
 import { CheckboxList } from '../shared/CheckboxList';
@@ -79,7 +79,7 @@ export function WebhookModal(props: {
             value={url}
             onChange={(event) => {
               setUrl(event.target.value);
-              // Only the server knows if the address is taken.
+              // Whether the new address is taken shows when it is saved.
               if (save.isError) save.reset();
             }}
           />

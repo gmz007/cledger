@@ -8,8 +8,8 @@ import {
   Select,
   useToast,
 } from 'cledger';
-import { saveProfile } from '../api/api';
-import { useChange } from '../api/useChange';
+import { saveProfile } from '../data/members';
+import { useChange } from '../data/useChange';
 import { officeOptions, type Member } from './members';
 
 export function ProfileModal(props: { user: Member; onClose: () => void }) {

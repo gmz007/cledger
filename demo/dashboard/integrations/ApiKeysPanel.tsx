@@ -9,8 +9,8 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { revokeApiKey, rotateApiKey } from '../api/api';
-import { useChange } from '../api/useChange';
+import { revokeApiKey, rotateApiKey } from '../data/integrations';
+import { useChange } from '../data/useChange';
 import { formatDate } from '../shared/dates';
 import {
   keyStatusColors,

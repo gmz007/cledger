@@ -11,12 +11,10 @@ import {
   Skeleton,
   Tabs,
 } from 'cledger';
-import {
-  accountQuery,
-  eventsQuery,
-  invoicesQuery,
-  ticketsQuery,
-} from '../api/api';
+import { accountQuery } from '../data/accounts';
+import { eventsQuery } from '../data/auditLog';
+import { invoicesQuery } from '../data/billing';
+import { ticketsQuery } from '../data/tickets';
 import type { AuditEvent } from '../audit/events';
 import { ActivityList } from '../audit/ActivityList';
 import { daysOverdue, totalAmount, type Invoice } from '../billing/invoices';

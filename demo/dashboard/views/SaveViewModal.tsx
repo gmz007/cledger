@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, useToast } from 'cledger';
-import { addView } from '../api/api';
-import { fieldError, useChange } from '../api/useChange';
+import { addView } from '../data/views';
+import { fieldError, useChange } from '../data/useChange';
 import type { Filters, ListId } from './views';
 
 export function SaveViewModal(props: {
@@ -61,7 +61,7 @@ export function SaveViewModal(props: {
             value={name}
             onChange={(event) => {
               setName(event.target.value);
-              // Only the server knows if the name is taken.
+              // Whether the new name is taken shows when it is saved.
               if (save.isError) save.reset();
             }}
           />

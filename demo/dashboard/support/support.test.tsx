@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { setConnection } from '../../shared/mockServer';
+import { setConnection } from '../../shared/loadAndChange';
 import {
   expectAccessible,
   renderDashboard,

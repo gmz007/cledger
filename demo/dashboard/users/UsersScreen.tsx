@@ -13,8 +13,8 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { membersQuery, rolesQuery, updateMember } from '../api/api';
-import { useChange } from '../api/useChange';
+import { membersQuery, rolesQuery, updateMember } from '../data/members';
+import { useChange } from '../data/useChange';
 import { countOf } from '../shared/format';
 import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';

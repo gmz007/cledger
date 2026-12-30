@@ -8,8 +8,8 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { disconnectIntegration } from '../api/api';
-import { useChange } from '../api/useChange';
+import { disconnectIntegration } from '../data/integrations';
+import { useChange } from '../data/useChange';
 import { IntegrationModal } from './IntegrationModal';
 import { integrationStatusColors, type Integration } from './integrations';
 

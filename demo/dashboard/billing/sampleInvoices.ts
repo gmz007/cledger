@@ -1,7 +1,7 @@
-import { plans, type Account } from '../../accounts/accounts';
-import type { Invoice } from '../../billing/invoices';
-import { addDays, addMonths, today } from '../../shared/dates';
-import { initialAccounts } from './accounts';
+import { plans, type Account } from '../accounts/accounts';
+import type { Invoice } from './invoices';
+import { addDays, addMonths, today } from '../shared/dates';
+import { initialAccounts } from '../accounts/sampleAccounts';
 
 /** The invoices that didn't go as they should, by account and issue date. */
 const unpaid: Record<string, string[]> = {

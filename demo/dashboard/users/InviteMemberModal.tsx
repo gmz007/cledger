@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, Select, useToast } from 'cledger';
-import { inviteMember } from '../api/api';
-import { fieldError, useChange } from '../api/useChange';
+import { inviteMember } from '../data/members';
+import { fieldError, useChange } from '../data/useChange';
 import {
   describeScreens,
   roleOptions,
@@ -82,7 +82,7 @@ export function InviteMemberModal(props: {
             value={emailName}
             onChange={(event) => {
               setEmailName(event.target.value);
-              // Only the server knows if the new address is taken.
+              // Whether the new address is taken shows when it is sent.
               if (invite.isError) invite.reset();
             }}
           />

@@ -81,7 +81,7 @@ export const totalRevenue = (accounts: Account[]) =>
 export const totalSeats = (accounts: Account[]) =>
   accounts.reduce((total, { seats }) => total + seats, 0);
 
-/** What a person fills in to add an account. The server decides the rest. */
+/** What a person fills in to add an account. The rest is filled in for them. */
 export type NewAccount = Pick<
   Account,
   'name' | 'contact' | 'location' | 'owner' | 'plan' | 'seats'

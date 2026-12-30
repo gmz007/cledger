@@ -31,7 +31,7 @@ export function LoadFailed(props: {
           title={`Couldn’t load ${title}`}
           description={
             <>
-              {failed[0]?.error?.message} You can choose how requests go in{' '}
+              {failed[0]?.error?.message} You can choose how loading goes in{' '}
               <a href={hrefOf('about')}>About Meridian</a>.
             </>
           }

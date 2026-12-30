@@ -8,13 +8,10 @@ import {
   yearlyRevenue,
   type Account,
 } from '../accounts/accounts';
-import {
-  accountsQuery,
-  eventsQuery,
-  invoicesQuery,
-  revenueQuery,
-  ticketsQuery,
-} from '../api/api';
+import { accountsQuery, revenueQuery } from '../data/accounts';
+import { eventsQuery } from '../data/auditLog';
+import { invoicesQuery } from '../data/billing';
+import { ticketsQuery } from '../data/tickets';
 import { ActivityList, LoadingActivity } from '../audit/ActivityList';
 import { daysOverdue, totalAmount, type Invoice } from '../billing/invoices';
 import { hrefOf } from '../screens';

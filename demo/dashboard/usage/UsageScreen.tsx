@@ -12,7 +12,8 @@ import {
   type TableColumn,
 } from 'cledger';
 import { planOptions, type Account } from '../accounts/accounts';
-import { accountsQuery, dailyCallsQuery } from '../api/api';
+import { accountsQuery } from '../data/accounts';
+import { dailyCallsQuery } from '../data/usage';
 import { hrefOf } from '../screens';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
 import { formatDate } from '../shared/dates';

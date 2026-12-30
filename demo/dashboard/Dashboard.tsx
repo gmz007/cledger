@@ -5,13 +5,13 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import { AppShell, Breadcrumb, Button, DropdownMenu } from 'cledger';
-import { ApiError } from '../shared/apiClient';
 import { usePath } from '../shared/usePath';
 import { AboutScreen } from './about/AboutScreen';
 import { AccountPage } from './accounts/AccountPage';
 import { AccountsScreen } from './accounts/AccountsScreen';
-import { accountQuery, sessionQuery, signOut } from './api/api';
-import { useChange } from './api/useChange';
+import { accountQuery } from './data/accounts';
+import { sessionQuery, signOut } from './data/session';
+import { useChange } from './data/useChange';
 import { AuditScreen } from './audit/AuditScreen';
 import { BillingScreen } from './billing/BillingScreen';
 import { OverviewScreen } from './overview/OverviewScreen';
@@ -63,7 +63,7 @@ const navigation = [
  */
 export function Dashboard() {
   const [queryClient] = useState(
-    // A screen says at once that a request failed, and offers to try again.
+    // A screen says at once that something didn't load, and offers to try again.
     () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
   );
   return (
@@ -86,12 +86,11 @@ function App() {
   const [screenName, recordId, tab] = path.split('/').slice(1);
   const requested = screenName || 'overview';
   const accountId = requested === 'accounts' ? recordId : undefined;
-  const { data: account, error: accountError } = useQuery({
+  const { data: account } = useQuery({
     ...accountQuery(accountId ?? ''),
     enabled: Boolean(accountId),
   });
-  const isMissingAccount =
-    accountError instanceof ApiError && accountError.status === 404;
+  const isMissingAccount = account === null;
   const screen = isScreen(requested) && !isMissingAccount ? requested : null;
 
   const label = screen ? screens[screen].label : 'Not found';

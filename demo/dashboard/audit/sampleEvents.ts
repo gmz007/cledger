@@ -1,5 +1,5 @@
-import type { AuditEvent } from '../../audit/events';
-import { initialInvoices } from './invoices';
+import type { AuditEvent } from './events';
+import { initialInvoices } from '../billing/sampleInvoices';
 
 const firstDay = '2026-08-24';
 

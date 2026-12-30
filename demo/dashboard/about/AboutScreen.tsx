@@ -5,9 +5,10 @@ import {
   getConnection,
   setConnection,
   type Connection,
-} from '../../shared/mockServer';
+} from '../../shared/loadAndChange';
 import { planNames, plans, totalSeats } from '../accounts/accounts';
-import { accountsQuery, membersQuery } from '../api/api';
+import { accountsQuery } from '../data/accounts';
+import { membersQuery } from '../data/members';
 import { hrefOf } from '../screens';
 import { formatCount, formatMoney } from '../shared/format';
 import { LoadingTiles, stateOf } from '../shared/loading';
@@ -22,12 +23,12 @@ const connectionOptions = [
   {
     value: 'slow',
     label: 'Slowly',
-    help: 'Every request takes three seconds, to see screens load.',
+    help: 'Everything takes three seconds, to see screens load.',
   },
   {
     value: 'failing',
     label: 'Not at all',
-    help: 'Every request fails. Screens keep what they loaded before.',
+    help: 'Everything fails. Screens keep what they loaded before.',
   },
 ] as const;
 
@@ -214,14 +215,14 @@ export function AboutScreen() {
           </ul>
         </Panel>
       </div>
-      <Panel title="How requests go">
+      <Panel title="Loading and saving">
         <div className="stack">
           <p>
-            Every screen loads and saves through an API, with a backend that
-            runs in this page. Choose how it answers.
+            The records are part of this page, so nothing leaves your browser.
+            Choose how loading and saving go.
           </p>
           <RadioGroup
-            aria-label="How requests go"
+            aria-label="How loading and saving go"
             options={connectionOptions}
             value={connection}
             onChange={(next) => {

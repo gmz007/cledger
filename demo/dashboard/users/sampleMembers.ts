@@ -1,8 +1,5 @@
-import { restrictedScreens } from '../../screens';
-import type { Member, Preferences, RoleScreens } from '../../users/members';
-
-/** A member as it is stored. The screens come from the role. */
-export type MemberRecord = Omit<Member, 'screens'>;
+import { restrictedScreens } from '../screens';
+import type { MemberRecord, Preferences, RoleScreens } from './members';
 
 export const initialRoleScreens: RoleScreens = {
   Administrator: restrictedScreens,
