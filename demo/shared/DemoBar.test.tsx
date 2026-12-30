@@ -14,6 +14,21 @@ test('lists only demos that have a page', () => {
   );
 });
 
+test('makes the demos compact and remembers it', async () => {
+  const screen = await render(<DemoBar currentId="dashboard" />);
+  const { dataset } = document.documentElement;
+
+  await screen.getByRole('button', { name: 'Density: Default ▾' }).click();
+  await screen.getByRole('menuitem', { name: 'Compact' }).click();
+  expect(dataset.clDensity).toBe('compact');
+  await screen.unmount();
+
+  const reopened = await render(<DemoBar currentId="components" />);
+  await reopened.getByRole('button', { name: 'Density: Compact ▾' }).click();
+  await reopened.getByRole('menuitem', { name: 'Default' }).click();
+  expect(dataset.clDensity).toBe('default');
+});
+
 test('lists every demo and marks the current one', async () => {
   const screen = await render(<DemoBar currentId="dashboard" />);
 

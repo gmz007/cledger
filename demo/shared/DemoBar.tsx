@@ -1,5 +1,6 @@
 import { Button, DropdownMenu } from 'cledger';
 import { demos } from '../demos';
+import { DensityMenu } from './DensityMenu';
 import './demo-bar.scss';
 
 /** Stays above a demo, to switch to another one or to the start page. */
@@ -25,6 +26,7 @@ export function DemoBar({ currentId }: { currentId: string }) {
           },
         ]}
       />
+      <DensityMenu />
     </nav>
   );
 }

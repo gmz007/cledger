@@ -78,6 +78,7 @@ export interface TableProps<Row> {
   rowKey: (row: Row) => string;
   /** Opens the `href` of a column with the app's router, in place of a page load. */
   onNavigate?: (href: string) => void;
+  /** Makes the rows of this table lower than the density of the app does. */
   density?: 'default' | 'compact';
   /** Limits the height. The rows scroll and the header stays in view. */
   maxHeight?: number | string;
