@@ -2,16 +2,19 @@ import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
+  DateRangePicker,
   EmptyState,
   Input,
   PageHeader,
   Panel,
   Select,
   Table,
+  type DateRange,
   type TableColumn,
 } from 'cledger';
 import { eventsQuery } from '../api/api';
-import { formatTime } from '../shared/dates';
+import { formatTime, isWithin, today } from '../shared/dates';
+import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf } from '../shared/format';
 import { LoadFailed, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
@@ -60,7 +63,22 @@ const columns: TableColumn<AuditEvent & { number: number }>[] = [
   { key: 'address', title: 'Source IP', mono: true, width: 140 },
 ];
 
-const noFilters = { query: '', area: 'all', actor: 'all', result: 'all' };
+const noFilters = {
+  query: '',
+  area: 'all',
+  actor: 'all',
+  result: 'all',
+  period: null as DateRange | null,
+};
+
+const exportColumns: ExportColumn<AuditEvent>[] = [
+  { title: 'Time (UTC)', valueOf: ({ time }) => time },
+  { title: 'Actor', valueOf: ({ actor }) => actor },
+  { title: 'Event', valueOf: ({ event }) => event },
+  { title: 'Target', valueOf: ({ target }) => target },
+  { title: 'Result', valueOf: ({ result }) => result },
+  { title: 'Source IP', valueOf: ({ address }) => address },
+];
 
 export function AuditScreen() {
   const queries = useQueries({ queries: [eventsQuery()] });
@@ -91,6 +109,14 @@ export function AuditScreen() {
           isLoading
             ? 'Loading…'
             : `${countOf(events.length, 'event')} since 24 Aug 2026 · what you do here is added`
+        }
+        actions={
+          <ExportButton
+            name="audit-log"
+            noun="event"
+            rows={shown}
+            columns={exportColumns}
+          />
         }
       />
       <Panel flush>
@@ -123,6 +149,14 @@ export function AuditScreen() {
             value={filters.result}
             onChange={(result) => filterBy({ result })}
           />
+          <DateRangePicker
+            className="period"
+            aria-label="Period"
+            min="2026-08-24"
+            max={today}
+            value={filters.period}
+            onChange={(period) => filterBy({ period })}
+          />
         </div>
         <Table
           label="Events"
@@ -138,7 +172,7 @@ export function AuditScreen() {
             <EmptyState
               kind="no-results"
               title="No events match these filters"
-              description="Try a different search term, actor or result."
+              description="Try a different search term, actor, result or period."
               actions={
                 <Button onClick={() => filterBy(noFilters)}>
                   Clear all filters
@@ -153,7 +187,7 @@ export function AuditScreen() {
 }
 
 function matches(entry: AuditEvent, filters: typeof noFilters) {
-  const { actor, event, target, result } = entry;
+  const { time, actor, event, target, result } = entry;
   const query = filters.query.trim().toLowerCase();
   return (
     [actor, event, eventNames[event], target].some((value) =>
@@ -161,6 +195,7 @@ function matches(entry: AuditEvent, filters: typeof noFilters) {
     ) &&
     (filters.area === 'all' || event.startsWith(`${filters.area}.`)) &&
     (filters.actor === 'all' || filters.actor === actor) &&
-    (filters.result === 'all' || filters.result === result)
+    (filters.result === 'all' || filters.result === result) &&
+    isWithin(time.slice(0, 10), filters.period)
   );
 }

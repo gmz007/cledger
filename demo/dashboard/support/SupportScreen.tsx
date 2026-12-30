@@ -24,6 +24,7 @@ import { countOf } from '../shared/format';
 import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import { canOpen, namesOfMembersWith, type Member } from '../users/members';
+import { SavedViews } from '../views/SavedViews';
 import { TicketDrawer } from './TicketDrawer';
 import {
   formatTimeLeft,
@@ -211,6 +212,7 @@ export function SupportScreen(props: {
             value={filters.status}
             onChange={(status) => filterBy({ status })}
           />
+          <SavedViews list="tickets" filters={filters} onApply={filterBy} />
         </div>
         <Table
           label="Tickets"

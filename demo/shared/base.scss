@@ -112,4 +112,14 @@ a.card {
   &.filters > :first-child {
     width: 240px;
   }
+
+  // A DateRangePicker shows two dates.
+  &.filters > .period {
+    width: 260px;
+  }
+
+  &.filters > .saved-views {
+    width: auto;
+    margin-left: auto;
+  }
 }

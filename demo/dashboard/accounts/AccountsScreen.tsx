@@ -15,10 +15,12 @@ import {
 import { accountsQuery, membersQuery } from '../api/api';
 import { hrefOf } from '../screens';
 import { formatDate } from '../shared/dates';
+import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf, formatCount, formatShortMoney } from '../shared/format';
 import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import { namesOfMembersWith, shortName, type Member } from '../users/members';
+import { SavedViews } from '../views/SavedViews';
 import {
   isPaying,
   statusColors,
@@ -30,6 +32,7 @@ import {
 import { AddAccountModal } from './AddAccountModal';
 import { ChangePlanModal } from './ChangePlanModal';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { regionOf, regions } from './regions';
 import { useAccountChange } from './useAccountChange';
 
 const statuses = Object.keys(statusColors) as AccountStatus[];
@@ -39,7 +42,19 @@ const statusOptions = [
   ...statuses.map((status) => ({ value: status, label: status })),
 ];
 
-const noFilters = { query: '', status: 'all', owner: 'all' };
+const noFilters = { query: '', status: 'all', owner: 'all', region: 'all' };
+
+const exportColumns: ExportColumn<Account>[] = [
+  { title: 'ID', valueOf: ({ id }) => id },
+  { title: 'Account', valueOf: ({ name }) => name },
+  { title: 'Location', valueOf: ({ location }) => location },
+  { title: 'Owner', valueOf: ({ owner }) => owner },
+  { title: 'Plan', valueOf: ({ plan }) => plan },
+  { title: 'Seats', valueOf: ({ seats }) => seats },
+  { title: 'Yearly revenue (USD)', valueOf: yearlyRevenue },
+  { title: 'Renews', valueOf: ({ renews }) => renews },
+  { title: 'Status', valueOf: ({ status }) => status },
+];
 
 type OpenDialog =
   | { kind: 'add' }
@@ -182,13 +197,21 @@ export function AccountsScreen({ user }: { user: Member }) {
             : `${countOf(accounts.length, 'account')} · ${countOf(totalSeats(accounts), 'seat')}`
         }
         actions={
-          <Button
-            variant="primary"
-            disabled={isLoading}
-            onClick={() => setDialog({ kind: 'add' })}
-          >
-            Add account
-          </Button>
+          <>
+            <ExportButton
+              name="accounts"
+              noun="account"
+              rows={shown}
+              columns={exportColumns}
+            />
+            <Button
+              variant="primary"
+              disabled={isLoading}
+              onClick={() => setDialog({ kind: 'add' })}
+            >
+              Add account
+            </Button>
+          </>
         }
       />
       <LoadingTiles
@@ -222,6 +245,16 @@ export function AccountsScreen({ user }: { user: Member }) {
             value={filters.owner}
             onChange={(owner) => filterBy({ owner })}
           />
+          <Select
+            aria-label="Region"
+            options={[
+              { value: 'all', label: 'All regions' },
+              ...toOptions(regions),
+            ]}
+            value={filters.region}
+            onChange={(region) => filterBy({ region })}
+          />
+          <SavedViews list="accounts" filters={filters} onApply={filterBy} />
         </div>
         <Table
           label="Accounts"
@@ -282,7 +315,7 @@ export function AccountsScreen({ user }: { user: Member }) {
               <EmptyState
                 kind="no-results"
                 title="No accounts match these filters"
-                description="Try a different search term, status or owner."
+                description="Try a different search term, status, owner or region."
                 actions={
                   <Button onClick={() => filterBy(noFilters)}>
                     Clear all filters
@@ -324,6 +357,7 @@ function matches(account: Account, filters: typeof noFilters) {
       value.toLowerCase().includes(query),
     ) &&
     (filters.status === 'all' || filters.status === status) &&
-    (filters.owner === 'all' || filters.owner === owner)
+    (filters.owner === 'all' || filters.owner === owner) &&
+    (filters.region === 'all' || filters.region === regionOf(account))
   );
 }

@@ -16,6 +16,7 @@ import { accountsQuery, dailyCallsQuery } from '../api/api';
 import { hrefOf } from '../screens';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
 import { formatDate } from '../shared/dates';
+import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import {
   countOf,
@@ -33,6 +34,16 @@ import {
 } from './usage';
 
 const noFilters = { query: '', plan: 'all' };
+
+const exportColumns: ExportColumn<Account>[] = [
+  { title: 'ID', valueOf: ({ id }) => id },
+  { title: 'Account', valueOf: ({ name }) => name },
+  { title: 'Plan', valueOf: ({ plan }) => plan },
+  { title: 'API calls', valueOf: ({ apiCalls }) => apiCalls },
+  { title: 'API calls included', valueOf: callQuota },
+  { title: 'Overage (USD)', valueOf: overage },
+  { title: 'Storage (GB)', valueOf: ({ storage }) => storage },
+];
 
 export function UsageScreen({ user }: { user: Member }) {
   const queries = useQueries({ queries: [accountsQuery, dailyCallsQuery] });
@@ -115,6 +126,14 @@ export function UsageScreen({ user }: { user: Member }) {
           isLoading
             ? 'Loading…'
             : `August 2026 · ${countOf(accounts.length, 'account')} · quotas depend on the plan and seats`
+        }
+        actions={
+          <ExportButton
+            name="usage"
+            noun="account"
+            rows={shown}
+            columns={exportColumns}
+          />
         }
       />
       <LoadingTiles

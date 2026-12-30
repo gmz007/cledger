@@ -30,6 +30,7 @@ import type {
 import type { Ticket, TicketChanges } from '../support/tickets';
 import type { DailyCalls } from '../usage/usage';
 import type { Member, MemberChanges, NewMember } from '../users/members';
+import type { ListId, NewSavedView, SavedView } from '../views/views';
 
 const request = createClient(server);
 
@@ -57,6 +58,8 @@ export const ticketsQuery = (accountId?: string) =>
 export const eventsQuery = (accountId?: string) =>
   load<AuditEvent[]>(`/events${ofAccount(accountId)}`);
 export const membersQuery = load<Member[]>('/members');
+export const viewsQuery = (list: ListId) =>
+  load<SavedView[]>(`/views?list=${list}`);
 export const settingsQuery = load<Settings>('/settings');
 export const addressCheckQuery = (kind: AddressKind, url: string) =>
   load<AddressCheck>(`/address-checks/${kind}?url=${encodeURIComponent(url)}`);
@@ -119,6 +122,11 @@ export const updateMember = (input: {
 
 export const saveSettings = (settings: Settings) =>
   request('PUT', '/settings', settings);
+
+export const addView = (view: NewSavedView) => request('POST', '/views', view);
+
+export const deleteView = ({ id }: SavedView) =>
+  request('DELETE', `/views/${id}`);
 
 /** Returns what is in the file. It isn't used until the settings are saved. */
 export const uploadCertificate = async (file: File) =>
