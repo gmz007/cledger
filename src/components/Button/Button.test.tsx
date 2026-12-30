@@ -155,3 +155,90 @@ test('keeps the focus when the person leaves the window', async () => {
   await expect.element(button).toHaveAttribute('aria-disabled', 'true');
   await expect.element(button).toHaveFocus();
 });
+
+test('blocks clicks while loading, and keeps its name, width and focus', async () => {
+  const onClick = vi.fn();
+  const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+  const form = (loading: boolean) => (
+    <form onSubmit={onSubmit}>
+      <input aria-label="Name" />
+      <Button
+        type="submit"
+        variant="primary"
+        loading={loading}
+        onClick={onClick}
+      >
+        Save changes
+      </Button>
+    </form>
+  );
+  const screen = await render(form(false));
+  const button = screen.getByRole('button', { name: 'Save changes' });
+  const { width } = button.element().getBoundingClientRect();
+  await button.click();
+  await screen.rerender(form(true));
+
+  await expect.element(button).toHaveAttribute('aria-busy', 'true');
+  await expect.element(button).toHaveFocus();
+  expect(button.element().getBoundingClientRect().width).toBe(width);
+  await expectAccessible(screen.container);
+
+  await userEvent.keyboard('{Enter}');
+  // Enter in a field presses the button too.
+  await screen.getByRole('textbox').click();
+  await userEvent.keyboard('{Enter}');
+  expect(onClick).toHaveBeenCalledOnce();
+  expect(onSubmit).toHaveBeenCalledOnce();
+
+  // It can still be reached.
+  await userEvent.tab();
+  await expect.element(button).toHaveFocus();
+});
+
+test('keeps the focus from start to end of loading, and works again', async () => {
+  const onClick = vi.fn();
+  const save = (loading: boolean) => (
+    <Button loading={loading} onClick={onClick}>
+      Save
+    </Button>
+  );
+  const screen = await render(save(false));
+  const button = screen.getByRole('button', { name: 'Save' });
+  await userEvent.tab();
+  await screen.rerender(save(true));
+  await userEvent.keyboard('{Enter}');
+  await userEvent.keyboard(' ');
+  expect(onClick).not.toHaveBeenCalled();
+
+  await screen.rerender(save(false));
+  await expect.element(button).toHaveFocus();
+  await expect.element(button).not.toHaveAttribute('aria-busy');
+  await expect.element(button).not.toHaveAttribute('aria-disabled');
+  await userEvent.keyboard('{Enter}');
+  expect(onClick).toHaveBeenCalledOnce();
+});
+
+test('keeps the focus when loading ends and it is disabled', async () => {
+  const screen = await render(<Button loading>Save</Button>);
+  const button = screen.getByRole('button', { name: 'Save' });
+  await userEvent.tab();
+  await screen.rerender(<Button disabled>Save</Button>);
+
+  await expect.element(button).toHaveFocus();
+  await expect.element(button).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('opens no menu while loading', async () => {
+  const screen = await render(
+    <DropdownMenu
+      trigger={<Button loading>Snooze</Button>}
+      items={[{ label: 'For an hour', onClick: vi.fn() }]}
+    />,
+  );
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}');
+  await userEvent.keyboard('{ArrowDown}');
+  await screen.getByRole('button').click({ force: true });
+
+  await expect.element(screen.getByRole('menu')).not.toBeInTheDocument();
+});

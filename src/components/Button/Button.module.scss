@@ -96,6 +96,53 @@
   }
 }
 
+// The label stays, out of sight, so that it keeps the width and the name.
+.button.loading {
+  position: relative;
+  color: transparent;
+  text-decoration: none;
+  cursor: progress;
+
+  &::after {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    border: 2px solid var(--cl-secondary);
+    border-right-color: transparent;
+    border-radius: 50%;
+    content: '';
+    animation: turn 800ms linear infinite;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+// Still reads as "wait" without turning.
+@media (prefers-reduced-motion: reduce) {
+  .button.loading::after {
+    animation: none;
+  }
+}
+
+// High-contrast mode would bring the label back, on top of the ring.
+@media (forced-colors: active) {
+  .button.loading {
+    border-color: GrayText;
+    background: ButtonFace;
+    forced-color-adjust: none;
+
+    &::after {
+      border-color: ButtonText;
+      border-right-color: transparent;
+    }
+  }
+}
+
 .button:focus-visible {
   @include focus-ring;
 }

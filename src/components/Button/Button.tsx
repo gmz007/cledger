@@ -7,6 +7,11 @@ export type ButtonVariant = 'primary' | 'secondary' | 'destructive' | 'text';
 export interface ButtonProps extends ComponentPropsWithoutRef<'button'> {
   /** How much emphasis the button carries. Defaults to `secondary`. */
   variant?: ButtonVariant;
+  /**
+   * Shows that the action is running, and blocks another click. The button
+   * keeps its width and the focus.
+   */
+  loading?: boolean;
 }
 
 // forwardRef is still needed for React 18.
@@ -17,10 +22,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       variant = 'secondary',
       type = 'button',
       disabled = false,
+      loading = false,
       className,
       onClick,
       onFocus,
       onBlur,
+      children,
       ...props
     },
     ref,
@@ -29,13 +36,20 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     // while it has the focus, such as Next on the last page, keeps it until the
     // person moves on, and only then becomes disabled for the browser too.
     const [hasFocus, setHasFocus] = useState(false);
-    const onlyLooksDisabled = disabled && hasFocus;
+    // One that is loading stays in the tab order, as it will be back soon.
+    const isDisabled = disabled && !hasFocus && !loading;
+    const onlyLooksDisabled = (disabled || loading) && !isDisabled;
 
     return (
       <button
         ref={ref}
         type={type}
-        className={classNames(styles.button, styles[variant], className)}
+        className={classNames(
+          styles.button,
+          styles[variant],
+          loading && styles.loading,
+          className,
+        )}
         {...props}
         // A menu or a popover may open on these instead of on a click.
         {...(onlyLooksDisabled && {
@@ -43,8 +57,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           onMouseDown: undefined,
           onKeyDown: undefined,
         })}
-        disabled={disabled && !onlyLooksDisabled}
+        disabled={isDisabled}
         aria-disabled={onlyLooksDisabled || props['aria-disabled']}
+        aria-busy={loading || props['aria-busy']}
         onClick={(event) => {
           if (onlyLooksDisabled) {
             // Also stops it from submitting a form.
@@ -65,7 +80,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           }
           onBlur?.(event);
         }}
-      />
+      >
+        {children}
+      </button>
     );
   },
 );

@@ -3,6 +3,8 @@ import { Example } from '../../ui/Example';
 import { PropsTable } from '../../ui/PropsTable';
 import { Disabled } from './demos/Disabled';
 import disabledCode from './demos/Disabled.tsx?raw';
+import { Loading } from './demos/Loading';
+import loadingCode from './demos/Loading.tsx?raw';
 import { SubmitForm } from './demos/SubmitForm';
 import submitFormCode from './demos/SubmitForm.tsx?raw';
 import { Variants } from './demos/Variants';
@@ -44,6 +46,13 @@ export function ButtonPage() {
             <Disabled />
           </Example>
           <Example
+            title="Loading"
+            description="Shows that the action is running, and blocks clicks."
+            code={loadingCode}
+          >
+            <Loading />
+          </Example>
+          <Example
             title="In a form"
             description="Only a button with type “submit” sends the form."
             code={submitFormCode}
@@ -76,6 +85,13 @@ export function ButtonPage() {
               description: 'Blocks the action and greys the button out.',
             },
             {
+              name: 'loading',
+              type: 'boolean',
+              defaultValue: 'false',
+              description:
+                'Shows that the action is running, and blocks another click.',
+            },
+            {
               name: 'onClick',
               type: '(event) => void',
               description: 'Runs on click, Enter or Space.',
@@ -94,7 +110,8 @@ export function ButtonPage() {
         <p>
           A button that becomes disabled while it has the focus, such as Send
           after a click, keeps the focus until the person moves on. Clicks do
-          nothing in the meantime.
+          nothing in the meantime. One that is loading also stays in the tab
+          order.
         </p>
       </section>
     </>
