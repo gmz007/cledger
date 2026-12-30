@@ -11,7 +11,11 @@ import {
   Table,
   type TableColumn,
 } from 'cledger';
-import { getAccounts } from '../api/accounts';
+import {
+  getAccountSummary,
+  searchAccounts,
+  type AccountSummary,
+} from '../api/accounts';
 import { getMembers } from '../api/members';
 import { useLoad } from '../../shared/useLoad';
 import { hrefOf } from '../screens';
@@ -20,12 +24,12 @@ import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf, formatCount, formatShortMoney } from '../shared/format';
 import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
+import { ListFailed, useList, useSelectedRows } from '../shared/useList';
 import { namesOfMembersWith, shortName, type Member } from '../users/members';
 import { SavedViews } from '../views/SavedViews';
 import {
   isPaying,
   statusColors,
-  totalSeats,
   yearlyRevenue,
   type Account,
   type AccountStatus,
@@ -33,7 +37,7 @@ import {
 import { AddAccountModal } from './AddAccountModal';
 import { ChangePlanModal } from './ChangePlanModal';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
-import { regionOf, regions } from './regions';
+import { regions } from './regions';
 import { useAccountChange } from './useAccountChange';
 
 const statuses = Object.keys(statusColors) as AccountStatus[];
@@ -44,6 +48,14 @@ const statusOptions = [
 ];
 
 const noFilters = { query: '', status: 'all', owner: 'all', region: 'all' };
+
+/** Until it is loaded. */
+const noSummary: AccountSummary = {
+  accounts: 0,
+  seats: 0,
+  byStatus: {},
+  owners: [],
+};
 
 const exportColumns: ExportColumn<Account>[] = [
   { title: 'ID', valueOf: ({ id }) => id },
@@ -64,30 +76,20 @@ type OpenDialog =
 
 export function AccountsScreen({ user }: { user: Member }) {
   const { data, isLoading, error, retry } = useLoad(() =>
-    Promise.all([getAccounts(), getMembers()]),
+    Promise.all([getAccountSummary(), getMembers()]),
   );
-  const [accounts = [], members = []] = data ?? [];
+  const [summary = noSummary, members = []] = data ?? [];
+  const list = useList(searchAccounts, noFilters);
+  const selection = useSelectedRows(searchAccounts, list.filters);
+  const selected = selection.rows;
   const change = useAccountChange();
   const running = change.input;
   const people = namesOfMembersWith('accounts', members);
   // Someone who left may still have accounts.
-  const owners = [
-    ...new Set([...people, ...accounts.map(({ owner }) => owner)]),
-  ];
-  const [filters, setFilters] = useState(noFilters);
-  const [page, setPage] = useState(1);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const owners = [...new Set([...people, ...summary.owners])];
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
 
-  const shown = accounts.filter((account) => matches(account, filters));
-  // Only rows that match, so that an action can't reach one that is hidden.
-  const selected = shown.filter(({ id }) => selectedIds.includes(id));
   const closeDialog = () => setDialog(null);
-
-  function filterBy(change: Partial<typeof noFilters>) {
-    setFilters({ ...filters, ...change });
-    setPage(1);
-  }
 
   const columns: TableColumn<Account>[] = [
     {
@@ -96,12 +98,12 @@ export function AccountsScreen({ user }: { user: Member }) {
       width: '19%',
       href: ({ id }) => hrefOf('accounts', id),
       detail: (account) => account.id,
-      compare: (a, b) => a.name.localeCompare(b.name),
+      sortable: true,
     },
     {
       key: 'owner',
       title: 'Owner',
-      compare: (a, b) => a.owner.localeCompare(b.owner),
+      sortable: true,
     },
     { key: 'plan', title: 'Plan' },
     {
@@ -110,7 +112,7 @@ export function AccountsScreen({ user }: { user: Member }) {
       width: 100,
       mono: true,
       render: (account) => formatCount(account.seats),
-      compare: (a, b) => a.seats - b.seats,
+      sortable: true,
     },
     {
       key: 'revenue',
@@ -118,7 +120,7 @@ export function AccountsScreen({ user }: { user: Member }) {
       width: 92,
       mono: true,
       render: (account) => formatShortMoney(yearlyRevenue(account)),
-      compare: (a, b) => yearlyRevenue(a) - yearlyRevenue(b),
+      sortable: true,
     },
     {
       key: 'renews',
@@ -126,7 +128,7 @@ export function AccountsScreen({ user }: { user: Member }) {
       width: 132,
       mono: true,
       render: (account) => formatDate(account.renews),
-      compare: (a, b) => a.renews.localeCompare(b.renews),
+      sortable: true,
     },
     {
       key: 'status',
@@ -188,7 +190,16 @@ export function AccountsScreen({ user }: { user: Member }) {
   ];
 
   if (error)
-    return <LoadFailed title="Accounts" error={error} onRetry={retry} />;
+    return (
+      <LoadFailed
+        title="Accounts"
+        error={error}
+        onRetry={() => {
+          retry();
+          list.retry();
+        }}
+      />
+    );
 
   return (
     <>
@@ -197,14 +208,14 @@ export function AccountsScreen({ user }: { user: Member }) {
         description={
           isLoading
             ? 'Loading…'
-            : `${countOf(accounts.length, 'account')} · ${countOf(totalSeats(accounts), 'seat')}`
+            : `${countOf(summary.accounts, 'account')} · ${countOf(summary.seats, 'seat')}`
         }
         actions={
           <>
             <ExportButton
               name="accounts"
               noun="account"
-              rows={shown}
+              list={list}
               columns={exportColumns}
             />
             <Button
@@ -221,7 +232,7 @@ export function AccountsScreen({ user }: { user: Member }) {
         isLoading={isLoading}
         items={statuses.map((status) => ({
           label: status,
-          value: accounts.filter((account) => account.status === status).length,
+          value: summary.byStatus[status] ?? 0,
         }))}
       />
       <Panel flush>
@@ -230,14 +241,14 @@ export function AccountsScreen({ user }: { user: Member }) {
             type="search"
             aria-label="Search accounts"
             placeholder="Search name, place or ID…"
-            value={filters.query}
-            onChange={(event) => filterBy({ query: event.target.value })}
+            value={list.filters.query}
+            onChange={(event) => list.filterBy({ query: event.target.value })}
           />
           <Select
             aria-label="Status"
             options={statusOptions}
-            value={filters.status}
-            onChange={(status) => filterBy({ status })}
+            value={list.filters.status}
+            onChange={(status) => list.filterBy({ status })}
           />
           <Select
             aria-label="Owner"
@@ -245,8 +256,8 @@ export function AccountsScreen({ user }: { user: Member }) {
               { value: 'all', label: 'All owners' },
               ...toOptions(owners),
             ]}
-            value={filters.owner}
-            onChange={(owner) => filterBy({ owner })}
+            value={list.filters.owner}
+            onChange={(owner) => list.filterBy({ owner })}
           />
           <Select
             aria-label="Region"
@@ -254,27 +265,30 @@ export function AccountsScreen({ user }: { user: Member }) {
               { value: 'all', label: 'All regions' },
               ...toOptions(regions),
             ]}
-            value={filters.region}
-            onChange={(region) => filterBy({ region })}
+            value={list.filters.region}
+            onChange={(region) => list.filterBy({ region })}
           />
-          <SavedViews list="accounts" filters={filters} onApply={filterBy} />
+          <SavedViews
+            list="accounts"
+            filters={list.filters}
+            onApply={list.filterBy}
+          />
         </div>
         <Table
           label="Accounts"
           columns={columns}
-          data={shown}
-          loading={isLoading}
+          {...list.tableProps}
           rowKey={(account) => account.id}
-          pageSize={10}
-          page={page}
-          onPageChange={setPage}
-          selectedKeys={selected.map(({ id }) => id)}
-          onSelectionChange={setSelectedIds}
+          {...selection.tableProps}
           selectionActions={
             <>
               <DropdownMenu
                 trigger={
-                  <Button variant="text" loading={running?.type === 'reassign'}>
+                  <Button
+                    variant="text"
+                    disabled={selection.isLoading}
+                    loading={running?.type === 'reassign'}
+                  >
                     Reassign owner&ensp;▾
                   </Button>
                 }
@@ -290,6 +304,7 @@ export function AccountsScreen({ user }: { user: Member }) {
               />
               <Button
                 variant="text"
+                disabled={selection.isLoading}
                 onClick={() => setDialog({ kind: 'plan', accounts: selected })}
               >
                 Change plan
@@ -309,7 +324,9 @@ export function AccountsScreen({ user }: { user: Member }) {
             </>
           }
           empty={
-            accounts.length === 0 ? (
+            list.error ? (
+              <ListFailed error={list.error} onRetry={list.retry} />
+            ) : summary.accounts === 0 ? (
               <EmptyState
                 title="No accounts yet"
                 description="Accounts you add appear here."
@@ -320,7 +337,7 @@ export function AccountsScreen({ user }: { user: Member }) {
                 title="No accounts match these filters"
                 description="Try a different search term, status, owner or region."
                 actions={
-                  <Button onClick={() => filterBy(noFilters)}>
+                  <Button onClick={() => list.filterBy(noFilters)}>
                     Clear all filters
                   </Button>
                 }
@@ -337,7 +354,7 @@ export function AccountsScreen({ user }: { user: Member }) {
           onClose={closeDialog}
           onAdded={() => {
             // Shows the new account, which is first in the list.
-            filterBy(noFilters);
+            list.filterBy(noFilters);
             closeDialog();
           }}
         />
@@ -349,18 +366,5 @@ export function AccountsScreen({ user }: { user: Member }) {
         <DeleteAccountDialog account={dialog.account} onClose={closeDialog} />
       )}
     </>
-  );
-}
-
-function matches(account: Account, filters: typeof noFilters) {
-  const { id, name, location, owner, plan, status } = account;
-  const query = filters.query.trim().toLowerCase();
-  return (
-    [id, name, location, owner, plan, status].some((value) =>
-      value.toLowerCase().includes(query),
-    ) &&
-    (filters.status === 'all' || filters.status === status) &&
-    (filters.owner === 'all' || filters.owner === owner) &&
-    (filters.region === 'all' || filters.region === regionOf(account))
   );
 }

@@ -11,14 +11,20 @@ import {
   type DateRange,
   type TableColumn,
 } from 'cledger';
-import { getEvents, getAuditRetention } from '../api/auditLog';
+import {
+  getAuditRetention,
+  getEventSummary,
+  searchEvents,
+  type NumberedEvent,
+} from '../api/auditLog';
 import { useLoad } from '../../shared/useLoad';
-import { formatTime, isWithin, today } from '../shared/dates';
+import { formatTime, today } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf } from '../shared/format';
 import { LoadFailed } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
-import { eventNames, type AuditEvent } from './events';
+import { ListFailed, useList } from '../shared/useList';
+import type { AuditEvent } from './events';
 import { RetentionModal } from './RetentionModal';
 
 /** The kinds of record that events are about, from the start of their code. */
@@ -44,7 +50,7 @@ const resultOptions = [
   ...toOptions(['Success', 'Failed', 'Denied']),
 ];
 
-const columns: TableColumn<AuditEvent & { number: number }>[] = [
+const columns: TableColumn<NumberedEvent>[] = [
   {
     key: 'time',
     title: 'Time (UTC)',
@@ -84,26 +90,23 @@ const exportColumns: ExportColumn<AuditEvent>[] = [
 
 export function AuditScreen() {
   const { data, isLoading, error, retry } = useLoad(() =>
-    Promise.all([getEvents(), getAuditRetention()]),
+    Promise.all([getEventSummary(), getAuditRetention()]),
   );
-  const [events = [], retention] = data ?? [];
-  const [filters, setFilters] = useState(noFilters);
-  const [page, setPage] = useState(1);
+  const [summary, retention] = data ?? [];
+  const list = useList(searchEvents, noFilters, 15);
   const [configuring, setConfiguring] = useState(false);
 
-  const actors = [...new Set(events.map(({ actor }) => actor))].sort();
-  const shown = events
-    // The place in the log identifies an event, even among others at that time.
-    .map((event, index) => ({ ...event, number: events.length - index }))
-    .filter((event) => matches(event, filters));
-
-  function filterBy(change: Partial<typeof noFilters>) {
-    setFilters({ ...filters, ...change });
-    setPage(1);
-  }
-
   if (error)
-    return <LoadFailed title="Audit log" error={error} onRetry={retry} />;
+    return (
+      <LoadFailed
+        title="Audit log"
+        error={error}
+        onRetry={() => {
+          retry();
+          list.retry();
+        }}
+      />
+    );
 
   return (
     <>
@@ -112,7 +115,7 @@ export function AuditScreen() {
         description={
           isLoading
             ? 'Loading…'
-            : `${countOf(events.length, 'event')} since 24 Aug 2026 · kept for ${retention} months`
+            : `${countOf(summary?.events ?? 0, 'event')} since 24 Aug 2026 · kept for ${retention} months`
         }
         actions={
           <>
@@ -122,7 +125,7 @@ export function AuditScreen() {
             <ExportButton
               name="audit-log"
               noun="event"
-              rows={shown}
+              list={list}
               columns={exportColumns}
             />
           </>
@@ -134,60 +137,60 @@ export function AuditScreen() {
             type="search"
             aria-label="Search events"
             placeholder="Search actor, event or target…"
-            value={filters.query}
-            onChange={(event) => filterBy({ query: event.target.value })}
+            value={list.filters.query}
+            onChange={(event) => list.filterBy({ query: event.target.value })}
           />
           <Select
             aria-label="Event"
             options={areas}
-            value={filters.area}
-            onChange={(area) => filterBy({ area })}
+            value={list.filters.area}
+            onChange={(area) => list.filterBy({ area })}
           />
           <Select
             aria-label="Actor"
             options={[
               { value: 'all', label: 'All actors' },
-              ...toOptions(actors),
+              ...toOptions(summary?.actors ?? []),
             ]}
-            value={filters.actor}
-            onChange={(actor) => filterBy({ actor })}
+            value={list.filters.actor}
+            onChange={(actor) => list.filterBy({ actor })}
           />
           <Select
             aria-label="Result"
             options={resultOptions}
-            value={filters.result}
-            onChange={(result) => filterBy({ result })}
+            value={list.filters.result}
+            onChange={(result) => list.filterBy({ result })}
           />
           <DateRangePicker
             className="period"
             aria-label="Period"
             min="2026-08-24"
             max={today}
-            value={filters.period}
-            onChange={(period) => filterBy({ period })}
+            value={list.filters.period}
+            onChange={(period) => list.filterBy({ period })}
           />
         </div>
         <Table
           label="Events"
           density="compact"
           columns={columns}
-          data={shown}
-          loading={isLoading}
+          {...list.tableProps}
           rowKey={({ number }) => String(number)}
-          pageSize={15}
-          page={page}
-          onPageChange={setPage}
           empty={
-            <EmptyState
-              kind="no-results"
-              title="No events match these filters"
-              description="Try a different search term, actor, result or period."
-              actions={
-                <Button onClick={() => filterBy(noFilters)}>
-                  Clear all filters
-                </Button>
-              }
-            />
+            list.error ? (
+              <ListFailed error={list.error} onRetry={list.retry} />
+            ) : (
+              <EmptyState
+                kind="no-results"
+                title="No events match these filters"
+                description="Try a different search term, actor, result or period."
+                actions={
+                  <Button onClick={() => list.filterBy(noFilters)}>
+                    Clear all filters
+                  </Button>
+                }
+              />
+            )
           }
         />
       </Panel>
@@ -198,19 +201,5 @@ export function AuditScreen() {
         />
       )}
     </>
-  );
-}
-
-function matches(entry: AuditEvent, filters: typeof noFilters) {
-  const { time, actor, event, target, result } = entry;
-  const query = filters.query.trim().toLowerCase();
-  return (
-    [actor, event, eventNames[event], target].some((value) =>
-      value.toLowerCase().includes(query),
-    ) &&
-    (filters.area === 'all' || event.startsWith(`${filters.area}.`)) &&
-    (filters.actor === 'all' || filters.actor === actor) &&
-    (filters.result === 'all' || filters.result === result) &&
-    isWithin(time.slice(0, 10), filters.period)
   );
 }

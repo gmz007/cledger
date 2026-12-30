@@ -6,38 +6,34 @@ import {
   Panel,
   useToast,
 } from 'cledger';
-import { sendReminders } from '../api/billing';
+import { sendReminders, type BillingSummary } from '../api/billing';
 import { useChange } from '../../shared/useChange';
-import type { AuditEvent } from '../audit/events';
 import { countOf, formatMoney } from '../shared/format';
 import { LoadingLine } from '../shared/loading';
-import { daysOverdue, totalAmount, type Invoice } from './invoices';
 
 /** What is being done about late payments. */
 export function CollectionsPanel(props: {
-  overdue: Invoice[];
-  events: AuditEvent[];
+  summary: BillingSummary;
   isLoading: boolean;
 }) {
-  const { overdue, events, isLoading } = props;
+  const { summary, isLoading } = props;
+  const { overdue } = summary;
   const [reminding, setReminding] = useState(false);
   const toast = useToast();
   const remind = useChange(sendReminders, () =>
     toast.show({
       status: 'success',
-      title: `${countOf(overdue.length, 'reminder')} sent`,
+      title: `${countOf(overdue.count, 'reminder')} sent`,
     }),
   );
 
-  const countEvents = (code: AuditEvent['event']) =>
-    events.filter(({ event }) => event === code).length;
   const rows = [
-    { label: 'Reminders sent this week', value: countEvents('invoice.remind') },
-    { label: 'Cards charged again', value: countEvents('payment.retry') },
-    { label: 'Invoices credited', value: countEvents('invoice.credit') },
+    { label: 'Reminders sent this week', value: summary.reminders },
+    { label: 'Cards charged again', value: summary.retries },
+    { label: 'Invoices credited', value: summary.credits },
     {
       label: 'More than 60 days late',
-      value: overdue.filter((invoice) => daysOverdue(invoice) > 60).length,
+      value: summary.overdueFor60Days,
     },
   ];
 
@@ -46,7 +42,7 @@ export function CollectionsPanel(props: {
       title="Collections"
       extra={
         <Button
-          disabled={overdue.length === 0}
+          disabled={overdue.count === 0}
           onClick={() => setReminding(true)}
         >
           Remind all
@@ -69,7 +65,7 @@ export function CollectionsPanel(props: {
         }
         confirmLoading={remind.isSaving}
         title="Remind all"
-        description={`${countOf(overdue.length, 'invoice')} · ${formatMoney(totalAmount(overdue))} overdue`}
+        description={`${countOf(overdue.count, 'invoice')} · ${formatMoney(overdue.amount)} overdue`}
         warning={{
           title: 'Every customer who is late gets an email',
           description: 'One for each invoice, with a copy of it.',

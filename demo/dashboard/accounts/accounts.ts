@@ -5,6 +5,12 @@ export type AccountStatus =
   'Active' | 'Onboarding' | 'Renewal due' | 'Suspended';
 export type PaymentMethod = 'Bank transfer' | 'Direct debit' | 'Card';
 
+export const paymentMethods: PaymentMethod[] = [
+  'Bank transfer',
+  'Direct debit',
+  'Card',
+];
+
 /** A customer of Meridian. */
 export interface Account {
   id: string;

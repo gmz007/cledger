@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button, useToast } from 'cledger';
 import { today } from './dates';
 import { countOf } from './format';
@@ -7,31 +8,43 @@ export interface ExportColumn<Row> {
   valueOf: (row: Row) => string | number | null | undefined;
 }
 
-/** Downloads the rows of a list as a CSV file, for a spreadsheet. */
+/** Downloads the rows of all pages as a CSV file, for a spreadsheet. */
 export function ExportButton<Row>(props: {
   /** Starts the name of the file, such as "accounts". */
   name: string;
   /** What a row is, such as "account". */
   noun: string;
-  rows: Row[];
+  /** A list as useList returns it. */
+  list: { total?: number; loadAll: () => Promise<Row[]> };
   columns: ExportColumn<Row>[];
 }) {
-  const { name, noun, rows, columns } = props;
+  const { name, noun, list, columns } = props;
+  const [isLoading, setIsLoading] = useState(false);
   const toast = useToast();
 
+  async function exportRows() {
+    setIsLoading(true);
+    try {
+      const rows = await list.loadAll();
+      const fileName = `${name}-${today}.csv`;
+      download(fileName, toCsv(rows, columns));
+      toast.show({
+        status: 'success',
+        title: `${countOf(rows.length, noun)} exported`,
+        description: fileName,
+      });
+    } catch (error) {
+      toast.show({
+        status: 'error',
+        title: 'Nothing was exported',
+        description: (error as Error).message,
+      });
+    }
+    setIsLoading(false);
+  }
+
   return (
-    <Button
-      disabled={rows.length === 0}
-      onClick={() => {
-        const fileName = `${name}-${today}.csv`;
-        download(fileName, toCsv(rows, columns));
-        toast.show({
-          status: 'success',
-          title: `${countOf(rows.length, noun)} exported`,
-          description: fileName,
-        });
-      }}
-    >
+    <Button disabled={!list.total} loading={isLoading} onClick={exportRows}>
       Export CSV
     </Button>
   );

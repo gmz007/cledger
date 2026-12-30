@@ -1,10 +1,9 @@
-import type { ReactNode } from 'react';
-import { Badge, Table, type TableColumn } from 'cledger';
+import { Badge, Table, type TableColumn, type TableProps } from 'cledger';
 import { hrefOf } from '../screens';
 import { formatDate } from '../shared/dates';
 import { formatMoney } from '../shared/format';
 import { canOpen, type Member } from '../users/members';
-import { daysOverdue, statusOf, type Invoice } from './invoices';
+import { daysOverdue, invoiceOrders, statusOf, type Invoice } from './invoices';
 
 const statusColors = {
   Open: 'info',
@@ -24,23 +23,20 @@ export function InvoiceStatus({ invoice }: { invoice: Invoice }) {
   );
 }
 
-/** The invoices of one account, or of all. */
-export function InvoiceTable(props: {
-  invoices: Invoice[];
-  user: Member;
-  showAccount?: boolean;
-  page?: number;
-  onPageChange?: (page: number) => void;
-  loading?: boolean;
-  empty?: ReactNode;
-}) {
-  const { invoices, user, showAccount = true, ...table } = props;
+/** The invoices of one account, or one page of all of them. */
+export function InvoiceTable(
+  props: Omit<TableProps<Invoice>, 'label' | 'columns' | 'rowKey'> & {
+    user: Member;
+    showAccount?: boolean;
+  },
+) {
+  const { user, showAccount = true, ...table } = props;
 
   const accountColumn: TableColumn<Invoice> = {
     key: 'billedTo',
     title: 'Account',
     width: '28%',
-    compare: (a, b) => a.billedTo.localeCompare(b.billedTo),
+    compare: invoiceOrders.billedTo,
   };
   const columns: TableColumn<Invoice>[] = [
     {
@@ -57,21 +53,21 @@ export function InvoiceTable(props: {
       title: 'Issued',
       mono: true,
       render: ({ issued }) => formatDate(issued),
-      compare: (a, b) => a.issued.localeCompare(b.issued),
+      compare: invoiceOrders.issued,
     },
     {
       key: 'due',
       title: 'Due',
       mono: true,
       render: ({ due }) => formatDate(due),
-      compare: (a, b) => a.due.localeCompare(b.due),
+      compare: invoiceOrders.due,
     },
     {
       key: 'amount',
       title: 'Amount',
       mono: true,
       render: ({ amount }) => formatMoney(amount),
-      compare: (a, b) => a.amount - b.amount,
+      compare: invoiceOrders.amount,
     },
     {
       key: 'status',
@@ -85,7 +81,6 @@ export function InvoiceTable(props: {
     <Table
       label="Invoices"
       columns={columns}
-      data={invoices}
       rowKey={({ id }) => id}
       pageSize={10}
       empty="No invoices yet. They appear here once they are issued."

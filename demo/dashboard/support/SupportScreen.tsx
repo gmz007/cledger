@@ -11,15 +11,23 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { getAccounts } from '../api/accounts';
+import { getAccountNames } from '../api/accounts';
 import { getMembers } from '../api/members';
 import { useLoad } from '../../shared/useLoad';
-import { getTickets, updateTickets } from '../api/tickets';
+import {
+  getTicket,
+  getTicketSummary,
+  searchTickets,
+  updateTickets,
+  type NamedTicket,
+  type TicketSummary,
+} from '../api/tickets';
 import { useChange } from '../../shared/useChange';
 import { hrefOf, openScreen } from '../screens';
 import { countOf } from '../shared/format';
 import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
+import { ListFailed, useList, useSelectedRows } from '../shared/useList';
 import { canOpen, namesOfMembersWith, type Member } from '../users/members';
 import { SavedViews } from '../views/SavedViews';
 import { AssignmentRulesModal } from './AssignmentRulesModal';
@@ -31,7 +39,6 @@ import {
   isBreachingSoon,
   priorities,
   priorityOptions,
-  type Ticket,
   type TicketChanges,
 } from './tickets';
 
@@ -54,6 +61,9 @@ const defaultFilters = {
   status: 'Open',
 };
 
+/** Until it is loaded. */
+const noSummary: TicketSummary = { open: 0, breaching: 0, unassigned: 0 };
+
 export function SupportScreen(props: {
   user: Member;
   ticketId?: string;
@@ -61,35 +71,21 @@ export function SupportScreen(props: {
 }) {
   const { user, ticketId, onCloseTicket } = props;
   const { data, isLoading, error, retry } = useLoad(() =>
-    Promise.all([getAccounts(), getTickets(), getMembers()]),
+    Promise.all([getTicketSummary(), getAccountNames(), getMembers()]),
   );
-  const [accounts = [], tickets = [], members = []] = data ?? [];
-  const [filters, setFilters] = useState(defaultFilters);
-  const [page, setPage] = useState(1);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [summary = noSummary, accounts = [], members = []] = data ?? [];
+  const list = useList(searchTickets, defaultFilters);
+  const selection = useSelectedRows(searchTickets, list.filters);
+  const opened = useLoad(
+    async () => (ticketId ? getTicket(ticketId) : null),
+    [ticketId],
+  );
+  // One from the list opens at once. A link can open any other.
+  const openTicket = opened.data ?? list.rows.find(({ id }) => id === ticketId);
   const [dialog, setDialog] = useState<'new' | 'rules' | null>(null);
   const toast = useToast();
 
   const people = namesOfMembersWith('support', members);
-  const accountNames = new Map(accounts.map(({ id, name }) => [id, name]));
-  const nameOf = ({ accountId }: Ticket) => accountNames.get(accountId) ?? '';
-
-  const shown = tickets.filter((ticket) =>
-    matches(ticket, nameOf(ticket), filters),
-  );
-  // Only rows that match, so that an action can't reach one that is hidden.
-  const selected = shown
-    .map(({ id }) => id)
-    .filter((id) => selectedIds.includes(id));
-  const open = tickets.filter(({ status }) => status === 'Open');
-  const breaching = open.filter(isBreachingSoon);
-  const unassigned = open.filter(({ assignee }) => assignee === null);
-  const openTicket = tickets.find(({ id }) => id === ticketId);
-
-  function filterBy(change: Partial<typeof defaultFilters>) {
-    setFilters({ ...filters, ...change });
-    setPage(1);
-  }
 
   const update = useChange(updateTickets, (_, { ids, changes }) =>
     toast.show({
@@ -99,9 +95,9 @@ export function SupportScreen(props: {
   );
   const running = update.input?.changes;
   const updateSelected = (changes: TicketChanges) =>
-    update.run({ ids: selected, changes });
+    update.run({ ids: selection.rows.map(({ id }) => id), changes });
 
-  const columns: TableColumn<Ticket>[] = [
+  const columns: TableColumn<NamedTicket>[] = [
     { key: 'id', title: 'ID', mono: true, width: 108 },
     {
       key: 'subject',
@@ -109,10 +105,9 @@ export function SupportScreen(props: {
       onClick: ({ id }) => openScreen('support', id),
     },
     {
-      key: 'account',
+      key: 'accountName',
       title: 'Account',
       width: '15%',
-      render: nameOf,
       href: ({ accountId }) =>
         canOpen(user, 'accounts') ? hrefOf('accounts', accountId) : undefined,
     },
@@ -126,8 +121,7 @@ export function SupportScreen(props: {
         ) : (
           priority
         ),
-      compare: (a, b) =>
-        priorities.indexOf(a.priority) - priorities.indexOf(b.priority),
+      sortable: true,
     },
     { key: 'assignee', title: 'Assignee', width: 124 },
     {
@@ -140,13 +134,23 @@ export function SupportScreen(props: {
           {formatTimeLeft(ticket.minutesLeft)}
         </span>
       ),
-      compare: (a, b) => a.minutesLeft - b.minutesLeft,
+      sortable: true,
     },
     { key: 'updated', title: 'Updated', mono: true, width: 176 },
   ];
 
   if (error)
-    return <LoadFailed title="Support queue" error={error} onRetry={retry} />;
+    return (
+      <LoadFailed
+        title="Support queue"
+        error={error}
+        onRetry={() => {
+          retry();
+          list.retry();
+          opened.retry();
+        }}
+      />
+    );
 
   return (
     <>
@@ -155,7 +159,7 @@ export function SupportScreen(props: {
         description={
           isLoading
             ? 'Loading…'
-            : `${countOf(open.length, 'open ticket')} · target 10`
+            : `${countOf(summary.open, 'open ticket')} · target 10`
         }
         actions={
           <>
@@ -175,14 +179,14 @@ export function SupportScreen(props: {
       <LoadingTiles
         isLoading={isLoading}
         items={[
-          { label: 'Open', value: open.length },
+          { label: 'Open', value: summary.open },
           {
             label: 'Breaching SLA',
-            value: breaching.length,
+            value: summary.breaching,
             detail: 'Within 2 hours',
-            trend: breaching.length > 0 ? 'bad' : undefined,
+            trend: summary.breaching > 0 ? 'bad' : undefined,
           },
-          { label: 'Unassigned', value: unassigned.length },
+          { label: 'Unassigned', value: summary.unassigned },
           {
             label: 'Median first response',
             value: '1h 42m',
@@ -197,14 +201,14 @@ export function SupportScreen(props: {
             type="search"
             aria-label="Search tickets"
             placeholder="Search subject, ID or account…"
-            value={filters.query}
-            onChange={(event) => filterBy({ query: event.target.value })}
+            value={list.filters.query}
+            onChange={(event) => list.filterBy({ query: event.target.value })}
           />
           <Select
             aria-label="Priority"
             options={priorityFilterOptions}
-            value={filters.priority}
-            onChange={(priority) => filterBy({ priority })}
+            value={list.filters.priority}
+            onChange={(priority) => list.filterBy({ priority })}
           />
           <Select
             aria-label="Assignee"
@@ -213,35 +217,35 @@ export function SupportScreen(props: {
               { value: 'nobody', label: 'Unassigned' },
               ...toOptions(people),
             ]}
-            value={filters.assignee}
-            onChange={(assignee) => filterBy({ assignee })}
+            value={list.filters.assignee}
+            onChange={(assignee) => list.filterBy({ assignee })}
           />
           <Select
             aria-label="Status"
             options={statusOptions}
-            value={filters.status}
-            onChange={(status) => filterBy({ status })}
+            value={list.filters.status}
+            onChange={(status) => list.filterBy({ status })}
           />
-          <SavedViews list="tickets" filters={filters} onApply={filterBy} />
+          <SavedViews
+            list="tickets"
+            filters={list.filters}
+            onApply={list.filterBy}
+          />
         </div>
         <Table
           label="Tickets"
           density="compact"
           columns={columns}
-          data={shown}
-          loading={isLoading}
+          {...list.tableProps}
           rowKey={(ticket) => ticket.id}
-          pageSize={10}
-          page={page}
-          onPageChange={setPage}
-          selectedKeys={selected}
-          onSelectionChange={setSelectedIds}
+          {...selection.tableProps}
           selectionActions={
             <>
               <DropdownMenu
                 trigger={
                   <Button
                     variant="text"
+                    disabled={selection.isLoading}
                     loading={running?.assignee !== undefined}
                   >
                     Assign&ensp;▾
@@ -256,6 +260,7 @@ export function SupportScreen(props: {
                 trigger={
                   <Button
                     variant="text"
+                    disabled={selection.isLoading}
                     loading={running?.priority !== undefined}
                   >
                     Change priority&ensp;▾
@@ -268,6 +273,7 @@ export function SupportScreen(props: {
               />
               <Button
                 variant="text"
+                disabled={selection.isLoading}
                 loading={running?.status !== undefined}
                 onClick={() => updateSelected({ status: 'Closed' })}
               >
@@ -276,16 +282,20 @@ export function SupportScreen(props: {
             </>
           }
           empty={
-            <EmptyState
-              kind="no-results"
-              title="No tickets match these filters"
-              description="Try a different search term, or another status."
-              actions={
-                <Button onClick={() => filterBy(defaultFilters)}>
-                  Show all open tickets
-                </Button>
-              }
-            />
+            list.error ? (
+              <ListFailed error={list.error} onRetry={list.retry} />
+            ) : (
+              <EmptyState
+                kind="no-results"
+                title="No tickets match these filters"
+                description="Try a different search term, or another status."
+                actions={
+                  <Button onClick={() => list.filterBy(defaultFilters)}>
+                    Show all open tickets
+                  </Button>
+                }
+              />
+            )
           }
         />
       </Panel>
@@ -296,7 +306,7 @@ export function SupportScreen(props: {
       {dialog === 'rules' && (
         <AssignmentRulesModal
           people={people}
-          waiting={unassigned.length}
+          waiting={summary.unassigned}
           onClose={() => setDialog(null)}
         />
       )}
@@ -306,29 +316,11 @@ export function SupportScreen(props: {
           key={openTicket.id}
           user={user}
           ticket={openTicket}
-          accountName={nameOf(openTicket)}
+          accountName={openTicket.accountName}
           people={people}
           onClose={onCloseTicket}
         />
       )}
     </>
-  );
-}
-
-function matches(
-  ticket: Ticket,
-  account: string,
-  filters: typeof defaultFilters,
-) {
-  const { id, subject, priority, assignee, status } = ticket;
-  const query = filters.query.trim().toLowerCase();
-  return (
-    [id, subject, account].some((value) =>
-      value.toLowerCase().includes(query),
-    ) &&
-    (filters.priority === 'all' || filters.priority === priority) &&
-    (filters.assignee === 'all' ||
-      filters.assignee === (assignee ?? 'nobody')) &&
-    (filters.status === 'all' || filters.status === status)
   );
 }

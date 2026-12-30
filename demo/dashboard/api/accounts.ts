@@ -1,18 +1,79 @@
 import { simulateLoad, simulateSave } from '../../shared/connection';
-import type {
-  Account,
-  AccountChange,
-  MonthlyRevenue,
-  NewAccount,
+import {
+  isPaying,
+  totalSeats,
+  yearlyRevenue,
+  type Account,
+  type AccountChange,
+  type AccountStatus,
+  type MonthlyRevenue,
+  type NewAccount,
 } from '../accounts/accounts';
+import { regionOf } from '../accounts/regions';
 import type { AuditEvent, EventCode } from '../audit/events';
 import { addDays, addMonths, today } from '../shared/dates';
 import { closedMonths } from '../usage/sampleHistory';
 import { db, find, logEvent } from '../data';
+import {
+  hasText,
+  toPage,
+  type ListRequest,
+  type Orders,
+  type Page,
+} from './lists';
 
 export async function getAccounts(): Promise<Account[]> {
   await simulateLoad();
   return db.accounts;
+}
+
+export interface AccountFilters {
+  query: string;
+  status: string;
+  owner: string;
+  region: string;
+}
+
+export async function searchAccounts(
+  request: ListRequest<AccountFilters>,
+): Promise<Page<Account>> {
+  await simulateLoad();
+  const { filters, ids } = request;
+  const matching = db.accounts.filter(
+    (account) =>
+      matches(account, filters) && (!ids || ids.includes(account.id)),
+  );
+  return toPage(matching, request, accountOrders);
+}
+
+export interface AccountSummary {
+  accounts: number;
+  seats: number;
+  byStatus: Partial<Record<AccountStatus, number>>;
+  /** Everyone who looks after an account. */
+  owners: string[];
+}
+
+export async function getAccountSummary(): Promise<AccountSummary> {
+  await simulateLoad();
+  const byStatus: AccountSummary['byStatus'] = {};
+  for (const { status } of db.accounts) {
+    byStatus[status] = (byStatus[status] ?? 0) + 1;
+  }
+  return {
+    accounts: db.accounts.length,
+    seats: totalSeats(db.accounts),
+    byStatus,
+    owners: [...new Set(db.accounts.map(({ owner }) => owner))],
+  };
+}
+
+/** The name of every account, to choose one. */
+export async function getAccountNames(): Promise<
+  Pick<Account, 'id' | 'name'>[]
+> {
+  await simulateLoad();
+  return db.accounts.map(({ id, name }) => ({ id, name }));
 }
 
 /** Null when there is no such account. */
@@ -59,7 +120,12 @@ export async function changeAccounts(
 ): Promise<{ accounts: Account[]; previous: Partial<Account>[] }> {
   await simulateSave();
   const { type, accountIds } = accountChange;
-  const before = db.accounts.filter(({ id }) => accountIds.includes(id));
+  const before = db.accounts.filter(
+    (account) =>
+      accountIds.includes(account.id) &&
+      // Suspending one again would lose the status it goes back to.
+      (type !== 'suspend' || isPaying(account)),
+  );
   const accounts = before.map((account) => ({
     ...account,
     ...newFields(account, accountChange),
@@ -99,6 +165,24 @@ export function nextAccountId(accounts: Account[], events: AuditEvent[]) {
   ];
   const numbers = ids.map((id) => Number(id.replace('ACC-', '')));
   return `ACC-${Math.max(...numbers) + 1}`;
+}
+
+const accountOrders: Orders<Account> = {
+  name: (a, b) => a.name.localeCompare(b.name),
+  owner: (a, b) => a.owner.localeCompare(b.owner),
+  seats: (a, b) => a.seats - b.seats,
+  revenue: (a, b) => yearlyRevenue(a) - yearlyRevenue(b),
+  renews: (a, b) => a.renews.localeCompare(b.renews),
+};
+
+function matches(account: Account, filters: AccountFilters) {
+  const { id, name, location, owner, plan, status } = account;
+  return (
+    hasText(filters.query, [id, name, location, owner, plan, status]) &&
+    (filters.status === 'all' || filters.status === status) &&
+    (filters.owner === 'all' || filters.owner === owner) &&
+    (filters.region === 'all' || filters.region === regionOf(account))
+  );
 }
 
 const events: Record<AccountChange['type'], EventCode> = {

@@ -13,11 +13,17 @@ import {
   type TableColumn,
 } from 'cledger';
 import { useLoad } from '../../shared/useLoad';
-import { getMembers, getRoles, updateMember } from '../api/members';
+import {
+  countMembers,
+  getRoles,
+  searchMembers,
+  updateMember,
+} from '../api/members';
 import { useChange } from '../../shared/useChange';
 import { countOf } from '../shared/format';
 import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
+import { ListFailed, useList } from '../shared/useList';
 import { InviteMemberModal } from './InviteMemberModal';
 import { ManageRolesModal } from './ManageRolesModal';
 import {
@@ -38,21 +44,13 @@ const noFilters = { query: '', role: 'all', status: 'all' };
 
 export function UsersScreen({ user }: { user: Member }) {
   const { data, isLoading, error, retry } = useLoad(() =>
-    Promise.all([getMembers(), getRoles()]),
+    Promise.all([countMembers(), getRoles()]),
   );
-  const [members = [], roles] = data ?? [];
-  const [filters, setFilters] = useState(noFilters);
-  const [page, setPage] = useState(1);
+  const [counts, roles] = data ?? [];
+  const list = useList(searchMembers, noFilters);
   const [inviting, setInviting] = useState(false);
   const [managingRoles, setManagingRoles] = useState(false);
   const toast = useToast();
-
-  const shown = members.filter((member) => matches(member, filters));
-
-  function filterBy(change: Partial<typeof noFilters>) {
-    setFilters({ ...filters, ...change });
-    setPage(1);
-  }
 
   const update = useChange(updateMember, (_, { member, changes }) =>
     toast.show({
@@ -68,7 +66,7 @@ export function UsersScreen({ user }: { user: Member }) {
       title: 'Name',
       width: '24%',
       detail: ({ email }) => email,
-      compare: (a, b) => a.name.localeCompare(b.name),
+      sortable: true,
     },
     { key: 'job', title: 'Job', width: '20%' },
     { key: 'office', title: 'Office' },
@@ -76,7 +74,7 @@ export function UsersScreen({ user }: { user: Member }) {
       key: 'role',
       title: 'Role',
       width: 120,
-      compare: (a, b) => a.role.localeCompare(b.role),
+      sortable: true,
     },
     { key: 'lastActive', title: 'Last active', mono: true, width: 124 },
     {
@@ -133,7 +131,16 @@ export function UsersScreen({ user }: { user: Member }) {
   ];
 
   if (error)
-    return <LoadFailed title="Users & roles" error={error} onRetry={retry} />;
+    return (
+      <LoadFailed
+        title="Users & roles"
+        error={error}
+        onRetry={() => {
+          retry();
+          list.retry();
+        }}
+      />
+    );
 
   return (
     <>
@@ -142,7 +149,7 @@ export function UsersScreen({ user }: { user: Member }) {
         description={
           isLoading
             ? 'Loading…'
-            : `${countOf(members.length, 'member')} · ${countOf(roleNames.length, 'role')}`
+            : `${countOf(sum(Object.values(counts ?? {})), 'member')} · ${countOf(roleNames.length, 'role')}`
         }
         actions={
           <>
@@ -163,7 +170,7 @@ export function UsersScreen({ user }: { user: Member }) {
         isLoading={isLoading}
         items={roleNames.map((role) => ({
           label: role,
-          value: members.filter((member) => member.role === role).length,
+          value: counts?.[role],
           detail: roles && describeScreens(roles[role]),
         }))}
       />
@@ -173,14 +180,14 @@ export function UsersScreen({ user }: { user: Member }) {
             type="search"
             aria-label="Search members"
             placeholder="Search name, email or job…"
-            value={filters.query}
-            onChange={(event) => filterBy({ query: event.target.value })}
+            value={list.filters.query}
+            onChange={(event) => list.filterBy({ query: event.target.value })}
           />
           <Select
             aria-label="Role"
             options={[{ value: 'all', label: 'All roles' }, ...roleOptions]}
-            value={filters.role}
-            onChange={(role) => filterBy({ role })}
+            value={list.filters.role}
+            onChange={(role) => list.filterBy({ role })}
           />
           <Select
             aria-label="Status"
@@ -188,30 +195,30 @@ export function UsersScreen({ user }: { user: Member }) {
               { value: 'all', label: 'All statuses' },
               ...toOptions(Object.keys(statusColors)),
             ]}
-            value={filters.status}
-            onChange={(status) => filterBy({ status })}
+            value={list.filters.status}
+            onChange={(status) => list.filterBy({ status })}
           />
         </div>
         <Table
           label="Members"
           columns={columns}
-          data={shown}
-          loading={isLoading}
+          {...list.tableProps}
           rowKey={({ email }) => email}
-          pageSize={10}
-          page={page}
-          onPageChange={setPage}
           empty={
-            <EmptyState
-              kind="no-results"
-              title="No members match these filters"
-              description="Try a different search term, role or status."
-              actions={
-                <Button onClick={() => filterBy(noFilters)}>
-                  Clear all filters
-                </Button>
-              }
-            />
+            list.error ? (
+              <ListFailed error={list.error} onRetry={list.retry} />
+            ) : (
+              <EmptyState
+                kind="no-results"
+                title="No members match these filters"
+                description="Try a different search term, role or status."
+                actions={
+                  <Button onClick={() => list.filterBy(noFilters)}>
+                    Clear all filters
+                  </Button>
+                }
+              />
+            )
           }
         />
       </Panel>
@@ -228,7 +235,7 @@ export function UsersScreen({ user }: { user: Member }) {
           onClose={() => setInviting(false)}
           onInvited={() => {
             // Shows the new member, who is first in the list.
-            filterBy(noFilters);
+            list.filterBy(noFilters);
             setInviting(false);
           }}
         />
@@ -237,17 +244,10 @@ export function UsersScreen({ user }: { user: Member }) {
   );
 }
 
-function matches(member: Member, filters: typeof noFilters) {
-  const { name, email, job, role, status } = member;
-  const query = filters.query.trim().toLowerCase();
-  return (
-    [name, email, job].some((value) => value.toLowerCase().includes(query)) &&
-    (filters.role === 'all' || filters.role === role) &&
-    (filters.status === 'all' || filters.status === status)
-  );
-}
-
 function doneText(changes: MemberChanges) {
   if ('role' in changes) return `now has the role ${changes.role}`;
   return changes.suspended ? 'suspended' : 'reactivated';
 }
+
+const sum = (numbers: number[]) =>
+  numbers.reduce((total, number) => total + number, 0);

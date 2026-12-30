@@ -10,53 +10,54 @@ import {
   Table,
   type DateRange,
 } from 'cledger';
-import { getAccounts } from '../api/accounts';
-import { getInvoices } from '../api/billing';
-import { getEvents } from '../api/auditLog';
+import {
+  getBillingSummary,
+  getInvoice,
+  quarterStart,
+  searchInvoices,
+  type BillingSummary,
+} from '../api/billing';
 import { useLoad } from '../../shared/useLoad';
-import type { PaymentMethod } from '../accounts/accounts';
+import { paymentMethods } from '../accounts/accounts';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
-import { addDays, formatDate, isWithin, today } from '../shared/dates';
+import { formatDate, today } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf, formatMoney, formatShortMoney } from '../shared/format';
 import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
+import { ListFailed, useList } from '../shared/useList';
 import type { Member } from '../users/members';
 import { BillingRunModal } from './BillingRunModal';
 import { CollectionsPanel } from './CollectionsPanel';
 import { InvoiceDrawer } from './InvoiceDrawer';
-import {
-  daysOverdue,
-  invoiceStatuses,
-  statusOf,
-  totalAmount,
-  type Invoice,
-} from './invoices';
+import { ages, invoiceStatuses, statusOf, type Invoice } from './invoices';
 import { InvoiceTable } from './InvoiceTable';
-
-/** The financial year starts in February. */
-const quarterStart = '2026-08-01';
-
-/** How long money has been overdue, with the last day of each group. */
-const ages = [
-  { label: 'Not due', axisLabel: '0', until: 0 },
-  { label: '1–30 days', axisLabel: '1–30', until: 30 },
-  { label: '31–60 days', axisLabel: '31–60', until: 60 },
-  { label: '61–90 days', axisLabel: '61–90', until: 90 },
-  { label: 'Over 90 days', axisLabel: '>90', until: Infinity },
-];
-
-const paymentMethods: PaymentMethod[] = [
-  'Bank transfer',
-  'Direct debit',
-  'Card',
-];
 
 const noFilters = {
   query: '',
   status: 'all',
   method: 'all',
   issued: null as DateRange | null,
+};
+
+/** Until it is loaded. */
+const noSummary: BillingSummary = {
+  invoices: 0,
+  issuedThisQuarter: 0,
+  outstanding: { count: 0, amount: 0 },
+  dueSoon: { count: 0, amount: 0 },
+  overdue: { count: 0, amount: 0 },
+  overdueAccounts: 0,
+  overdueFor60Days: 0,
+  byAge: [],
+  byMethod: paymentMethods.map((method) => ({
+    method,
+    accounts: 0,
+    overdue: 0,
+  })),
+  reminders: 0,
+  retries: 0,
+  credits: 0,
 };
 
 const exportColumns: ExportColumn<Invoice>[] = [
@@ -75,32 +76,34 @@ export function BillingScreen(props: {
   onCloseInvoice: () => void;
 }) {
   const { user, invoiceId, onCloseInvoice } = props;
-  const { data, isLoading, error, retry } = useLoad(() =>
-    Promise.all([getAccounts(), getInvoices(), getEvents()]),
+  const {
+    data: summary = noSummary,
+    isLoading,
+    error,
+    retry,
+  } = useLoad(getBillingSummary);
+  const list = useList(searchInvoices, noFilters);
+  const opened = useLoad(
+    async () => (invoiceId ? getInvoice(invoiceId) : null),
+    [invoiceId],
   );
-  const [accounts = [], invoices = [], events = []] = data ?? [];
-  const [filters, setFilters] = useState(noFilters);
-  const [page, setPage] = useState(1);
+  // One from the list opens at once. A link can open any other.
+  const openInvoice =
+    opened.data ?? list.rows.find(({ id }) => id === invoiceId);
   const [isRunning, setIsRunning] = useState(false);
 
-  const issuedThisQuarter = invoices.filter(
-    ({ issued }) => issued >= quarterStart,
-  );
-  const open = invoices.filter(({ status }) => status === 'Open');
-  const overdue = open.filter((invoice) => daysOverdue(invoice) > 0);
-  const dueSoon = open.filter(
-    ({ due }) => due >= today && due <= addDays(today, 14),
-  );
-  const shown = invoices.filter((invoice) => matches(invoice, filters));
-  const openInvoice = invoices.find(({ id }) => id === invoiceId);
-
-  function filterBy(change: Partial<typeof noFilters>) {
-    setFilters({ ...filters, ...change });
-    setPage(1);
-  }
-
   if (error)
-    return <LoadFailed title="Billing" error={error} onRetry={retry} />;
+    return (
+      <LoadFailed
+        title="Billing"
+        error={error}
+        onRetry={() => {
+          retry();
+          list.retry();
+          opened.retry();
+        }}
+      />
+    );
 
   return (
     <>
@@ -109,14 +112,14 @@ export function BillingScreen(props: {
         description={
           isLoading
             ? 'Loading…'
-            : `Every account is invoiced for three months at a time · ${countOf(invoices.length, 'invoice')} in the last year`
+            : `Every account is invoiced for three months at a time · ${countOf(summary.invoices, 'invoice')} in the last year`
         }
         actions={
           <>
             <ExportButton
               name="invoices"
               noun="invoice"
-              rows={shown}
+              list={list}
               columns={exportColumns}
             />
             <Button variant="primary" onClick={() => setIsRunning(true)}>
@@ -130,27 +133,24 @@ export function BillingScreen(props: {
         items={[
           {
             label: 'Invoiced this quarter',
-            value: formatMoney(totalAmount(issuedThisQuarter)),
+            value: formatMoney(summary.issuedThisQuarter),
             detail: `Since ${formatDate(quarterStart)}`,
           },
           {
             label: 'Outstanding',
-            value: formatMoney(totalAmount(open)),
-            detail: countOf(open.length, 'invoice'),
+            value: formatMoney(summary.outstanding.amount),
+            detail: countOf(summary.outstanding.count, 'invoice'),
           },
           {
             label: 'Due within 14 days',
-            value: formatMoney(totalAmount(dueSoon)),
-            detail: countOf(dueSoon.length, 'invoice'),
+            value: formatMoney(summary.dueSoon.amount),
+            detail: countOf(summary.dueSoon.count, 'invoice'),
           },
           {
             label: 'Overdue',
-            value: formatMoney(totalAmount(overdue)),
-            detail: countOf(
-              new Set(overdue.map(({ accountId }) => accountId)).size,
-              'account',
-            ),
-            trend: overdue.length > 0 ? 'bad' : undefined,
+            value: formatMoney(summary.overdue.amount),
+            detail: countOf(summary.overdueAccounts, 'account'),
+            trend: summary.overdue.count > 0 ? 'bad' : undefined,
           },
         ]}
       />
@@ -161,26 +161,14 @@ export function BillingScreen(props: {
           note="Days after the due date"
           columnTitle="Age"
           format={formatShortMoney}
-          columns={ages.map(({ label, axisLabel, until }, index) => {
-            const from = ages[index - 1]?.until ?? -1;
-            return {
-              label,
-              axisLabel,
-              value: totalAmount(
-                open.filter((invoice) => {
-                  const late = daysOverdue(invoice);
-                  return late > from && late <= until;
-                }),
-              ),
-              highlighted: index > 0,
-            };
-          })}
+          columns={ages.map(({ label, axisLabel }, index) => ({
+            label,
+            axisLabel,
+            value: summary.byAge[index] ?? 0,
+            highlighted: index > 0,
+          }))}
         />
-        <CollectionsPanel
-          overdue={overdue}
-          events={events}
-          isLoading={isLoading}
-        />
+        <CollectionsPanel summary={summary} isLoading={isLoading} />
       </div>
       <Panel flush>
         <div className="filters">
@@ -188,8 +176,8 @@ export function BillingScreen(props: {
             type="search"
             aria-label="Search invoices"
             placeholder="Search invoice or account…"
-            value={filters.query}
-            onChange={(event) => filterBy({ query: event.target.value })}
+            value={list.filters.query}
+            onChange={(event) => list.filterBy({ query: event.target.value })}
           />
           <Select
             aria-label="Status"
@@ -197,8 +185,8 @@ export function BillingScreen(props: {
               { value: 'all', label: 'All statuses' },
               ...toOptions(invoiceStatuses),
             ]}
-            value={filters.status}
-            onChange={(status) => filterBy({ status })}
+            value={list.filters.status}
+            onChange={(status) => list.filterBy({ status })}
           />
           <Select
             aria-label="Payment method"
@@ -206,34 +194,35 @@ export function BillingScreen(props: {
               { value: 'all', label: 'All methods' },
               ...toOptions(paymentMethods),
             ]}
-            value={filters.method}
-            onChange={(method) => filterBy({ method })}
+            value={list.filters.method}
+            onChange={(method) => list.filterBy({ method })}
           />
           <DateRangePicker
             className="period"
             aria-label="Issued"
             max={today}
-            value={filters.issued}
-            onChange={(issued) => filterBy({ issued })}
+            value={list.filters.issued}
+            onChange={(issued) => list.filterBy({ issued })}
           />
         </div>
         <InvoiceTable
-          invoices={shown}
           user={user}
-          loading={isLoading}
-          page={page}
-          onPageChange={setPage}
+          {...list.tableProps}
           empty={
-            <EmptyState
-              kind="no-results"
-              title="No invoices match these filters"
-              description="Try a different search term, status, method or period."
-              actions={
-                <Button onClick={() => filterBy(noFilters)}>
-                  Clear all filters
-                </Button>
-              }
-            />
+            list.error ? (
+              <ListFailed error={list.error} onRetry={list.retry} />
+            ) : (
+              <EmptyState
+                kind="no-results"
+                title="No invoices match these filters"
+                description="Try a different search term, status, method or period."
+                actions={
+                  <Button onClick={() => list.filterBy(noFilters)}>
+                    Clear all filters
+                  </Button>
+                }
+              />
+            )
           }
         />
       </Panel>
@@ -253,15 +242,7 @@ export function BillingScreen(props: {
                 overdue > 0 ? formatMoney(overdue) : null,
             },
           ]}
-          data={paymentMethods.map((method) => ({
-            method,
-            accounts: accounts.filter(
-              ({ paymentMethod }) => paymentMethod === method,
-            ).length,
-            overdue: totalAmount(
-              overdue.filter(({ paymentMethod }) => paymentMethod === method),
-            ),
-          }))}
+          data={summary.byMethod}
           rowKey={({ method }) => method}
           loading={isLoading}
         />
@@ -271,22 +252,10 @@ export function BillingScreen(props: {
       {openInvoice && (
         <InvoiceDrawer
           invoice={openInvoice}
-          hasAccount={accounts.some(({ id }) => id === openInvoice.accountId)}
+          hasAccount={openInvoice.hasAccount}
           onClose={onCloseInvoice}
         />
       )}
     </>
-  );
-}
-
-function matches(invoice: Invoice, filters: typeof noFilters) {
-  const query = filters.query.trim().toLowerCase();
-  return (
-    [invoice.id, invoice.billedTo].some((value) =>
-      value.toLowerCase().includes(query),
-    ) &&
-    (filters.status === 'all' || filters.status === statusOf(invoice)) &&
-    (filters.method === 'all' || filters.method === invoice.paymentMethod) &&
-    isWithin(invoice.issued, filters.issued)
   );
 }
