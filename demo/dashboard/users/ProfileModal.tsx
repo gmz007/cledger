@@ -8,8 +8,8 @@ import {
   Select,
   useToast,
 } from 'cledger';
-import { saveProfile } from '../api/api';
-import { useChange } from '../api/useChange';
+import { saveProfile } from '../api/members';
+import { useChange } from '../../shared/useChange';
 import { officeOptions, type Member } from './members';
 
 export function ProfileModal(props: { user: Member; onClose: () => void }) {
@@ -34,7 +34,7 @@ export function ProfileModal(props: { user: Member; onClose: () => void }) {
             type="submit"
             form="profile"
             variant="primary"
-            loading={save.isPending}
+            loading={save.isSaving}
           >
             Save profile
           </Button>
@@ -45,7 +45,7 @@ export function ProfileModal(props: { user: Member; onClose: () => void }) {
         id="profile"
         onSubmit={(event) => {
           event.preventDefault();
-          save.mutate({ job: job.trim(), office }, { onSuccess: onClose });
+          save.run({ job: job.trim(), office }, { onSuccess: onClose });
         }}
       >
         <DescriptionList

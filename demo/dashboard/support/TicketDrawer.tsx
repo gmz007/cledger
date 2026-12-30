@@ -11,8 +11,8 @@ import {
   Textarea,
   useToast,
 } from 'cledger';
-import { replyToTicket, updateTickets } from '../api/api';
-import { useChange } from '../api/useChange';
+import { replyToTicket, updateTickets } from '../api/tickets';
+import { useChange } from '../../shared/useChange';
 import { hrefOf } from '../screens';
 import { toOptions } from '../shared/toOptions';
 import { canOpen, type Member } from '../users/members';
@@ -48,7 +48,7 @@ export function TicketDrawer(props: {
       title: `${ticket.id} ${describeChanges({ status })}`,
     });
   });
-  const newStatus = update.isPending ? update.variables.changes.status : null;
+  const newStatus = update.input?.changes.status;
   const send = useChange(replyToTicket, () =>
     toast.show({ status: 'success', title: 'Reply sent' }),
   );
@@ -57,10 +57,10 @@ export function TicketDrawer(props: {
   const [unsaved, setUnsaved] = useState<TicketChanges>({});
   function change(changes: TicketChanges) {
     setUnsaved({ ...unsaved, ...changes });
-    update.mutate(
+    update.run(
       { ids: [ticket.id], changes },
       // Only runs for the last one.
-      { onSettled: () => setUnsaved({}) },
+      { onSuccess: () => setUnsaved({}), onError: () => setUnsaved({}) },
     );
   }
 
@@ -69,7 +69,7 @@ export function TicketDrawer(props: {
     disabled: Boolean(newStatus),
     loading: newStatus === status,
     onClick: () =>
-      update.mutate(
+      update.run(
         { ids: [ticket.id], changes: { status } },
         { onSuccess: onClose },
       ),
@@ -86,7 +86,7 @@ export function TicketDrawer(props: {
       replyBox.current?.focus();
       return;
     }
-    send.mutate(
+    send.run(
       { id: ticket.id, text: reply.trim() },
       // Keeps what was typed in the meantime.
       { onSuccess: () => setReply((now) => (now === reply ? '' : now)) },
@@ -111,7 +111,7 @@ export function TicketDrawer(props: {
           )}
           <Button
             variant="primary"
-            loading={send.isPending}
+            loading={send.isSaving}
             onClick={tab === 'messages' ? sendReply : writeReply}
           >
             {tab === 'messages' ? 'Send reply' : 'Reply'}

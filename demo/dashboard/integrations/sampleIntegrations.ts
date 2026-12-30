@@ -1,6 +1,6 @@
-import type { ApiKey } from '../../integrations/apiKeys';
-import type { Integration } from '../../integrations/integrations';
-import type { Delivery, RateLimit, Webhook } from '../../integrations/webhooks';
+import type { ApiKey } from './apiKeys';
+import type { Integration } from './integrations';
+import type { Delivery, RateLimit, Webhook } from './webhooks';
 
 export const initialApiKeys: ApiKey[] = [
   {

@@ -1,14 +1,14 @@
-import { useQueries } from '@tanstack/react-query';
 import { Button, ErrorState, Panel, ProgressBar } from 'cledger';
 import {
-  apiKeysQuery,
-  integrationsQuery,
-  rateLimitQuery,
-  webhooksQuery,
-} from '../api/api';
+  getApiKeys,
+  getIntegrations,
+  getWebhooks,
+  getRateLimit,
+} from '../api/integrations';
+import { useLoad } from '../../shared/useLoad';
 import { formatDate } from '../shared/dates';
 import { formatCount, formatMillions } from '../shared/format';
-import { LoadingLine, stateOf } from '../shared/loading';
+import { LoadingLine } from '../shared/loading';
 import { ApiKeysPanel } from './ApiKeysPanel';
 import { IntegrationsPanel } from './IntegrationsPanel';
 import { WebhooksPanel } from './WebhooksPanel';
@@ -16,23 +16,25 @@ import type { RateLimit } from './webhooks';
 
 /** How other systems reach this workspace, and how it reaches them. */
 export function IntegrationsSection() {
-  const queries = useQueries({
-    queries: [apiKeysQuery, integrationsQuery, webhooksQuery, rateLimitQuery],
-  });
-  const { failed } = stateOf(queries);
-  const [apiKeys, integrations, webhooks, rateLimit] = queries;
+  const { data, isLoading, error, retry } = useLoad(() =>
+    Promise.all([
+      getApiKeys(),
+      getIntegrations(),
+      getWebhooks(),
+      getRateLimit(),
+    ]),
+  );
+  const [apiKeys = [], integrations = [], webhooks = [], rateLimit] =
+    data ?? [];
 
-  if (failed.length > 0) {
+  if (error) {
     return (
       <Panel>
         <ErrorState
           title="Couldn’t load API & integrations"
-          description={failed[0]?.error?.message}
+          description={error.message}
           actions={
-            <Button
-              variant="primary"
-              onClick={() => failed.forEach((query) => void query.refetch())}
-            >
+            <Button variant="primary" onClick={retry}>
               Try again
             </Button>
           }
@@ -43,16 +45,10 @@ export function IntegrationsSection() {
 
   return (
     <>
-      <ApiKeysPanel apiKeys={apiKeys.data ?? []} loading={apiKeys.isPending} />
-      <IntegrationsPanel
-        integrations={integrations.data ?? []}
-        loading={integrations.isPending}
-      />
-      <WebhooksPanel
-        webhooks={webhooks.data ?? []}
-        loading={webhooks.isPending}
-      />
-      <RateLimitPanel rateLimit={rateLimit.data} />
+      <ApiKeysPanel apiKeys={apiKeys} loading={isLoading} />
+      <IntegrationsPanel integrations={integrations} loading={isLoading} />
+      <WebhooksPanel webhooks={webhooks} loading={isLoading} />
+      <RateLimitPanel rateLimit={rateLimit} />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import type { Settings } from '../../settings/settings';
+import type { Settings } from './settings';
 
 export const initialSettings: Settings = {
   workspaceName: 'Meridian Operations',

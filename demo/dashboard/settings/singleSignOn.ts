@@ -9,11 +9,6 @@ export interface Certificate {
 /** The addresses that are tried out as soon as they are entered. */
 export type AddressKind = 'metadata' | 'scim';
 
-/** What is wrong with an address, or null when it works. */
-export interface AddressCheck {
-  problem: string | null;
-}
-
 export const looksLikeAddress = (value: string) =>
   /^https:\/\/[^\s/]+\.[^\s/]+(\/\S*)?$/.test(value.trim());
 

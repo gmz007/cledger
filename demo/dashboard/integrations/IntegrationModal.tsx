@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, Select, useToast } from 'cledger';
-import { setUpIntegration } from '../api/api';
-import { useChange } from '../api/useChange';
+import { setUpIntegration } from '../api/integrations';
+import { useChange } from '../../shared/useChange';
 import { syncOptions, type Integration } from './integrations';
 
 /** Connects a service, or changes how a connected one works. */
@@ -47,7 +47,7 @@ export function IntegrationModal(props: {
             type="submit"
             form="set-up-integration"
             variant="primary"
-            loading={setUp.isPending}
+            loading={setUp.isSaving}
           >
             {isConnected ? 'Save changes' : 'Connect'}
           </Button>
@@ -62,7 +62,7 @@ export function IntegrationModal(props: {
             setShowErrors(true);
             return;
           }
-          setUp.mutate(
+          setUp.run(
             { id: integration.id, address: address.trim(), syncEvery },
             { onSuccess: onClose },
           );

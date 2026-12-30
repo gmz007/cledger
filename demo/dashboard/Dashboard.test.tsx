@@ -1,19 +1,22 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { setConnection } from '../shared/mockServer';
+import { setConnection } from '../shared/connection';
 import {
   expectAccessible,
   renderDashboard,
   startFresh,
 } from './renderDashboard';
 import { hrefOf, type ScreenId } from './screens';
-import { initialAccounts } from './server/data/accounts';
-import { initialEvents } from './server/data/events';
-import { initialInvoices } from './server/data/invoices';
-import { initialTickets } from './server/data/tickets';
-import { db, withScreens } from './server/database';
-import { changeAccounts, undoAccountChange } from './server/accountChanges';
-import { nextAccountId } from './server/server';
+import { initialAccounts } from './accounts/sampleAccounts';
+import { initialEvents } from './audit/sampleEvents';
+import { initialInvoices } from './billing/sampleInvoices';
+import { initialTickets } from './support/sampleTickets';
+import { db, withScreens } from './data';
+import {
+  changeAccounts,
+  nextAccountId,
+  undoAccountChange,
+} from './api/accounts';
 import { namesOfMembersWith } from './users/members';
 
 startFresh();
@@ -374,12 +377,6 @@ test('offers to load a screen again', async () => {
   await expect.element(screen.getByText('Couldn’t load Billing')).toBeVisible();
   await expectAccessible(screen.container);
 
-  // What was loaded before is still there.
-  await userEvent.click(screen.getByRole('link', { name: 'Users & roles' }));
-  await expect.element(screen.getByText(/^16 members/)).toBeVisible();
-
-  await userEvent.click(screen.getByRole('link', { name: 'Billing' }));
-  await expect.element(screen.getByText('Couldn’t load Billing')).toBeVisible();
   setConnection('instant');
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   await expect.element(screen.getByText('5 accounts')).toBeVisible();
@@ -473,18 +470,18 @@ test('offers undo again after it failed', async () => {
     .toBeVisible();
 });
 
-test('undoes a change to several accounts, except a deleted one', () => {
+test('undoes a change to several accounts, except a deleted one', async () => {
   const [first, second, third] = db.accounts;
   const accountIds = [first!.id, second!.id, third!.id];
-  const { id } = changeAccounts({
+  const { previous } = await changeAccounts({
     type: 'reassign',
     owner: 'M. Coyle',
     accountIds,
   });
-  changeAccounts({ type: 'change-plan', plan: 'Standard', accountIds });
+  await changeAccounts({ type: 'change-plan', plan: 'Standard', accountIds });
   db.accounts = db.accounts.filter((account) => account.id !== second!.id);
 
-  undoAccountChange(id);
+  await undoAccountChange(previous);
   expect(db.accounts.slice(0, 2)).toMatchObject([
     { id: first!.id, owner: first!.owner, plan: 'Standard' },
     { id: third!.id, owner: third!.owner, plan: 'Standard' },

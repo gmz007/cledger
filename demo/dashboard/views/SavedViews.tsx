@@ -1,8 +1,8 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button, DropdownMenu, useToast } from 'cledger';
-import { deleteView, viewsQuery } from '../api/api';
-import { useChange } from '../api/useChange';
+import { useLoad } from '../../shared/useLoad';
+import { getViews, deleteView } from '../api/views';
+import { useChange } from '../../shared/useChange';
 import { SaveViewModal } from './SaveViewModal';
 import { haveSameFilters, type Filters, type ListId } from './views';
 
@@ -14,7 +14,7 @@ export function SavedViews<Current extends Filters>(props: {
 }) {
   const { list, filters, onApply } = props;
   const [saving, setSaving] = useState(false);
-  const { data: views = [], isPending } = useQuery(viewsQuery(list));
+  const { data: views = [], isLoading } = useLoad(() => getViews(list), [list]);
   const toast = useToast();
   const remove = useChange(deleteView, (_, { name }) =>
     toast.show({ title: `View ${name} deleted` }),
@@ -29,8 +29,8 @@ export function SavedViews<Current extends Filters>(props: {
           <Button
             variant="text"
             className="saved-views"
-            disabled={isPending}
-            loading={remove.isPending}
+            disabled={isLoading}
+            loading={remove.isSaving}
           >
             {current?.name ?? 'Saved views'}&ensp;▾
           </Button>
@@ -46,7 +46,7 @@ export function SavedViews<Current extends Filters>(props: {
             ? {
                 label: `Delete view ${current.name}`,
                 destructive: true,
-                onClick: () => remove.mutate(current),
+                onClick: () => remove.run(current),
               }
             : { label: 'Save this view', onClick: () => setSaving(true) },
         ]}

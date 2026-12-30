@@ -18,6 +18,9 @@ export interface Member {
   status: MemberStatus;
 }
 
+/** A member as it is stored. The screens come from the role. */
+export type MemberRecord = Omit<Member, 'screens'>;
+
 /** The screens that each role opens. */
 export type RoleScreens = Record<Role, ScreenId[]>;
 

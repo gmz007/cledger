@@ -1,4 +1,3 @@
-import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -12,11 +11,12 @@ import {
   type DateRange,
   type TableColumn,
 } from 'cledger';
-import { auditRetentionQuery, eventsQuery } from '../api/api';
+import { getEvents, getAuditRetention } from '../api/auditLog';
+import { useLoad } from '../../shared/useLoad';
 import { formatTime, isWithin, today } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf } from '../shared/format';
-import { LoadFailed, stateOf } from '../shared/loading';
+import { LoadFailed } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import { eventNames, type AuditEvent } from './events';
 import { RetentionModal } from './RetentionModal';
@@ -83,9 +83,10 @@ const exportColumns: ExportColumn<AuditEvent>[] = [
 ];
 
 export function AuditScreen() {
-  const queries = useQueries({ queries: [eventsQuery(), auditRetentionQuery] });
-  const { isLoading, failed } = stateOf(queries);
-  const [{ data: events = [] }, { data: retention }] = queries;
+  const { data, isLoading, error, retry } = useLoad(() =>
+    Promise.all([getEvents(), getAuditRetention()]),
+  );
+  const [events = [], retention] = data ?? [];
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
   const [configuring, setConfiguring] = useState(false);
@@ -101,8 +102,8 @@ export function AuditScreen() {
     setPage(1);
   }
 
-  if (failed.length > 0)
-    return <LoadFailed title="Audit log" failed={failed} />;
+  if (error)
+    return <LoadFailed title="Audit log" error={error} onRetry={retry} />;
 
   return (
     <>
@@ -111,7 +112,7 @@ export function AuditScreen() {
         description={
           isLoading
             ? 'Loading…'
-            : `${countOf(events.length, 'event')} since 24 Aug 2026 · kept for ${retention?.months} months`
+            : `${countOf(events.length, 'event')} since 24 Aug 2026 · kept for ${retention} months`
         }
         actions={
           <>
@@ -192,7 +193,7 @@ export function AuditScreen() {
       </Panel>
       {configuring && retention && (
         <RetentionModal
-          saved={retention.months}
+          saved={retention}
           onClose={() => setConfiguring(false)}
         />
       )}

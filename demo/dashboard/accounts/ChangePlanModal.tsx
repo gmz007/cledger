@@ -59,7 +59,7 @@ export function ChangePlanModal(props: {
             type="submit"
             form="change-plan"
             variant="primary"
-            loading={change.isPending}
+            loading={change.isSaving}
           >
             Change plan
           </Button>
@@ -79,7 +79,7 @@ export function ChangePlanModal(props: {
             planSelect.current?.focus();
             return;
           }
-          change.mutate(
+          change.run(
             {
               type: 'change-plan',
               accountIds: accounts.map(({ id }) => id),

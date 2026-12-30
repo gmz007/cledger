@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Button,
@@ -10,8 +9,9 @@ import {
   Skeleton,
   useToast,
 } from 'cledger';
-import { assignmentRulesQuery, saveAssignmentRules } from '../api/api';
-import { useChange } from '../api/useChange';
+import { useLoad } from '../../shared/useLoad';
+import { getAssignmentRules, saveAssignmentRules } from '../api/tickets';
+import { useChange } from '../../shared/useChange';
 import { countOf } from '../shared/format';
 import type { AssignmentRules } from './tickets';
 
@@ -30,12 +30,7 @@ export function AssignmentRulesModal(props: {
   onClose: () => void;
 }) {
   const { people, waiting, onClose } = props;
-  const {
-    data: saved,
-    isLoadingError,
-    error,
-    refetch,
-  } = useQuery(assignmentRulesQuery);
+  const { data: saved, error, retry } = useLoad(getAssignmentRules);
   const [changes, setChanges] = useState<Partial<AssignmentRules>>({});
   const [assignWaiting, setAssignWaiting] = useState(false);
   const rules = saved && { ...saved, ...changes };
@@ -64,18 +59,18 @@ export function AssignmentRulesModal(props: {
             form="assignment-rules"
             variant="primary"
             disabled={!rules}
-            loading={save.isPending}
+            loading={save.isSaving}
           >
             Save rules
           </Button>
         </>
       }
     >
-      {isLoadingError ? (
+      {error ? (
         <ErrorState
           title="Couldn’t load the rules"
           description={error.message}
-          actions={<Button onClick={() => void refetch()}>Try again</Button>}
+          actions={<Button onClick={retry}>Try again</Button>}
         />
       ) : (
         <form
@@ -84,7 +79,7 @@ export function AssignmentRulesModal(props: {
           onSubmit={(event) => {
             event.preventDefault();
             if (!rules) return;
-            save.mutate({ rules, assignWaiting }, { onSuccess: onClose });
+            save.run({ rules, assignWaiting }, { onSuccess: onClose });
           }}
         >
           {(Object.keys(ruleLabels) as (keyof AssignmentRules)[]).map((rule) =>

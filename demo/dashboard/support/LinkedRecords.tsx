@@ -1,6 +1,7 @@
-import { useQueries } from '@tanstack/react-query';
 import { DescriptionList } from 'cledger';
-import { invoicesQuery, ticketsQuery } from '../api/api';
+import { getInvoices } from '../api/billing';
+import { getTickets } from '../api/tickets';
+import { useLoad } from '../../shared/useLoad';
 import { daysOverdue } from '../billing/invoices';
 import { hrefOf, type ScreenId } from '../screens';
 import { LoadingLine } from '../shared/loading';
@@ -10,14 +11,17 @@ import type { Ticket } from './tickets';
 /** What else may matter to the customer who wrote. */
 export function LinkedRecords(props: { ticket: Ticket; user: Member }) {
   const { ticket, user } = props;
-  const [tickets, invoices] = useQueries({
-    queries: [ticketsQuery(ticket.accountId), invoicesQuery(ticket.accountId)],
-  });
+  const { accountId } = ticket;
+  const { data } = useLoad(
+    () => Promise.all([getTickets(accountId), getInvoices(accountId)]),
+    [accountId],
+  );
+  const [tickets, invoices] = data ?? [];
 
-  const otherTickets = tickets.data?.filter(
+  const otherTickets = tickets?.filter(
     ({ id, status }) => id !== ticket.id && status !== 'Closed',
   );
-  const overdue = invoices.data?.filter((invoice) => daysOverdue(invoice) > 0);
+  const overdue = invoices?.filter((invoice) => daysOverdue(invoice) > 0);
 
   function linksTo(screen: ScreenId, records?: { id: string }[]) {
     if (!records) return <LoadingLine width={80} />;

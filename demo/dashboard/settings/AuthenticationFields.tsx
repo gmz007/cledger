@@ -8,8 +8,8 @@ import {
   Select,
   Switch,
 } from 'cledger';
-import { uploadCertificate } from '../api/api';
-import { fieldError, useChange } from '../api/useChange';
+import { uploadCertificate } from '../api/settings';
+import { fieldError, useChange } from '../../shared/useChange';
 import { daysBetween, formatDate, today } from '../shared/dates';
 import { countOf } from '../shared/format';
 import { timeoutOptions, type FieldsProps } from './settings';
@@ -162,7 +162,7 @@ function CertificateFields(props: {
             upload.reset();
             const file = chosen[0];
             if (!file) return;
-            upload.mutate(file, {
+            upload.run(file, {
               onSuccess: (uploaded) => {
                 onChange(uploaded);
                 setFiles([]);

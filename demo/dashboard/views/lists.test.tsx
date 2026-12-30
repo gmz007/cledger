@@ -1,14 +1,14 @@
 import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { setConnection } from '../../shared/mockServer';
+import { setConnection } from '../../shared/connection';
 import { regionOf } from '../accounts/regions';
 import {
   expectAccessible,
   renderDashboard,
   startFresh,
 } from '../renderDashboard';
-import { initialAccounts } from '../server/data/accounts';
-import { initialInvoices } from '../server/data/invoices';
+import { initialAccounts } from '../accounts/sampleAccounts';
+import { initialInvoices } from '../billing/sampleInvoices';
 import { toCsv } from '../shared/ExportButton';
 
 startFresh();

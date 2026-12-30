@@ -1,16 +1,16 @@
-import { useQueries } from '@tanstack/react-query';
 import { Button, useToast } from 'cledger';
-import { membersQuery, requestAccess, rolesQuery } from '../api/api';
-import { useChange } from '../api/useChange';
+import { getMembers, getRoles } from '../api/members';
+import { useLoad } from '../../shared/useLoad';
+import { requestAccess } from '../api/session';
+import { useChange } from '../../shared/useChange';
 import { screens, type ScreenId } from '../screens';
 import { roleNames, type Member } from '../users/members';
 import { MessagePage } from './MessagePage';
 
 export function NoAccess(props: { screen: ScreenId; user: Member }) {
   const { screen, user } = props;
-  const [{ data: members = [] }, { data: roles }] = useQueries({
-    queries: [membersQuery, rolesQuery],
-  });
+  const { data } = useLoad(() => Promise.all([getMembers(), getRoles()]));
+  const [members = [], roles] = data ?? [];
   const toast = useToast();
 
   const { label } = screens[screen];
@@ -37,8 +37,8 @@ export function NoAccess(props: { screen: ScreenId; user: Member }) {
           <Button onClick={() => window.history.back()}>Go back</Button>
           <Button
             variant="primary"
-            loading={request.isPending}
-            onClick={() => request.mutate(label)}
+            loading={request.isSaving}
+            onClick={() => request.run(label)}
           >
             Request access
           </Button>

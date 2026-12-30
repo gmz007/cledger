@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { useQueries } from '@tanstack/react-query';
 import { PageHeader, Panel, RadioGroup, Table } from 'cledger';
+import { getAccounts } from '../api/accounts';
+import { getMembers } from '../api/members';
+import { useLoad } from '../../shared/useLoad';
 import {
   getConnection,
   setConnection,
   type Connection,
-} from '../../shared/mockServer';
+} from '../../shared/connection';
 import { planNames, plans, totalSeats } from '../accounts/accounts';
-import { accountsQuery, membersQuery } from '../api/api';
 import { hrefOf } from '../screens';
 import { formatCount, formatMoney } from '../shared/format';
-import { LoadingTiles, stateOf } from '../shared/loading';
+import { LoadingTiles } from '../shared/loading';
 import { overagePrice } from '../usage/usage';
 
 const connectionOptions = [
@@ -22,20 +23,21 @@ const connectionOptions = [
   {
     value: 'slow',
     label: 'Slowly',
-    help: 'Every request takes three seconds, to see screens load.',
+    help: 'Everything takes three seconds, to see screens load.',
   },
   {
     value: 'failing',
     label: 'Not at all',
-    help: 'Every request fails. Screens keep what they loaded before.',
+    help: 'Everything fails, to see how errors look.',
   },
 ] as const;
 
 /** The story behind the example, and a tour of it. */
 export function AboutScreen() {
-  const queries = useQueries({ queries: [accountsQuery, membersQuery] });
-  const { isLoading } = stateOf(queries);
-  const [{ data: accounts }, { data: members }] = queries;
+  const { data, isLoading } = useLoad(() =>
+    Promise.all([getAccounts(), getMembers()]),
+  );
+  const [accounts, members] = data ?? [];
   const [connection, chooseConnection] = useState<Connection>(getConnection);
 
   return (
@@ -214,14 +216,14 @@ export function AboutScreen() {
           </ul>
         </Panel>
       </div>
-      <Panel title="How requests go">
+      <Panel title="Loading and saving">
         <div className="stack">
           <p>
-            Every screen loads and saves through an API, with a backend that
-            runs in this page. Choose how it answers.
+            The records are part of this page, so nothing leaves your browser.
+            Choose how loading and saving go.
           </p>
           <RadioGroup
-            aria-label="How requests go"
+            aria-label="How loading and saving go"
             options={connectionOptions}
             value={connection}
             onChange={(next) => {

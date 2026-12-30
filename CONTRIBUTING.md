@@ -30,7 +30,11 @@ The tests need a browser. Run `npx playwright install chromium` once to install 
 
 The bar with the menu stays above every demo. A layout as tall as the window has to leave out its height, `--demo-bar-height`. AppShell already does.
 
-A demo loads and saves its records through an API, as an app would. `demo/shared/mockServer.ts` answers the requests inside the page, after a short delay. Each demo has its own endpoints and records, as in `demo/dashboard/server/`, and its screens only use the functions in its `api/` folder.
+A demo has three layers, as in `demo/dashboard/`:
+
+1. `data.ts` keeps the records in memory. The type of a record is next to its sample records, as in `accounts.ts` and `sampleAccounts.ts`.
+2. `api/` has async functions that read and change the records, and say what they take and return. Each starts with `simulateLoad` or `simulateSave` from `demo/shared/connection.ts`, which take a moment and can be made to fail.
+3. The components only use the functions of the API, through two hooks in `demo/shared`. `useLoad` loads what is on the screen, and `useChange` saves a change and then loads the screen again.
 
 ## Merging a pull request
 

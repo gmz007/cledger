@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Checkbox, Modal, Table, useToast } from 'cledger';
-import { saveRoles } from '../api/api';
-import { useChange } from '../api/useChange';
+import { saveRoles } from '../api/members';
+import { useChange } from '../../shared/useChange';
 import { restrictedScreens, screens, type ScreenId } from '../screens';
 import { roleNames, type Role, type RoleScreens } from './members';
 
@@ -50,8 +50,8 @@ export function ManageRolesModal(props: {
           <Button
             variant="primary"
             disabled={!isChanged}
-            loading={save.isPending}
-            onClick={() => save.mutate(roles, { onSuccess: onClose })}
+            loading={save.isSaving}
+            onClick={() => save.run(roles, { onSuccess: onClose })}
           >
             Save roles
           </Button>

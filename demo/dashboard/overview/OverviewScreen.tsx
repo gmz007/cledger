@@ -1,5 +1,9 @@
-import { useQueries } from '@tanstack/react-query';
 import { Badge, PageHeader, Panel, Table, type TableColumn } from 'cledger';
+import { getAccounts, getRevenue } from '../api/accounts';
+import { getInvoices } from '../api/billing';
+import { getTickets } from '../api/tickets';
+import { getEvents } from '../api/auditLog';
+import { useLoad } from '../../shared/useLoad';
 import {
   isPaying,
   statusColors,
@@ -8,13 +12,6 @@ import {
   yearlyRevenue,
   type Account,
 } from '../accounts/accounts';
-import {
-  accountsQuery,
-  eventsQuery,
-  invoicesQuery,
-  revenueQuery,
-  ticketsQuery,
-} from '../api/api';
 import { ActivityList, LoadingActivity } from '../audit/ActivityList';
 import { daysOverdue, totalAmount, type Invoice } from '../billing/invoices';
 import { hrefOf } from '../screens';
@@ -26,30 +23,29 @@ import {
   formatMoney,
   formatShortMoney,
 } from '../shared/format';
-import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
+import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { isBreachingSoon, type Ticket } from '../support/tickets';
 import { canOpen, type Member } from '../users/members';
 
 const inShort = (month: string) => `${monthName(month)} ${month.slice(0, 4)}`;
 
 export function OverviewScreen({ user }: { user: Member }) {
-  const queries = useQueries({
-    queries: [
-      accountsQuery,
-      invoicesQuery(),
-      ticketsQuery(),
-      eventsQuery(),
-      revenueQuery,
-    ],
-  });
-  const { isLoading, failed } = stateOf(queries);
+  const { data, isLoading, error, retry } = useLoad(() =>
+    Promise.all([
+      getAccounts(),
+      getInvoices(),
+      getTickets(),
+      getEvents(),
+      getRevenue(),
+    ]),
+  );
   const [
-    { data: accounts = [] },
-    { data: invoices = [] },
-    { data: tickets = [] },
-    { data: events = [] },
-    { data: closedMonths = [] },
-  ] = queries;
+    accounts = [],
+    invoices = [],
+    tickets = [],
+    events = [],
+    closedMonths = [],
+  ] = data ?? [];
 
   const paying = accounts.filter(isPaying);
   const revenue = totalRevenue(paying);
@@ -123,7 +119,8 @@ export function OverviewScreen({ user }: { user: Member }) {
     },
   ];
 
-  if (failed.length > 0) return <LoadFailed title="Overview" failed={failed} />;
+  if (error)
+    return <LoadFailed title="Overview" error={error} onRetry={retry} />;
 
   return (
     <>

@@ -8,8 +8,8 @@ import {
   useToast,
   type TableColumn,
 } from 'cledger';
-import { disconnectIntegration } from '../api/api';
-import { useChange } from '../api/useChange';
+import { disconnectIntegration } from '../api/integrations';
+import { useChange } from '../../shared/useChange';
 import { IntegrationModal } from './IntegrationModal';
 import { integrationStatusColors, type Integration } from './integrations';
 
@@ -94,9 +94,9 @@ export function IntegrationsPanel(props: {
           open
           onClose={closeDialog}
           onConfirm={() =>
-            disconnect.mutate(dialog.integration, { onSuccess: closeDialog })
+            disconnect.run(dialog.integration, { onSuccess: closeDialog })
           }
-          confirmLoading={disconnect.isPending}
+          confirmLoading={disconnect.isSaving}
           title={`Disconnect ${dialog.integration.name}`}
           description={dialog.integration.address}
           warning={{

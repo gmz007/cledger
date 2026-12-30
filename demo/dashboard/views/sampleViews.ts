@@ -1,4 +1,4 @@
-import type { SavedView } from '../../views/views';
+import type { SavedView } from './views';
 
 export const initialViews: SavedView[] = [
   {

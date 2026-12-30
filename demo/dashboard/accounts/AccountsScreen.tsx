@@ -1,4 +1,3 @@
-import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   Badge,
@@ -12,12 +11,14 @@ import {
   Table,
   type TableColumn,
 } from 'cledger';
-import { accountsQuery, membersQuery } from '../api/api';
+import { getAccounts } from '../api/accounts';
+import { getMembers } from '../api/members';
+import { useLoad } from '../../shared/useLoad';
 import { hrefOf } from '../screens';
 import { formatDate } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
 import { countOf, formatCount, formatShortMoney } from '../shared/format';
-import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
+import { LoadFailed, LoadingTiles } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import { namesOfMembersWith, shortName, type Member } from '../users/members';
 import { SavedViews } from '../views/SavedViews';
@@ -62,11 +63,12 @@ type OpenDialog =
   | { kind: 'delete'; account: Account };
 
 export function AccountsScreen({ user }: { user: Member }) {
-  const queries = useQueries({ queries: [accountsQuery, membersQuery] });
-  const { isLoading, failed } = stateOf(queries);
-  const [{ data: accounts = [] }, { data: members = [] }] = queries;
+  const { data, isLoading, error, retry } = useLoad(() =>
+    Promise.all([getAccounts(), getMembers()]),
+  );
+  const [accounts = [], members = []] = data ?? [];
   const change = useAccountChange();
-  const running = change.isPending ? change.variables : null;
+  const running = change.input;
   const people = namesOfMembersWith('accounts', members);
   // Someone who left may still have accounts.
   const owners = [
@@ -160,7 +162,7 @@ export function AccountsScreen({ user }: { user: Member }) {
               ? {
                   label: 'Reactivate',
                   onClick: () =>
-                    change.mutate({
+                    change.run({
                       type: 'reactivate',
                       accountIds: [account.id],
                     }),
@@ -168,7 +170,7 @@ export function AccountsScreen({ user }: { user: Member }) {
               : {
                   label: 'Suspend',
                   onClick: () =>
-                    change.mutate({
+                    change.run({
                       type: 'suspend',
                       accountIds: [account.id],
                     }),
@@ -185,7 +187,8 @@ export function AccountsScreen({ user }: { user: Member }) {
     },
   ];
 
-  if (failed.length > 0) return <LoadFailed title="Accounts" failed={failed} />;
+  if (error)
+    return <LoadFailed title="Accounts" error={error} onRetry={retry} />;
 
   return (
     <>
@@ -278,7 +281,7 @@ export function AccountsScreen({ user }: { user: Member }) {
                 items={people.map((owner) => ({
                   label: owner,
                   onClick: () =>
-                    change.mutate({
+                    change.run({
                       type: 'reassign',
                       owner,
                       accountIds: selected.map(({ id }) => id),
@@ -295,7 +298,7 @@ export function AccountsScreen({ user }: { user: Member }) {
                 variant="text"
                 disabled={!selected.some(isPaying)}
                 onClick={() =>
-                  change.mutate({
+                  change.run({
                     type: 'suspend',
                     accountIds: selected.filter(isPaying).map(({ id }) => id),
                   })

@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { eventsQuery } from '../api/api';
+import { getEvents } from '../api/auditLog';
+import { useLoad } from '../../shared/useLoad';
 import { LoadingActivity } from '../audit/ActivityList';
 import { eventNames } from '../audit/events';
 import { formatTime } from '../shared/dates';
@@ -7,7 +7,10 @@ import type { Ticket } from './tickets';
 
 /** Everything that happened to a ticket, the newest first. */
 export function TicketHistory({ ticket }: { ticket: Ticket }) {
-  const { data: events, error } = useQuery(eventsQuery(ticket.accountId));
+  const { data: events, error } = useLoad(
+    () => getEvents(ticket.accountId),
+    [ticket.accountId],
+  );
   if (error) return <p>Couldn’t load the history. {error.message}</p>;
   if (!events) return <LoadingActivity count={3} />;
 

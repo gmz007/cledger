@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Modal, useToast } from 'cledger';
-import { addView } from '../api/api';
-import { fieldError, useChange } from '../api/useChange';
+import { addView } from '../api/views';
+import { fieldError, useChange } from '../../shared/useChange';
 import type { Filters, ListId } from './views';
 
 export function SaveViewModal(props: {
@@ -31,7 +31,7 @@ export function SaveViewModal(props: {
             type="submit"
             form="save-view"
             variant="primary"
-            loading={save.isPending}
+            loading={save.isSaving}
           >
             Save view
           </Button>
@@ -46,7 +46,7 @@ export function SaveViewModal(props: {
             setShowErrors(true);
             return;
           }
-          save.mutate(
+          save.run(
             { list, name: name.trim(), filters },
             { onSuccess: onClose },
           );
@@ -61,8 +61,8 @@ export function SaveViewModal(props: {
             value={name}
             onChange={(event) => {
               setName(event.target.value);
-              // Only the server knows if the name is taken.
-              if (save.isError) save.reset();
+              // Whether the new name is taken shows when it is saved.
+              if (save.error) save.reset();
             }}
           />
         </Field>

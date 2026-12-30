@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import {
   useEffect,
   useRef,
@@ -16,8 +15,9 @@ import {
   SubNav,
   useToast,
 } from 'cledger';
-import { saveSettings, settingsQuery } from '../api/api';
-import { fieldErrors, useChange } from '../api/useChange';
+import { useLoad } from '../../shared/useLoad';
+import { getSettings, saveSettings } from '../api/settings';
+import { fieldErrors, useChange } from '../../shared/useChange';
 import { IntegrationsSection } from '../integrations/IntegrationsSection';
 import { hrefOf, openScreen } from '../screens';
 import { LoadFailed } from '../shared/loading';
@@ -46,11 +46,10 @@ interface DraftProps {
 
 export function SettingsScreen(props: DraftProps) {
   const { section } = props;
-  const query = useQuery(settingsQuery);
-  const { data: settings } = query;
+  const { data: settings, error, retry } = useLoad(getSettings);
 
-  if (query.isLoadingError)
-    return <LoadFailed title="Settings" failed={[query]} />;
+  if (error)
+    return <LoadFailed title="Settings" error={error} onRetry={retry} />;
 
   return (
     <>
@@ -115,7 +114,7 @@ function SettingsSection(props: DraftProps & { saved: Settings }) {
 
   function submit() {
     if (isValid) {
-      save.mutate(draft, {
+      save.run(draft, {
         onSuccess: () => {
           // Keeps what was changed in the meantime.
           onDraftChange((now) => (now === draft ? null : now));
@@ -139,8 +138,8 @@ function SettingsSection(props: DraftProps & { saved: Settings }) {
   }
 
   function change(part: Partial<Settings>) {
-    // What the server refused may be right now.
-    if (save.isError) save.reset();
+    // What was refused may be right now.
+    if (save.error) save.reset();
     onDraftChange({ ...draft, ...part });
   }
 
@@ -187,7 +186,7 @@ function SettingsSection(props: DraftProps & { saved: Settings }) {
           actions={
             <>
               <Button
-                disabled={save.isPending}
+                disabled={save.isSaving}
                 onClick={() => {
                   save.reset();
                   onDraftChange(null);
@@ -201,7 +200,7 @@ function SettingsSection(props: DraftProps & { saved: Settings }) {
                 form="settings"
                 variant="primary"
                 disabled={saveFailed && !isValid}
-                loading={save.isPending}
+                loading={save.isSaving}
               >
                 Save changes
               </Button>

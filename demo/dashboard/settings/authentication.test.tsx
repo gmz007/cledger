@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import { setConnection } from '../../shared/mockServer';
+import { setConnection } from '../../shared/connection';
 import {
   expectAccessible,
   renderDashboard,
@@ -24,7 +24,7 @@ test('tries an address out before saving it', async () => {
     .element(screen.getByText(/^The address returned 404/))
     .toBeVisible();
 
-  // The server refuses it as well, also from another section.
+  // Saving refuses it as well, also from another section.
   await userEvent.click(screen.getByRole('link', { name: 'General' }));
   await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
   await expect

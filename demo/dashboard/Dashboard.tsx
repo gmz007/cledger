@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-} from '@tanstack/react-query';
 import { AppShell, Breadcrumb, Button, DropdownMenu } from 'cledger';
-import { ApiError } from '../shared/apiClient';
+import { getAccount } from './api/accounts';
+import { useLoad } from '../shared/useLoad';
 import { usePath } from '../shared/usePath';
 import { AboutScreen } from './about/AboutScreen';
 import { AccountPage } from './accounts/AccountPage';
 import { AccountsScreen } from './accounts/AccountsScreen';
-import { accountQuery, sessionQuery, signOut } from './api/api';
-import { useChange } from './api/useChange';
+import { getSession, signOut } from './api/session';
+import { useChange } from '../shared/useChange';
 import { AuditScreen } from './audit/AuditScreen';
 import { BillingScreen } from './billing/BillingScreen';
 import { OverviewScreen } from './overview/OverviewScreen';
@@ -62,20 +58,8 @@ const navigation = [
  * Its address is /<screen>/<record>, and for an account also /<tab>.
  */
 export function Dashboard() {
-  const [queryClient] = useState(
-    // A screen says at once that a request failed, and offers to try again.
-    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
-  );
-  return (
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  );
-}
-
-function App() {
   const path = usePath();
-  const session = useQuery(sessionQuery);
+  const session = useLoad(getSession);
   const user = session.data?.user;
   const workspace = session.data?.workspace;
   const leave = useChange(signOut);
@@ -86,12 +70,11 @@ function App() {
   const [screenName, recordId, tab] = path.split('/').slice(1);
   const requested = screenName || 'overview';
   const accountId = requested === 'accounts' ? recordId : undefined;
-  const { data: account, error: accountError } = useQuery({
-    ...accountQuery(accountId ?? ''),
-    enabled: Boolean(accountId),
-  });
-  const isMissingAccount =
-    accountError instanceof ApiError && accountError.status === 404;
+  const { data: account } = useLoad(
+    async () => (accountId ? getAccount(accountId) : undefined),
+    [accountId],
+  );
+  const isMissingAccount = account === null;
   const screen = isScreen(requested) && !isMissingAccount ? requested : null;
 
   const label = screen ? screens[screen].label : 'Not found';
@@ -213,7 +196,7 @@ function App() {
           <DropdownMenu
             align="end"
             trigger={
-              <Button variant="text" loading={leave.isPending}>
+              <Button variant="text" loading={leave.isSaving}>
                 {shortName(user)}&ensp;▾
               </Button>
             }
@@ -228,14 +211,18 @@ function App() {
                 label: 'Workspace settings',
                 onClick: () => openScreen('settings'),
               },
-              { label: 'Sign out', onClick: () => leave.mutate() },
+              { label: 'Sign out', onClick: () => leave.run() },
             ]}
           />
         )
       }
     >
-      {session.isLoadingError && (
-        <LoadFailed title="Meridian" failed={[session]} />
+      {session.error && (
+        <LoadFailed
+          title="Meridian"
+          error={session.error}
+          onRetry={session.retry}
+        />
       )}
       {user && renderScreen(user)}
       {user && dialog === 'profile' && (
