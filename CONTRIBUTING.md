@@ -30,6 +30,10 @@ The tests need a browser. Run `npx playwright install chromium` once to install 
 
 The bar with the menu stays above every demo. A layout as tall as the window has to leave out its height, `--demo-bar-height`. AppShell already does.
 
+## Merging a pull request
+
+Each push runs the tests in Chromium only. When a pull request is ready, add the `ready-to-merge` label to run them in Firefox and WebKit too, and merge once every check passes. While the label is on, each push runs all three browsers.
+
 ## Commits and releases
 
 Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org). When a change reaches `main`, [semantic-release](https://semantic-release.gitbook.io) uses them to choose the version and publish a GitHub release:

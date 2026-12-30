@@ -3,6 +3,7 @@
   "version": "0.0.0-development",
   "private": true,
   "description": "React components with the Ledger look built in.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gmz007/cledger.git"
