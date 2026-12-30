@@ -639,3 +639,176 @@ test('keeps the focus nearby when an action clears the selection', async () => {
   await expect.element(row).not.toBeChecked();
   await expect.element(row).toHaveFocus();
 });
+
+/** A server's answer to a request for one page of two accounts. */
+interface PageOfAccounts {
+  data: Account[];
+  total?: number;
+  loading?: boolean;
+}
+
+const serverColumns: TableColumn<Account>[] = [
+  { key: 'name', title: 'Account' },
+  { key: 'seats', title: 'Seats', sortable: true },
+];
+
+test('shows a page from a server as it is, and reports what was asked for', async () => {
+  const onPageChange = vi.fn();
+  const onSortChange = vi.fn();
+  const table = (answer: PageOfAccounts, page: number) => (
+    <Table
+      label="Accounts"
+      columns={serverColumns}
+      rowKey={rowKey}
+      pageSize={2}
+      page={page}
+      onPageChange={onPageChange}
+      onSortChange={onSortChange}
+      {...answer}
+    />
+  );
+  const screen = await render(
+    table({ data: accounts.slice(2, 4), total: 5 }, 2),
+  );
+  await expect.element(screen.getByText('Showing 3–4 of 5')).toBeVisible();
+  await expect.element(screen.getByText('Corbel Retail')).toBeVisible();
+
+  const next = screen.getByRole('button', { name: 'Next' });
+  await next.click();
+  expect(onPageChange).toHaveBeenLastCalledWith(3);
+
+  // The last page has one row, and the total isn't known while it loads.
+  await screen.rerender(table({ data: [], loading: true }, 3));
+  await expect.element(screen.getByText('Showing 5–5 of 5')).toBeVisible();
+  await expect.element(next).toHaveFocus();
+  expect(screen.container.querySelectorAll('tbody tr')).toHaveLength(1);
+
+  await screen.getByRole('button', { name: 'Seats' }).click();
+  expect(onSortChange).toHaveBeenCalledExactlyOnceWith({
+    key: 'seats',
+    direction: 'ascending',
+  });
+  expect(onPageChange).toHaveBeenLastCalledWith(1);
+
+  // The rows are out of order on purpose. The table leaves them so.
+  await screen.rerender(table({ data: accounts.slice(1, 3), total: 5 }, 1));
+  await expect
+    .element(screen.getByRole('table'))
+    .toMatchTextContent(/Ardent Health.*Corbel Retail/);
+  await expectAccessible(screen.container);
+});
+
+test('does not show the selection of one page while the next one loads', async () => {
+  const table = (loading: boolean, page: number) => (
+    <Table
+      label="Accounts"
+      columns={serverColumns}
+      data={accounts.slice(0, 2)}
+      total={4}
+      rowKey={rowKey}
+      pageSize={2}
+      page={page}
+      loading={loading}
+      selectedKeys={['ACC-1', 'ACC-2']}
+    />
+  );
+  const screen = await render(table(false, 1));
+  const all = screen.getByRole('checkbox', { name: 'Select all rows' });
+  await expect.element(all).toBeChecked();
+
+  await screen.rerender(table(true, 2));
+  await expect.element(all).not.toBeChecked();
+  await expect.element(all).toBeDisabled();
+});
+
+test('keeps the pages when a page from a server fails', async () => {
+  const table = (answer: PageOfAccounts) => (
+    <Table
+      label="Accounts"
+      columns={serverColumns}
+      rowKey={rowKey}
+      pageSize={2}
+      page={2}
+      empty="Couldn’t load this page"
+      {...answer}
+    />
+  );
+  const screen = await render(table({ data: accounts.slice(2), total: 4 }));
+
+  await screen.rerender(table({ data: [] }));
+  await expect
+    .element(screen.getByText('Couldn’t load this page'))
+    .toBeVisible();
+  await expect.element(screen.getByText('Showing 3–4 of 4')).toBeVisible();
+});
+
+test('asks for the last page when the one from a server is gone', async () => {
+  const onPageChange = vi.fn();
+  const table = (answer: PageOfAccounts, page: number) => (
+    <Table
+      label="Accounts"
+      columns={serverColumns}
+      rowKey={rowKey}
+      pageSize={2}
+      page={page}
+      onPageChange={onPageChange}
+      {...answer}
+    />
+  );
+  // While it loads, the page may still turn out to exist.
+  const screen = await render(table({ data: [], total: 2, loading: true }, 3));
+  expect(onPageChange).not.toHaveBeenCalled();
+
+  await screen.rerender(table({ data: [], total: 4 }, 3));
+  expect(onPageChange).toHaveBeenCalledExactlyOnceWith(2);
+  await expect.element(screen.getByText('No records')).not.toBeInTheDocument();
+  expect(screen.container.querySelectorAll('tbody tr')).toHaveLength(2);
+
+  await screen.rerender(table({ data: accounts.slice(2), total: 4 }, 2));
+  await expect.element(screen.getByText('Vantage Municipal')).toBeVisible();
+  expect(onPageChange).toHaveBeenCalledOnce();
+});
+
+test('leaves a page that is gone when it keeps track of the page itself', async () => {
+  const onPageChange = vi.fn();
+  const table = (data: Account[], total: number) => (
+    <Table
+      label="Accounts"
+      columns={serverColumns}
+      data={data}
+      total={total}
+      rowKey={rowKey}
+      pageSize={2}
+      onPageChange={onPageChange}
+    />
+  );
+  const screen = await render(table(accounts.slice(0, 2), 4));
+  await screen.getByRole('button', { name: 'Next' }).click();
+
+  await screen.rerender(table([], 2));
+  expect(onPageChange).toHaveBeenLastCalledWith(1);
+  await screen.rerender(table(accounts.slice(0, 2), 2));
+  await expect.element(screen.getByText('Halliwell Freight')).toBeVisible();
+});
+
+test('shows the order that the app sets', async () => {
+  const table = (direction: 'ascending' | 'descending') => (
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={accounts}
+      rowKey={rowKey}
+      sort={{ key: 'seats', direction }}
+    />
+  );
+  const screen = await render(table('descending'));
+  const cells = screen.getByRole('table');
+  await expect.element(cells).toMatchTextContent(/Ardent.*Vantage.*Corbel/);
+
+  // It stays until the app changes it.
+  await screen.getByRole('button', { name: 'Seats' }).click();
+  await expect.element(cells).toMatchTextContent(/Ardent.*Vantage.*Corbel/);
+
+  await screen.rerender(table('ascending'));
+  await expect.element(cells).toMatchTextContent(/Corbel.*Vantage.*Ardent/);
+});

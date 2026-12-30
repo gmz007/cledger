@@ -91,7 +91,11 @@ export type { Status } from './components/status.js';
 export { Switch } from './components/Switch/Switch.js';
 export type { SwitchProps } from './components/Switch/Switch.js';
 export { Table } from './components/Table/Table.js';
-export type { TableColumn, TableProps } from './components/Table/Table.js';
+export type {
+  TableColumn,
+  TableProps,
+  TableSort,
+} from './components/Table/Table.js';
 export { Tabs } from './components/Tabs/Tabs.js';
 export type { TabItem, TabsProps } from './components/Tabs/Tabs.js';
 export { Textarea } from './components/Textarea/Textarea.js';

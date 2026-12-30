@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -15,8 +16,10 @@ import { showFullText } from '../showFullText.js';
 import { LoadingRows } from './LoadingRows.js';
 import { minTableWidth } from './minTableWidth.js';
 import styles from './Table.module.scss';
-import { nextSort, selectRange, sortRows, type Sort } from './rows.js';
+import { nextSort, selectRange, sortRows, type TableSort } from './rows.js';
 import { useScrolls } from './useScrolls.js';
+
+export type { TableSort };
 
 interface ColumnBase<Row> {
   title: string;
@@ -31,8 +34,10 @@ interface ColumnBase<Row> {
   onClick?: (row: Row) => void;
   /** A second, smaller line under the value, such as a record ID. */
   detail?: (row: Row) => ReactNode;
-  /** Orders two rows, and makes the column sortable. */
+  /** Orders two rows, and makes the column sortable. For rows that are all loaded. */
   compare?: (a: Row, b: Row) => number;
+  /** Makes the column sortable by the server. See `onSortChange`. */
+  sortable?: boolean;
   /** Uses the monospaced font, for numbers, IDs and times. */
   mono?: boolean;
   /** Any CSS width. Columns without one share the space that is left. */
@@ -62,6 +67,7 @@ export interface TableProps<Row> {
   /** Names the table for screen readers. */
   label: string;
   columns: readonly TableColumn<Row>[];
+  /** All the rows, or those of one page if there is a `total`. */
   data: readonly Row[];
   rowKey: (row: Row) => string;
   /** Opens the `href` of a column with the app's router, in place of a page load. */
@@ -81,6 +87,23 @@ export interface TableProps<Row> {
    */
   page?: number;
   onPageChange?: (page: number) => void;
+  /**
+   * How many records there are on all pages, when a server sends one page at a
+   * time. The table then shows `data` as it is, without sorting it. It keeps
+   * the last total for as long as this is undefined, as while a page loads.
+   */
+  total?: number;
+  /**
+   * The order shown, or null for the default order. Leave it out to let the
+   * table keep track of it.
+   */
+  sort?: TableSort | null;
+  /**
+   * Runs when someone picks another order. From a later page, `onPageChange`
+   * runs right after it with page 1. If one state holds both, update it from
+   * its latest value, as in `setRequest((last) => ({ ...last, sort }))`.
+   */
+  onSortChange?: (sort: TableSort | null) => void;
   /** The keys of the selected rows. Adds the checkbox column. */
   selectedKeys?: readonly string[];
   onSelectionChange?: (keys: string[]) => void;
@@ -101,29 +124,44 @@ export function Table<Row>({
   pageSize,
   page,
   onPageChange,
+  total,
+  sort: requestedSort,
+  onSortChange,
   selectedKeys,
   onSelectionChange,
   selectionActions,
 }: TableProps<Row>) {
-  const [sort, setSort] = useState<Sort | null>(null);
+  const [ownSort, setOwnSort] = useState<TableSort | null>(null);
   const [ownPage, setOwnPage] = useState(1);
+  const [lastTotal, setLastTotal] = useState(total);
   const scroller = useRef<HTMLDivElement>(null);
   const scrolls = useScrolls(scroller);
   const lastToggledKey = useRef<string | null>(null);
   const actionsHaveFocus = useRef(false);
   const selectAll = useRef<HTMLInputElement>(null);
 
-  const sorted = sortRows(data, columns, sort);
+  if (total !== undefined && total !== lastTotal) setLastTotal(total);
+  const serverTotal = total ?? lastTotal;
+  const recordCount = serverTotal ?? data.length;
+
+  const sort = requestedSort === undefined ? ownSort : requestedSort;
+  const requestedPage = page ?? ownPage;
   const rowsPerPage = pageSize ?? (data.length || 1);
+  const pageCount = lastPage(recordCount, rowsPerPage);
   // The rows of a later page may have been removed or filtered out.
-  const currentPage = Math.min(
-    page ?? ownPage,
-    lastPage(data.length, rowsPerPage),
-  );
-  const rows = sorted.slice(
-    (currentPage - 1) * rowsPerPage,
-    currentPage * rowsPerPage,
-  );
+  const currentPage = Math.min(requestedPage, pageCount);
+  const firstRow = (currentPage - 1) * rowsPerPage;
+  const rows =
+    serverTotal === undefined
+      ? sortRows(data, columns, sort).slice(firstRow, firstRow + rowsPerPage)
+      : data;
+  const rowsOnPage = Math.min(rowsPerPage, recordCount - firstRow);
+
+  // With pages from a server, the rows of the last page have yet to be loaded.
+  const pageIsGone =
+    total !== undefined && !loading && requestedPage > pageCount;
+  const waiting = loading || pageIsGone;
+
   const keys = rows.map(rowKey);
   const selected = new Set(selectedKeys);
   const selectedCount = keys.filter((key) => selected.has(key)).length;
@@ -138,14 +176,24 @@ export function Table<Row>({
     selectAll.current?.focus();
   }, [hasSelection]);
 
+  useEffect(() => {
+    if (!pageIsGone) return;
+    // The app has to load the page too, so the table can't only clamp it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOwnPage(pageCount);
+    onPageChange?.(pageCount);
+  }, [pageIsGone, pageCount, onPageChange]);
+
   function goToPage(next: number) {
     setOwnPage(next);
     onPageChange?.(next);
   }
 
   function sortBy(key: string) {
-    setSort(nextSort(sort, key));
-    if (currentPage !== 1) goToPage(1);
+    const next = nextSort(sort, key);
+    setOwnSort(next);
+    onSortChange?.(next);
+    if (requestedPage !== 1) goToPage(1);
   }
 
   function toggleAll() {
@@ -198,7 +246,7 @@ export function Table<Row>({
       >
         <table
           aria-label={label}
-          aria-busy={loading}
+          aria-busy={waiting}
           className={classNames(
             styles.table,
             density === 'compact' && styles.compact,
@@ -214,9 +262,12 @@ export function Table<Row>({
                   <Checkbox
                     ref={selectAll}
                     aria-label="Select all rows"
-                    checked={allSelected}
-                    indeterminate={selectedCount > 0 && !allSelected}
-                    disabled={loading || keys.length === 0}
+                    // While a page loads, `data` may still be the one before.
+                    checked={!waiting && allSelected}
+                    indeterminate={
+                      !waiting && selectedCount > 0 && !allSelected
+                    }
+                    disabled={waiting || keys.length === 0}
                     onChange={toggleAll}
                   />
                 </th>
@@ -227,7 +278,7 @@ export function Table<Row>({
                   title={column.title}
                   hideTitle={column.hideTitle}
                   width={column.width}
-                  sortable={Boolean(column.compare)}
+                  sortable={Boolean(column.sortable || column.compare)}
                   direction={sort?.key === column.key ? sort.direction : null}
                   onSort={() => sortBy(column.key)}
                 />
@@ -235,14 +286,14 @@ export function Table<Row>({
             </tr>
           </thead>
           <tbody>
-            {loading && (
+            {waiting && (
               <LoadingRows
-                count={rows.length || pageSize || 7}
+                count={rowsOnPage || pageSize || 7}
                 columns={columns}
                 selectable={selectedKeys !== undefined}
               />
             )}
-            {!loading &&
+            {!waiting &&
               rows.map((row, index) => {
                 const key = keys[index]!;
                 return (
@@ -276,23 +327,23 @@ export function Table<Row>({
 
       {/* Below the table, not in it, so that it is centred in the part of a wide
           table that is in view. */}
-      {!loading && rows.length === 0 && (
+      {!waiting && rows.length === 0 && (
         <div className={styles.empty}>{empty}</div>
       )}
       {loading !== undefined && (
         <div className={styles.srOnly} role="status">
-          {loading && `Loading ${label}`}
+          {waiting && `Loading ${label}`}
         </div>
       )}
       {pageSize && (
         <div className={styles.pagination}>
           {/* The number of records isn't known on the first load. */}
-          {!(loading && data.length === 0) && (
+          {!(loading && recordCount === 0) && (
             <Pagination
               label={`${label} pages`}
               page={currentPage}
               pageSize={pageSize}
-              total={data.length}
+              total={recordCount}
               onPageChange={goToPage}
             />
           )}
@@ -307,7 +358,7 @@ function HeaderCell(props: {
   hideTitle?: boolean;
   width?: number | string;
   sortable: boolean;
-  direction: Sort['direction'] | null;
+  direction: TableSort['direction'] | null;
   onSort: () => void;
 }) {
   const { title, hideTitle, width, sortable, direction, onSort } = props;
