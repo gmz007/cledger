@@ -16,17 +16,20 @@
   gap: 8px;
   color: var(--cl-body);
   @include field-label;
-
-  // One disabled option doesn't disable a whole RadioGroup.
-  .field:has(:disabled):not(:has(:enabled)) & {
-    color: var(--cl-disabled);
-  }
 }
 
+// Never red, which would make a filled field look wrong.
 .required {
   flex: none;
-  color: var(--cl-danger);
-  @include small-capital-label;
+  color: var(--cl-muted);
+  @include note-text;
+  // Keeps the label as tall as one without the marker, so that fields line up.
+  line-height: normal;
+}
+
+// One disabled option doesn't disable a whole RadioGroup.
+.field:has(:disabled):not(:has(:enabled)) :is(.label, .required) {
+  color: var(--cl-disabled);
 }
 
 .help,
