@@ -1,10 +1,8 @@
 import { createServer, HttpError, route } from '../../shared/mockServer';
 import type { Account, AccountChange, NewAccount } from '../accounts/accounts';
-import type { AuditEvent, EventCode } from '../audit/events';
-import type { Invoice } from '../billing/invoices';
+import type { AuditEvent } from '../audit/events';
 import type { Session } from '../session/session';
-import { addDays, formatTime, today } from '../shared/dates';
-import type { TicketChanges } from '../support/tickets';
+import { addDays, today } from '../shared/dates';
 import {
   shortName,
   type Member,
@@ -13,16 +11,18 @@ import {
 } from '../users/members';
 import { changeAccounts, undoAccountChange } from './accountChanges';
 import {
-  currentTime,
   currentUser,
   db,
   find,
   logEvent,
+  ofAccount,
   resetDatabase,
 } from './database';
+import { billingRoutes } from './billing';
 import { callsByDay, closedMonths } from './history';
 import { integrationRoutes } from './integrations';
 import { settingsRoutes } from './settings';
+import { supportRoutes } from './support';
 import { viewRoutes } from './views';
 
 /** The backend of the example, with everything it can be asked. */
@@ -87,45 +87,8 @@ export const server = createServer([
   route('GET', '/revenue/months', () => closedMonths),
   route('GET', '/usage/days', () => callsByDay(db.accounts)),
 
-  route('GET', '/invoices', ({ query }) => ofAccount(db.invoices, query)),
-  route('POST', '/invoices/:id/pay', ({ id }) =>
-    updateInvoice(id, { status: 'Paid' }, 'invoice.pay'),
-  ),
-  route('POST', '/invoices/:id/credit', ({ id }) =>
-    updateInvoice(id, { status: 'Credited' }, 'invoice.credit'),
-  ),
-  route('POST', '/invoices/:id/remind', ({ id }) =>
-    updateInvoice(id, {}, 'invoice.remind'),
-  ),
-
-  route('GET', '/tickets', ({ query }) => ofAccount(db.tickets, query)),
-  route<{ ids: string[]; changes: TicketChanges }>(
-    'PATCH',
-    '/tickets',
-    ({ body: { ids, changes } }) => {
-      const event =
-        changes.status === 'Closed' ? 'ticket.close' : 'ticket.update';
-      db.tickets = db.tickets.map((ticket) => {
-        if (!ids.includes(ticket.id)) return ticket;
-        logEvent(event, ticket.id, { accountId: ticket.accountId });
-        return { ...ticket, ...changes };
-      });
-    },
-  ),
-  route<{ text: string }>('POST', '/tickets/:id/messages', ({ id, body }) => {
-    const { accountId } = find(db.tickets, (ticket) => ticket.id === id);
-    const message = {
-      author: shortName(currentUser() as Member),
-      sentAt: formatTime(currentTime()),
-      text: body.text,
-    };
-    db.tickets = db.tickets.map((ticket) =>
-      ticket.id === id
-        ? { ...ticket, messages: [...ticket.messages, message] }
-        : ticket,
-    );
-    logEvent('ticket.reply', id, { accountId });
-  }),
+  ...billingRoutes,
+  ...supportRoutes,
 
   route('GET', '/members', () => db.members),
   route<NewMember>('POST', '/members', ({ body }) => {
@@ -167,15 +130,6 @@ export const server = createServer([
   }),
 ]);
 
-/** The records of the account in `?accountId=`, or all without one. */
-function ofAccount<Row extends { accountId?: string }>(
-  rows: Row[],
-  query: URLSearchParams,
-) {
-  const accountId = query.get('accountId');
-  return accountId ? rows.filter((row) => row.accountId === accountId) : rows;
-}
-
 /** An ID that no account has had. The events remember the deleted ones. */
 export function nextAccountId(accounts: Account[], events: AuditEvent[]) {
   const ids = [
@@ -184,16 +138,6 @@ export function nextAccountId(accounts: Account[], events: AuditEvent[]) {
   ];
   const numbers = ids.map((id) => Number(id.replace('ACC-', '')));
   return `ACC-${Math.max(...numbers) + 1}`;
-}
-
-function updateInvoice(id: string, change: Partial<Invoice>, event: EventCode) {
-  const invoice = find(db.invoices, (other) => other.id === id);
-  db.invoices = db.invoices.map((other) =>
-    other === invoice ? { ...invoice, ...change } : other,
-  );
-  logEvent(event, `${id}, ${invoice.billedTo}`, {
-    accountId: invoice.accountId,
-  });
 }
 
 function memberFields(member: Member, changes: MemberChanges): Partial<Member> {

@@ -38,7 +38,7 @@ export function InvoiceDrawer(props: {
   const running = update.isPending ? update.variables.action : null;
 
   const late = daysOverdue(invoice);
-  const lastDay = addDays(addMonths(invoice.issued, 3), -1);
+  const lastDay = addDays(addMonths(invoice.periodStart, 3), -1);
 
   const start = (action: InvoiceAction) =>
     update.mutate({ id: invoice.id, action }, { onSuccess: onClose });
@@ -104,7 +104,7 @@ export function InvoiceDrawer(props: {
             { label: 'Pays by', value: invoice.paymentMethod },
             {
               label: 'For',
-              value: `${formatDate(invoice.issued)} to ${formatDate(lastDay)}`,
+              value: `${formatDate(invoice.periodStart)} to ${formatDate(lastDay)}`,
             },
           ]}
         />

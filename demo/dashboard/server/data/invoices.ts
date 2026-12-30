@@ -50,6 +50,7 @@ export const initialInvoices: Invoice[] = initialAccounts
       accountId: account.id,
       billedTo: account.name,
       issued,
+      periodStart: issued,
       due: addDays(issued, 30),
       plan: account.plan,
       seats,

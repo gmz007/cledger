@@ -12,7 +12,7 @@ import {
   type DateRange,
 } from 'cledger';
 import type { PaymentMethod } from '../accounts/accounts';
-import { accountsQuery, invoicesQuery } from '../api/api';
+import { accountsQuery, eventsQuery, invoicesQuery } from '../api/api';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
 import { addDays, formatDate, isWithin, today } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
@@ -20,6 +20,8 @@ import { countOf, formatMoney, formatShortMoney } from '../shared/format';
 import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import type { Member } from '../users/members';
+import { BillingRunModal } from './BillingRunModal';
+import { CollectionsPanel } from './CollectionsPanel';
 import { InvoiceDrawer } from './InvoiceDrawer';
 import {
   daysOverdue,
@@ -71,11 +73,18 @@ export function BillingScreen(props: {
   onCloseInvoice: () => void;
 }) {
   const { user, invoiceId, onCloseInvoice } = props;
-  const queries = useQueries({ queries: [accountsQuery, invoicesQuery()] });
+  const queries = useQueries({
+    queries: [accountsQuery, invoicesQuery(), eventsQuery()],
+  });
   const { isLoading, failed } = stateOf(queries);
-  const [{ data: accounts = [] }, { data: invoices = [] }] = queries;
+  const [
+    { data: accounts = [] },
+    { data: invoices = [] },
+    { data: events = [] },
+  ] = queries;
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
+  const [isRunning, setIsRunning] = useState(false);
 
   const issuedThisQuarter = invoices.filter(
     ({ issued }) => issued >= quarterStart,
@@ -105,12 +114,17 @@ export function BillingScreen(props: {
             : `Every account is invoiced for three months at a time · ${countOf(invoices.length, 'invoice')} in the last year`
         }
         actions={
-          <ExportButton
-            name="invoices"
-            noun="invoice"
-            rows={shown}
-            columns={exportColumns}
-          />
+          <>
+            <ExportButton
+              name="invoices"
+              noun="invoice"
+              rows={shown}
+              columns={exportColumns}
+            />
+            <Button variant="primary" onClick={() => setIsRunning(true)}>
+              Run billing
+            </Button>
+          </>
         }
       />
       <LoadingTiles
@@ -164,34 +178,11 @@ export function BillingScreen(props: {
             };
           })}
         />
-        <Panel title="Payment methods" flush>
-          <Table
-            label="Payment methods"
-            columns={[
-              { key: 'method', title: 'Pays by', width: 114 },
-              { key: 'accounts', title: 'Accounts', mono: true, width: 96 },
-              {
-                key: 'overdue',
-                title: 'Overdue',
-                width: 100,
-                mono: true,
-                render: ({ overdue }) =>
-                  overdue > 0 ? formatMoney(overdue) : null,
-              },
-            ]}
-            data={paymentMethods.map((method) => ({
-              method,
-              accounts: accounts.filter(
-                ({ paymentMethod }) => paymentMethod === method,
-              ).length,
-              overdue: totalAmount(
-                overdue.filter(({ paymentMethod }) => paymentMethod === method),
-              ),
-            }))}
-            rowKey={({ method }) => method}
-            loading={isLoading}
-          />
-        </Panel>
+        <CollectionsPanel
+          overdue={overdue}
+          events={events}
+          isLoading={isLoading}
+        />
       </div>
       <Panel flush>
         <div className="filters">
@@ -249,6 +240,36 @@ export function BillingScreen(props: {
         />
       </Panel>
 
+      <Panel title="Payment methods" flush>
+        <Table
+          label="Payment methods"
+          columns={[
+            { key: 'method', title: 'Pays by', width: 114 },
+            { key: 'accounts', title: 'Accounts', mono: true, width: 96 },
+            {
+              key: 'overdue',
+              title: 'Overdue',
+              width: 100,
+              mono: true,
+              render: ({ overdue }) =>
+                overdue > 0 ? formatMoney(overdue) : null,
+            },
+          ]}
+          data={paymentMethods.map((method) => ({
+            method,
+            accounts: accounts.filter(
+              ({ paymentMethod }) => paymentMethod === method,
+            ).length,
+            overdue: totalAmount(
+              overdue.filter(({ paymentMethod }) => paymentMethod === method),
+            ),
+          }))}
+          rowKey={({ method }) => method}
+          loading={isLoading}
+        />
+      </Panel>
+
+      {isRunning && <BillingRunModal onClose={() => setIsRunning(false)} />}
       {openInvoice && (
         <InvoiceDrawer
           invoice={openInvoice}

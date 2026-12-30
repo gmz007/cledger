@@ -25,8 +25,11 @@ import { LoadFailed, LoadingTiles, stateOf } from '../shared/loading';
 import { toOptions } from '../shared/toOptions';
 import { canOpen, namesOfMembersWith, type Member } from '../users/members';
 import { SavedViews } from '../views/SavedViews';
+import { AssignmentRulesModal } from './AssignmentRulesModal';
+import { NewTicketModal } from './NewTicketModal';
 import { TicketDrawer } from './TicketDrawer';
 import {
+  describeChanges,
   formatTimeLeft,
   isBreachingSoon,
   priorities,
@@ -72,6 +75,7 @@ export function SupportScreen(props: {
   const [filters, setFilters] = useState(defaultFilters);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [dialog, setDialog] = useState<'new' | 'rules' | null>(null);
   const toast = useToast();
 
   const people = namesOfMembersWith('support', members);
@@ -98,7 +102,7 @@ export function SupportScreen(props: {
   const update = useChange(updateTickets, (_, { ids, changes }) =>
     toast.show({
       status: 'success',
-      title: `${countOf(ids.length, 'ticket')} ${doneText(changes)}`,
+      title: `${countOf(ids.length, 'ticket')} ${describeChanges(changes)}`,
     }),
   );
   const running = update.isPending ? update.variables.changes : null;
@@ -160,6 +164,20 @@ export function SupportScreen(props: {
           isLoading
             ? 'Loading…'
             : `${countOf(open.length, 'open ticket')} · target 10`
+        }
+        actions={
+          <>
+            <Button disabled={isLoading} onClick={() => setDialog('rules')}>
+              Assignment rules
+            </Button>
+            <Button
+              variant="primary"
+              disabled={isLoading}
+              onClick={() => setDialog('new')}
+            >
+              New ticket
+            </Button>
+          </>
         }
       />
       <LoadingTiles
@@ -280,8 +298,21 @@ export function SupportScreen(props: {
         />
       </Panel>
 
+      {dialog === 'new' && (
+        <NewTicketModal accounts={accounts} onClose={() => setDialog(null)} />
+      )}
+      {dialog === 'rules' && (
+        <AssignmentRulesModal
+          people={people}
+          waiting={unassigned.length}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {openTicket && (
         <TicketDrawer
+          // Another ticket can be opened from the links in this one.
+          key={openTicket.id}
+          user={user}
           ticket={openTicket}
           accountName={nameOf(openTicket)}
           people={people}
@@ -308,10 +339,4 @@ function matches(
       filters.assignee === (assignee ?? 'nobody')) &&
     (filters.status === 'all' || filters.status === status)
   );
-}
-
-function doneText({ assignee, priority }: TicketChanges) {
-  if (assignee) return `assigned to ${assignee}`;
-  if (priority) return `set to ${priority.toLowerCase()} priority`;
-  return 'closed';
 }

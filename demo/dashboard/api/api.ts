@@ -7,7 +7,11 @@ import type {
   NewAccount,
 } from '../accounts/accounts';
 import type { AuditEvent } from '../audit/events';
-import type { Invoice, InvoiceAction } from '../billing/invoices';
+import type {
+  BillingRunItem,
+  Invoice,
+  InvoiceAction,
+} from '../billing/invoices';
 import type { ApiKey, CreatedApiKey, NewApiKey } from '../integrations/apiKeys';
 import type {
   Integration,
@@ -27,7 +31,12 @@ import type {
   AddressKind,
   Certificate,
 } from '../settings/singleSignOn';
-import type { Ticket, TicketChanges } from '../support/tickets';
+import type {
+  AssignmentRules,
+  NewTicket,
+  Ticket,
+  TicketChanges,
+} from '../support/tickets';
 import type { DailyCalls } from '../usage/usage';
 import type { Member, MemberChanges, NewMember } from '../users/members';
 import type { ListId, NewSavedView, SavedView } from '../views/views';
@@ -53,6 +62,10 @@ export const revenueQuery = load<MonthlyRevenue[]>('/revenue/months');
 export const dailyCallsQuery = load<DailyCalls[]>('/usage/days');
 export const invoicesQuery = (accountId?: string) =>
   load<Invoice[]>(`/invoices${ofAccount(accountId)}`);
+/** What a billing run until that day would issue. */
+export const billingRunQuery = (until: string) =>
+  load<BillingRunItem[]>(`/billing-runs/preview?until=${until}`);
+export const assignmentRulesQuery = load<AssignmentRules>('/assignment-rules');
 export const ticketsQuery = (accountId?: string) =>
   load<Ticket[]>(`/tickets${ofAccount(accountId)}`);
 export const eventsQuery = (accountId?: string) =>
@@ -98,6 +111,22 @@ export const undoAccountChange = (id: string) =>
 
 export const updateInvoice = (input: { id: string; action: InvoiceAction }) =>
   request('POST', `/invoices/${input.id}/${input.action}`);
+
+/** Returns the invoices it issued. */
+export const runBilling = (until: string) =>
+  request<Invoice[]>('POST', '/billing-runs', { until });
+
+/** Reminds of every invoice that is overdue. */
+export const sendReminders = () => request('POST', '/reminders');
+
+export const addTicket = (ticket: NewTicket) =>
+  request<Ticket>('POST', '/tickets', ticket);
+
+/** `assignWaiting` also applies them to the open tickets that nobody has. */
+export const saveAssignmentRules = (input: {
+  rules: AssignmentRules;
+  assignWaiting: boolean;
+}) => request<{ assigned: number }>('PUT', '/assignment-rules', input);
 
 export const updateTickets = (input: {
   ids: string[];

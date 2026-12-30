@@ -1,3 +1,4 @@
+import type { Plan } from '../accounts/accounts';
 import { toOptions } from '../shared/toOptions';
 
 export type Priority = 'Urgent' | 'High' | 'Normal' | 'Low';
@@ -41,3 +42,18 @@ export function formatTimeLeft(minutes: number) {
 export type TicketChanges = Partial<
   Pick<Ticket, 'assignee' | 'priority' | 'status'>
 >;
+
+/** What was done to tickets, to follow their number or ID. */
+export function describeChanges({ assignee, priority, status }: TicketChanges) {
+  if (assignee) return `assigned to ${assignee}`;
+  if (priority) return `set to ${priority.toLowerCase()} priority`;
+  return status === 'Open' ? 'reopened' : status!.toLowerCase();
+}
+
+/** What a person fills in to add a ticket. The server decides the rest. */
+export type NewTicket = Pick<Ticket, 'accountId' | 'subject' | 'priority'> & {
+  text: string;
+};
+
+/** Who gets a new ticket: an urgent one, or else one of an account by plan. */
+export type AssignmentRules = Record<'Urgent' | Plan, string | null>;
