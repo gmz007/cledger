@@ -12,14 +12,51 @@ import {
   type NewMember,
   type Preferences,
   type Profile,
+  type Role,
   type RoleScreens,
 } from '../users/members';
 import { initialPreferences } from '../users/sampleMembers';
 import { currentUser, db, logEvent, withScreens } from '../data';
+import { hasText, toPage, type ListRequest, type Page } from './lists';
 
 export async function getMembers(): Promise<Member[]> {
   await simulateLoad();
   return db.members.map(withScreens);
+}
+
+export interface MemberFilters {
+  query: string;
+  role: string;
+  status: string;
+}
+
+export async function searchMembers(
+  request: ListRequest<MemberFilters>,
+): Promise<Page<Member>> {
+  await simulateLoad();
+  const { filters } = request;
+  const matching = db.members
+    .map(withScreens)
+    .filter(
+      ({ name, email, job, role, status }) =>
+        hasText(filters.query, [name, email, job]) &&
+        (filters.role === 'all' || filters.role === role) &&
+        (filters.status === 'all' || filters.status === status),
+    );
+  return toPage(matching, request, {
+    name: (a, b) => a.name.localeCompare(b.name),
+    role: (a, b) => a.role.localeCompare(b.role),
+  });
+}
+
+/** How many members have each role. */
+export async function countMembers(): Promise<Record<Role, number>> {
+  await simulateLoad();
+  const counts = roleNames.map((role) => [
+    role,
+    db.members.filter((member) => member.role === role).length,
+  ]);
+  return Object.fromEntries(counts);
 }
 
 export async function inviteMember(fields: NewMember): Promise<void> {

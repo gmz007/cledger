@@ -16,7 +16,7 @@ import { openScreen } from '../screens';
 import { priorityOptions, type Priority } from './tickets';
 
 export function NewTicketModal(props: {
-  accounts: Account[];
+  accounts: Pick<Account, 'id' | 'name'>[];
   onClose: () => void;
 }) {
   const { accounts, onClose } = props;

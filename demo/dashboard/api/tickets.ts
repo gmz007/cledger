@@ -2,6 +2,8 @@ import { simulateLoad, simulateSave } from '../../shared/connection';
 import { formatTime } from '../shared/dates';
 import {
   describeChanges,
+  isBreachingSoon,
+  priorities,
   type AssignmentRules,
   type NewTicket,
   type Ticket,
@@ -16,6 +18,13 @@ import {
   logEvent,
   ofAccount,
 } from '../data';
+import {
+  hasText,
+  toPage,
+  type ListRequest,
+  type Orders,
+  type Page,
+} from './lists';
 
 /** Minutes to the first response, as the service agreement promises. */
 const responseTimes = { Urgent: 240, High: 480, Normal: 2880, Low: 8640 };
@@ -23,6 +32,53 @@ const responseTimes = { Urgent: 240, High: 480, Normal: 2880, Low: 8640 };
 export async function getTickets(accountId?: string): Promise<Ticket[]> {
   await simulateLoad();
   return ofAccount(db.tickets, accountId);
+}
+
+export interface TicketFilters {
+  query: string;
+  priority: string;
+  assignee: string;
+  status: string;
+}
+
+/** A ticket with the name of its account. */
+export type NamedTicket = Ticket & { accountName: string };
+
+export async function searchTickets(
+  request: ListRequest<TicketFilters>,
+): Promise<Page<NamedTicket>> {
+  await simulateLoad();
+  const { filters, ids } = request;
+  const matching = db.tickets
+    .map(withAccountName)
+    .filter(
+      (ticket) => matches(ticket, filters) && (!ids || ids.includes(ticket.id)),
+    );
+  return toPage(matching, request, ticketOrders);
+}
+
+/** Null when there is no such ticket. */
+export async function getTicket(id: string): Promise<NamedTicket | null> {
+  await simulateLoad();
+  const ticket = db.tickets.find((other) => other.id === id);
+  return ticket ? withAccountName(ticket) : null;
+}
+
+/** How many tickets are open, and how many of those need attention. */
+export interface TicketSummary {
+  open: number;
+  breaching: number;
+  unassigned: number;
+}
+
+export async function getTicketSummary(): Promise<TicketSummary> {
+  await simulateLoad();
+  const open = db.tickets.filter(({ status }) => status === 'Open');
+  return {
+    open: open.length,
+    breaching: open.filter(isBreachingSoon).length,
+    unassigned: open.filter(({ assignee }) => assignee === null).length,
+  };
 }
 
 export async function addTicket({
@@ -89,6 +145,28 @@ export async function saveAssignmentRules(input: {
   db.assignmentRules = input.rules;
   logEvent('settings.update', 'Assignment rules');
   return { assigned: input.assignWaiting ? assignWaitingTickets() : 0 };
+}
+
+const withAccountName = (ticket: Ticket): NamedTicket => ({
+  ...ticket,
+  accountName: find(db.accounts, ({ id }) => id === ticket.accountId).name,
+});
+
+const ticketOrders: Orders<Ticket> = {
+  priority: (a, b) =>
+    priorities.indexOf(a.priority) - priorities.indexOf(b.priority),
+  minutesLeft: (a, b) => a.minutesLeft - b.minutesLeft,
+};
+
+function matches(ticket: NamedTicket, filters: TicketFilters) {
+  const { id, subject, accountName, priority, assignee, status } = ticket;
+  return (
+    hasText(filters.query, [id, subject, accountName]) &&
+    (filters.priority === 'all' || filters.priority === priority) &&
+    (filters.assignee === 'all' ||
+      filters.assignee === (assignee ?? 'nobody')) &&
+    (filters.status === 'all' || filters.status === status)
+  );
 }
 
 function assigneeFor(ticket: Pick<Ticket, 'accountId' | 'priority'>) {

@@ -230,11 +230,7 @@ function LoadedAccount(props: {
               value: 'invoices',
               label: `Invoices (${invoices.length})`,
               content: (
-                <InvoiceTable
-                  invoices={invoices}
-                  user={user}
-                  showAccount={false}
-                />
+                <InvoiceTable data={invoices} user={user} showAccount={false} />
               ),
             },
             {

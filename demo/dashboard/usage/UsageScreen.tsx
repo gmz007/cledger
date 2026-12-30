@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Button,
   EmptyState,
@@ -10,8 +9,12 @@ import {
   Table,
   type TableColumn,
 } from 'cledger';
-import { getAccounts } from '../api/accounts';
-import { getDailyCalls } from '../api/usage';
+import {
+  getDailyCalls,
+  getUsageSummary,
+  searchUsage,
+  type UsageSummary,
+} from '../api/usage';
 import { useLoad } from '../../shared/useLoad';
 import { planOptions, type Account } from '../accounts/accounts';
 import { hrefOf } from '../screens';
@@ -25,16 +28,23 @@ import {
   formatMoney,
   formatStorage,
 } from '../shared/format';
+import { ListFailed, useList } from '../shared/useList';
 import { canOpen, type Member } from '../users/members';
-import {
-  callQuota,
-  overage,
-  quotaUsed,
-  storageQuota,
-  totalCalls,
-} from './usage';
+import { callQuota, overage } from './usage';
 
 const noFilters = { query: '', plan: 'all' };
+
+/** Until it is loaded. */
+const noSummary: UsageSummary = {
+  accounts: 0,
+  calls: 0,
+  callsIncluded: 0,
+  storage: 0,
+  storageIncluded: 0,
+  nearQuota: 0,
+  overQuota: 0,
+  overage: 0,
+};
 
 const exportColumns: ExportColumn<Account>[] = [
   { title: 'ID', valueOf: ({ id }) => id },
@@ -48,26 +58,10 @@ const exportColumns: ExportColumn<Account>[] = [
 
 export function UsageScreen({ user }: { user: Member }) {
   const { data, isLoading, error, retry } = useLoad(() =>
-    Promise.all([getAccounts(), getDailyCalls()]),
+    Promise.all([getUsageSummary(), getDailyCalls()]),
   );
-  const [accounts = [], days = []] = data ?? [];
-  const [filters, setFilters] = useState(noFilters);
-  const [page, setPage] = useState(1);
-
-  const storage = sum(accounts, (account) => account.storage);
-  const overQuota = accounts.filter((account) => quotaUsed(account) > 1);
-  const nearQuota = accounts.filter(
-    (account) => quotaUsed(account) >= 0.9 && quotaUsed(account) <= 1,
-  );
-
-  const shown = accounts
-    .filter((account) => matches(account, filters))
-    .sort((a, b) => quotaUsed(b) - quotaUsed(a));
-
-  function filterBy(change: Partial<typeof noFilters>) {
-    setFilters({ ...filters, ...change });
-    setPage(1);
-  }
+  const [summary = noSummary, days = []] = data ?? [];
+  const list = useList(searchUsage, noFilters);
 
   const columns: TableColumn<Account>[] = [
     {
@@ -76,7 +70,7 @@ export function UsageScreen({ user }: { user: Member }) {
       width: '22%',
       href: ({ id }) =>
         canOpen(user, 'accounts') ? hrefOf('accounts', id) : undefined,
-      compare: (a, b) => a.name.localeCompare(b.name),
+      sortable: true,
     },
     { key: 'plan', title: 'Plan', width: 116 },
     {
@@ -85,7 +79,7 @@ export function UsageScreen({ user }: { user: Member }) {
       mono: true,
       width: 116,
       render: ({ apiCalls }) => formatMillions(apiCalls),
-      compare: (a, b) => a.apiCalls - b.apiCalls,
+      sortable: true,
     },
     {
       key: 'quota',
@@ -97,7 +91,7 @@ export function UsageScreen({ user }: { user: Member }) {
           max={callQuota(account)}
         />
       ),
-      compare: (a, b) => quotaUsed(a) - quotaUsed(b),
+      sortable: true,
     },
     {
       key: 'overage',
@@ -106,7 +100,7 @@ export function UsageScreen({ user }: { user: Member }) {
       width: 108,
       render: (account) =>
         overage(account) > 0 ? formatMoney(overage(account)) : null,
-      compare: (a, b) => overage(a) - overage(b),
+      sortable: true,
     },
     {
       key: 'storage',
@@ -114,11 +108,21 @@ export function UsageScreen({ user }: { user: Member }) {
       mono: true,
       width: 108,
       render: (account) => formatStorage(account.storage),
-      compare: (a, b) => a.storage - b.storage,
+      sortable: true,
     },
   ];
 
-  if (error) return <LoadFailed title="Usage" error={error} onRetry={retry} />;
+  if (error)
+    return (
+      <LoadFailed
+        title="Usage"
+        error={error}
+        onRetry={() => {
+          retry();
+          list.retry();
+        }}
+      />
+    );
 
   return (
     <>
@@ -127,13 +131,13 @@ export function UsageScreen({ user }: { user: Member }) {
         description={
           isLoading
             ? 'Loading…'
-            : `August 2026 · ${countOf(accounts.length, 'account')} · quotas depend on the plan and seats`
+            : `August 2026 · ${countOf(summary.accounts, 'account')} · quotas depend on the plan and seats`
         }
         actions={
           <ExportButton
             name="usage"
             noun="account"
-            rows={shown}
+            list={list}
             columns={exportColumns}
           />
         }
@@ -143,24 +147,24 @@ export function UsageScreen({ user }: { user: Member }) {
         items={[
           {
             label: 'API calls',
-            value: formatMillions(totalCalls(accounts)),
-            detail: `of ${formatMillions(sum(accounts, callQuota))} included`,
+            value: formatMillions(summary.calls),
+            detail: `of ${formatMillions(summary.callsIncluded)} included`,
           },
           {
             label: 'Storage',
-            value: formatStorage(storage),
-            detail: `of ${formatStorage(sum(accounts, storageQuota))} included`,
+            value: formatStorage(summary.storage),
+            detail: `of ${formatStorage(summary.storageIncluded)} included`,
           },
           {
             label: 'Close to quota',
-            value: nearQuota.length,
+            value: summary.nearQuota,
             detail: '90% or more used',
           },
           {
             label: 'Over quota',
-            value: overQuota.length,
-            detail: `${formatMoney(sum(accounts, overage))} to invoice`,
-            trend: overQuota.length > 0 ? 'bad' : undefined,
+            value: summary.overQuota,
+            detail: `${formatMoney(summary.overage)} to invoice`,
+            trend: summary.overQuota > 0 ? 'bad' : undefined,
           },
         ]}
       />
@@ -188,51 +192,40 @@ export function UsageScreen({ user }: { user: Member }) {
             type="search"
             aria-label="Search accounts"
             placeholder="Search accounts…"
-            value={filters.query}
-            onChange={(event) => filterBy({ query: event.target.value })}
+            value={list.filters.query}
+            onChange={(event) => list.searchFor(event.target.value)}
           />
           <Select
             aria-label="Plan"
             options={[{ value: 'all', label: 'All plans' }, ...planOptions]}
-            value={filters.plan}
-            onChange={(plan) => filterBy({ plan })}
+            value={list.filters.plan}
+            onChange={(plan) => list.filterBy({ plan })}
           />
         </div>
         <Table
           label="Usage by account"
           density="compact"
           columns={columns}
-          data={shown}
-          loading={isLoading}
+          {...list.tableProps}
           rowKey={({ id }) => id}
-          pageSize={10}
-          page={page}
-          onPageChange={setPage}
           empty={
-            <EmptyState
-              kind="no-results"
-              title="No accounts match these filters"
-              description="Try a different search term or plan."
-              actions={
-                <Button onClick={() => filterBy(noFilters)}>
-                  Clear all filters
-                </Button>
-              }
-            />
+            list.error ? (
+              <ListFailed error={list.error} onRetry={list.retry} />
+            ) : (
+              <EmptyState
+                kind="no-results"
+                title="No accounts match these filters"
+                description="Try a different search term or plan."
+                actions={
+                  <Button onClick={() => list.filterBy(noFilters)}>
+                    Clear all filters
+                  </Button>
+                }
+              />
+            )
           }
         />
       </Panel>
     </>
   );
 }
-
-function matches({ name, plan }: Account, filters: typeof noFilters) {
-  const query = filters.query.trim().toLowerCase();
-  return (
-    name.toLowerCase().includes(query) &&
-    (filters.plan === 'all' || filters.plan === plan)
-  );
-}
-
-const sum = (accounts: Account[], valueOf: (account: Account) => number) =>
-  accounts.reduce((total, account) => total + valueOf(account), 0);
