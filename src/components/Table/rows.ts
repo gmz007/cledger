@@ -1,10 +1,14 @@
-export interface Sort {
+export interface TableSort {
+  /** The key of the column. */
   key: string;
   direction: 'ascending' | 'descending';
 }
 
 /** Clicking a header goes from ascending to descending to the default order. */
-export function nextSort(current: Sort | null, key: string): Sort | null {
+export function nextSort(
+  current: TableSort | null,
+  key: string,
+): TableSort | null {
   if (current?.key !== key) return { key, direction: 'ascending' };
   if (current.direction === 'ascending')
     return { key, direction: 'descending' };
@@ -17,7 +21,7 @@ export function sortRows<Row>(
     key: string;
     compare?: (a: Row, b: Row) => number;
   }[],
-  sort: Sort | null,
+  sort: TableSort | null,
 ): readonly Row[] {
   const compare = columns.find((column) => column.key === sort?.key)?.compare;
   if (!sort || !compare) return rows;

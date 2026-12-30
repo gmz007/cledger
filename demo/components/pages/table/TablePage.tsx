@@ -7,6 +7,8 @@ import { Compact } from './demos/Compact';
 import compactCode from './demos/Compact.tsx?raw';
 import { Paged } from './demos/Paged';
 import pagedCode from './demos/Paged.tsx?raw';
+import { ServerPages } from './demos/ServerPages';
+import serverPagesCode from './demos/ServerPages.tsx?raw';
 import { Links } from './demos/Links';
 import linksCode from './demos/Links.tsx?raw';
 import { Empty } from './demos/Empty';
@@ -59,6 +61,14 @@ export function TablePage() {
           </Example>
           <Example
             layout="full"
+            title="Pages from a server"
+            description="For long lists. The app loads one page at a time, and the server does the sorting."
+            code={serverPagesCode}
+          >
+            <ServerPages />
+          </Example>
+          <Example
+            layout="full"
             title="Links"
             description="Hold Ctrl, or Command on a Mac, and click to open one in a new tab."
             code={linksCode}
@@ -97,7 +107,8 @@ export function TablePage() {
               name: 'data',
               required: true,
               type: 'Row[]',
-              description: 'The records.',
+              description:
+                'The records, or those of one page if there is a total.',
             },
             {
               name: 'rowKey',
@@ -150,6 +161,24 @@ export function TablePage() {
               name: 'onPageChange',
               type: '(page) => void',
               description: 'Runs when the page changes.',
+            },
+            {
+              name: 'total',
+              type: 'number',
+              description:
+                'How many records there are on all pages, when a server sends one page at a time.',
+            },
+            {
+              name: 'sort',
+              type: '{ key, direction } | null',
+              description:
+                "The order shown: a column's key, and 'ascending' or 'descending'. Null is the default order.",
+            },
+            {
+              name: 'onSortChange',
+              type: '(sort) => void',
+              description:
+                'Runs when the order changes. The table also goes back to page 1.',
             },
             {
               name: 'selectedKeys',
@@ -205,7 +234,14 @@ export function TablePage() {
             {
               name: 'compare',
               type: '(a, b) => number',
-              description: 'Orders two rows, and makes the column sortable.',
+              description:
+                'Orders two rows, and makes the column sortable. For rows that are all loaded.',
+            },
+            {
+              name: 'sortable',
+              type: 'boolean',
+              defaultValue: 'false',
+              description: 'Makes the column sortable by the server.',
             },
             {
               name: 'href',
@@ -235,6 +271,18 @@ export function TablePage() {
         <p>
           Missing values, and a render that returns false, show as a dash. Long
           values are cut off and shown in full on hover.
+        </p>
+        <p>
+          With a total, the table shows data as it is. Filter and sort on the
+          server, before it cuts out the page. The table keeps the last total
+          while yours is undefined, so the pages stay in place while one loads
+          or after it fails. If the page is gone, it asks for the last one
+          through onPageChange.
+        </p>
+        <p>
+          Rows on other pages stay selected, and the checkbox in the header
+          selects the page in view. Clear the selection when a filter changes,
+          so that an action can’t reach a row that is hidden.
         </p>
         <p>
           In a narrow space the table scrolls sideways. A column without a width

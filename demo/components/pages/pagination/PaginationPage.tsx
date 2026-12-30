@@ -14,10 +14,8 @@ export function PaginationPage() {
       <section>
         <h2>When to use</h2>
         <ul className="guidance">
-          <li>Use it when a server returns one page at a time.</li>
-          <li>
-            For records that are all loaded, set pageSize on Table instead.
-          </li>
+          <li>Use it for long lists that aren’t tables.</li>
+          <li>Table has its own. Set pageSize there instead.</li>
           <li>Put it below the list.</li>
         </ul>
       </section>
