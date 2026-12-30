@@ -178,7 +178,7 @@ export function TablePage() {
               name: 'onSortChange',
               type: '(sort) => void',
               description:
-                'Runs when the order changes. The table also goes back to page 1.',
+                'Runs when someone picks another order. From a later page, onPageChange runs right after it with page 1.',
             },
             {
               name: 'selectedKeys',
@@ -278,6 +278,16 @@ export function TablePage() {
           while yours is undefined, so the pages stay in place while one loads
           or after it fails. If the page is gone, it asks for the last one
           through onPageChange.
+        </p>
+        <p>
+          Sorting from a later page runs both onSortChange and onPageChange. If
+          one state holds the order and the page, update it from its latest
+          value, as the example does. Otherwise the second update undoes the
+          first.
+        </p>
+        <p>
+          If the first load fails, there is no total yet. Show an ErrorState in
+          place of the table.
         </p>
         <p>
           Rows on other pages stay selected, and the checkbox in the header

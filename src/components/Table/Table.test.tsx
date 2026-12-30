@@ -698,6 +698,29 @@ test('shows a page from a server as it is, and reports what was asked for', asyn
   await expectAccessible(screen.container);
 });
 
+test('does not show the selection of one page while the next one loads', async () => {
+  const table = (loading: boolean, page: number) => (
+    <Table
+      label="Accounts"
+      columns={serverColumns}
+      data={accounts.slice(0, 2)}
+      total={4}
+      rowKey={rowKey}
+      pageSize={2}
+      page={page}
+      loading={loading}
+      selectedKeys={['ACC-1', 'ACC-2']}
+    />
+  );
+  const screen = await render(table(false, 1));
+  const all = screen.getByRole('checkbox', { name: 'Select all rows' });
+  await expect.element(all).toBeChecked();
+
+  await screen.rerender(table(true, 2));
+  await expect.element(all).not.toBeChecked();
+  await expect.element(all).toBeDisabled();
+});
+
 test('keeps the pages when a page from a server fails', async () => {
   const table = (answer: PageOfAccounts) => (
     <Table

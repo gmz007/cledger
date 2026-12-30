@@ -98,7 +98,11 @@ export interface TableProps<Row> {
    * table keep track of it.
    */
   sort?: TableSort | null;
-  /** Runs when the order changes. The table also goes back to page 1. */
+  /**
+   * Runs when someone picks another order. From a later page, `onPageChange`
+   * runs right after it with page 1. If one state holds both, update it from
+   * its latest value, as in `setRequest((last) => ({ ...last, sort }))`.
+   */
   onSortChange?: (sort: TableSort | null) => void;
   /** The keys of the selected rows. Adds the checkbox column. */
   selectedKeys?: readonly string[];
@@ -258,8 +262,11 @@ export function Table<Row>({
                   <Checkbox
                     ref={selectAll}
                     aria-label="Select all rows"
-                    checked={allSelected}
-                    indeterminate={selectedCount > 0 && !allSelected}
+                    // While a page loads, `data` may still be the one before.
+                    checked={!waiting && allSelected}
+                    indeterminate={
+                      !waiting && selectedCount > 0 && !allSelected
+                    }
                     disabled={waiting || keys.length === 0}
                     onChange={toggleAll}
                   />
