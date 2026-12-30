@@ -39,7 +39,8 @@ export default defineConfig({
       provider: playwright({ contextOptions: { reducedMotion: 'reduce' } }),
       instances: [
         { browser: 'chromium' },
-        { browser: 'firefox' },
+        // Firefox pages open at the same time take the focus from each other.
+        { browser: 'firefox', maxWorkers: 1 },
         { browser: 'webkit' },
       ],
       screenshotFailures: false,
