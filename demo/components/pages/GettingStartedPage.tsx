@@ -47,7 +47,7 @@ export function GettingStartedPage() {
           attribute on the html element. It lowers controls and rows, tightens
           the space between things, and makes the text in controls half a pixel
           smaller. It can change while the app is open, so you can offer it as a
-          preference.
+          preference. Try it with the Density menu at the top of this page.
         </p>
         <CodeBlock code={density} />
         <p>
@@ -56,7 +56,6 @@ export function GettingStartedPage() {
           20, 24 or 40.
         </p>
         <CodeBlock code={layout} />
-        <p>Try it with the Density menu at the top of this page.</p>
       </section>
       <section>
         <h2>Requirements</h2>

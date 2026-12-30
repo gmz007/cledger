@@ -227,6 +227,10 @@ section > p + .code {
   }
 }
 
+.code + p {
+  margin-top: 16px;
+}
+
 .code-copy {
   position: absolute;
   top: 6px;
