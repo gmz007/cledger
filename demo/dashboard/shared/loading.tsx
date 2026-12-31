@@ -67,3 +67,16 @@ export function LoadingLine(props: { width: number; secondary?: boolean }) {
     </span>
   );
 }
+
+/** A bar that is as tall as a field, with or without a line of help. */
+export function LoadingField({ help }: { help?: boolean }) {
+  return (
+    <Skeleton
+      height={
+        help
+          ? 'calc(var(--cl-control-height) + 2 * var(--cl-space-6) + 29px)'
+          : 'calc(var(--cl-control-height) + var(--cl-space-6) + 14px)'
+      }
+    />
+  );
+}

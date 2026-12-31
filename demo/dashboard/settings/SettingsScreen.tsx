@@ -11,7 +11,6 @@ import {
   PageHeader,
   Panel,
   SaveBar,
-  Skeleton,
   SubNav,
   useToast,
 } from 'cledger';
@@ -20,7 +19,7 @@ import { getSettings, saveSettings } from '../api/settings';
 import { fieldErrors, useChange } from '../../shared/useChange';
 import { IntegrationsSection } from '../integrations/IntegrationsSection';
 import { hrefOf, openScreen } from '../screens';
-import { LoadFailed } from '../shared/loading';
+import { LoadFailed, LoadingField } from '../shared/loading';
 import { LoadingAuthentication } from './AuthenticationFields';
 import { DangerZonePanel } from './DangerZonePanel';
 import {
@@ -70,9 +69,9 @@ export function SettingsScreen(props: DraftProps) {
         ) : (
           <Panel title={sections.find(({ id }) => id === section)?.label}>
             <div className="settings-fields" aria-busy="true">
-              <Skeleton height={48} />
-              <Skeleton height={48} />
-              <Skeleton height={48} />
+              <LoadingField />
+              <LoadingField />
+              <LoadingField />
             </div>
           </Panel>
         )}

@@ -6,13 +6,13 @@ import {
   Field,
   Modal,
   Select,
-  Skeleton,
   useToast,
 } from 'cledger';
 import { useLoad } from '../../shared/useLoad';
 import { getAssignmentRules, saveAssignmentRules } from '../api/tickets';
 import { useChange } from '../../shared/useChange';
 import { countOf } from '../shared/format';
+import { LoadingField } from '../shared/loading';
 import type { AssignmentRules } from './tickets';
 
 const ruleLabels: Record<keyof AssignmentRules, string> = {
@@ -104,7 +104,7 @@ export function AssignmentRulesModal(props: {
                 />
               </Field>
             ) : (
-              <Skeleton key={rule} height={50} />
+              <LoadingField key={rule} />
             ),
           )}
           {waiting > 0 && (

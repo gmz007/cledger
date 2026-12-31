@@ -12,6 +12,7 @@ import { useLoad } from '../../shared/useLoad';
 import { getPreferences, savePreferences } from '../api/members';
 import { useChange } from '../../shared/useChange';
 import { CheckboxList } from '../shared/CheckboxList';
+import { LoadingField } from '../shared/loading';
 import { screens } from '../screens';
 import { emailTopics, type Member, type Preferences } from './members';
 
@@ -90,8 +91,8 @@ export function PreferencesModal(props: { user: Member; onClose: () => void }) {
             </>
           ) : (
             <>
-              <Skeleton height={66} />
-              <Skeleton height={64} />
+              <LoadingField help />
+              <Skeleton height={59} />
             </>
           )}
         </form>
