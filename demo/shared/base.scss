@@ -27,7 +27,7 @@ h1 {
 }
 
 h2 {
-  margin-bottom: 10px;
+  margin-bottom: var(--cl-space-10);
   font-size: 14px;
   font-weight: 600;
 }
@@ -54,21 +54,21 @@ a:focus-visible,
 }
 
 .lead {
-  margin: 4px 0 16px;
+  margin: 4px 0 var(--cl-space-16);
   color: var(--cl-secondary);
 }
 
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
+  gap: var(--cl-space-12);
   list-style: none;
 }
 
 .card {
   display: block;
   height: 100%;
-  padding: 12px 16px;
+  padding: var(--cl-space-12) var(--cl-space-16);
   border: 1px solid var(--cl-panel-border);
   background: var(--cl-surface);
   color: var(--cl-muted);
