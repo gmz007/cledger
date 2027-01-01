@@ -4,9 +4,9 @@
 // attributes Base UI sets, including data-invalid from a surrounding Field.
 @mixin control {
   box-sizing: border-box;
-  height: 28px;
+  height: var(--cl-control-height);
   margin: 0;
-  padding: 0 10px;
+  padding: 0 var(--cl-space-10);
   border: 1px solid var(--cl-control-border);
   border-radius: var(--cl-radius-control);
   background: var(--cl-surface);

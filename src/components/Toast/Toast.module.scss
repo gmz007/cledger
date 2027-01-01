@@ -10,7 +10,7 @@
   z-index: var(--cl-layer-toast);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--cl-space-8);
   width: 344px;
   max-width: calc(100vw - 48px);
 }
@@ -23,7 +23,8 @@
   grid-template: 'title meta close' 'description description description' 'actions actions actions' / 1fr auto auto;
   column-gap: 8px;
   align-items: baseline;
-  padding: 11px 12px 12px 15px;
+  padding: calc(var(--cl-space-12) - 1px) var(--cl-space-12) var(--cl-space-12)
+    calc(var(--cl-space-16) - 1px);
   border: 1px solid var(--cl-floating-border);
   background: var(--cl-surface);
   box-shadow: var(--cl-shadow-floating);
@@ -73,8 +74,8 @@
   grid-area: actions;
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 8px;
+  gap: var(--cl-space-14);
+  margin-top: var(--cl-space-8);
 }
 
 .action {
@@ -88,11 +89,11 @@
   cursor: pointer;
   transition: color var(--cl-transition);
 
-  // Grows the clickable area to 28px.
+  // Grows the clickable area to the height of a control.
   &::before {
     content: '';
     position: absolute;
-    inset: -7px 0;
+    inset: calc((14px - var(--cl-control-height)) / 2) 0;
   }
 
   &:first-child {
@@ -115,10 +116,10 @@
 
 .close {
   grid-area: close;
-  width: 28px;
-  height: 28px;
+  width: var(--cl-control-height);
+  height: var(--cl-control-height);
   // Lines the mark up with the padding while keeping a full-size target.
-  margin: -6px;
+  margin: calc((16px - var(--cl-control-height)) / 2);
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--cl-radius-control);
@@ -140,7 +141,7 @@
 .compact {
   // Long actions go below each other rather than squeeze the title.
   grid-template: 'title actions close' / minmax(40%, 1fr) auto auto;
-  padding-block: 9px;
+  padding-block: calc(var(--cl-space-10) - 1px);
 
   .actions {
     margin-top: 0;

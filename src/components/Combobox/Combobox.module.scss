@@ -30,7 +30,7 @@
   align-self: stretch;
   min-width: 0;
   margin: 0;
-  padding: 0 0 0 10px;
+  padding: 0 0 0 var(--cl-space-10);
   border: 0;
   outline: none;
   background: none;
@@ -51,7 +51,7 @@
 .arrow {
   align-self: stretch;
   margin: 0;
-  padding: 0 10px;
+  padding: 0 var(--cl-space-10);
   border: 0;
   background: none;
   color: var(--cl-muted);

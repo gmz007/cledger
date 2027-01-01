@@ -5,7 +5,7 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--cl-space-6);
   width: 100%;
   min-width: 0;
 }
@@ -14,11 +14,11 @@
   @include control;
   position: relative;
   height: auto;
-  padding: 16px;
+  padding: var(--cl-space-16);
   border-color: var(--cl-floating-border);
   border-style: dashed;
   color: var(--cl-secondary);
-  line-height: 1.5;
+  line-height: 18px;
   text-align: center;
 }
 
@@ -89,7 +89,7 @@
 
 .file {
   position: relative;
-  padding: 4px 8px 4px 12px;
+  padding: 4px var(--cl-space-8) 4px var(--cl-space-12);
 
   & + & {
     border-top: 1px solid var(--cl-divider);
@@ -99,14 +99,14 @@
 .summary {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--cl-space-12);
 }
 
 .name {
   flex: 1;
   overflow: hidden;
   color: var(--cl-ink);
-  @include control-text(1.5);
+  @include control-text(18px);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -119,7 +119,7 @@
 
 .fileError {
   display: block;
-  padding-bottom: 6px;
+  padding-bottom: var(--cl-space-6);
   overflow-wrap: anywhere;
 }
 

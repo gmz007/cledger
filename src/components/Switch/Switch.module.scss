@@ -5,7 +5,7 @@
 .root {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--cl-space-6);
   max-width: 100%;
   overflow-wrap: break-word;
 
@@ -19,7 +19,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: var(--cl-space-16);
 }
 
 .text {
@@ -28,7 +28,7 @@
 
 .label {
   color: var(--cl-ink);
-  font: 500 12px/1.5 var(--cl-font-sans);
+  font: 500 var(--cl-text-control)/18px var(--cl-font-sans);
   cursor: pointer;
 
   .root:has(:disabled) & {
@@ -76,11 +76,11 @@
     background: var(--cl-surface);
   }
 
-  // Grows the clickable area to 28px.
+  // Grows the clickable area to the height of a control.
   &::after {
     content: '';
     position: absolute;
-    inset: -6.5px -1px;
+    inset: calc((15px - var(--cl-control-height)) / 2) -1px;
   }
 
   // `:where` keeps this as weak as the rules below, so that they override it.

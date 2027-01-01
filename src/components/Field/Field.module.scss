@@ -3,7 +3,7 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--cl-space-6);
   width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -13,7 +13,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--cl-space-8);
   color: var(--cl-body);
   @include field-label;
 }

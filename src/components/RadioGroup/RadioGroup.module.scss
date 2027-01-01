@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--cl-space-10);
   max-width: 100%;
   overflow-wrap: break-word;
 
@@ -25,7 +25,7 @@
   align-items: flex-start;
   gap: 8px;
   color: var(--cl-body);
-  @include control-text(1.5);
+  @include control-text(18px);
   cursor: pointer;
 
   > span {
@@ -64,11 +64,11 @@
     border-color var(--cl-transition),
     box-shadow var(--cl-transition);
 
-  // Grows the clickable area to 28px.
+  // Grows the clickable area to the height of a control.
   &::before {
     content: '';
     position: absolute;
-    inset: -8.5px;
+    inset: calc((11px - var(--cl-control-height)) / 2);
   }
 
   &:hover {

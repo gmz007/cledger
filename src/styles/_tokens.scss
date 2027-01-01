@@ -91,6 +91,22 @@
   --cl-shadow-modal:
     0 2px 4px rgb(31 39 51 / 12%), 0 24px 56px -12px rgb(31 39 51 / 42%);
 
+  // Density. The number in the name of a space is its size at the default
+  // density. Space that never changes is written in pixels in the component.
+  --cl-control-height: 28px;
+  --cl-text-control: 12px;
+  --cl-row-height: 43px;
+  --cl-space-6: 6px;
+  --cl-space-8: 8px;
+  --cl-space-10: 10px;
+  --cl-space-12: 12px;
+  --cl-space-14: 14px;
+  --cl-space-16: 16px;
+  --cl-space-18: 18px;
+  --cl-space-20: 20px;
+  --cl-space-24: 24px;
+  --cl-space-40: 40px;
+
   // How far AppShell starts below the top of the window. An app that keeps a bar
   // above the shell sets it to the height of the bar.
   --cl-app-shell-top: 0px;

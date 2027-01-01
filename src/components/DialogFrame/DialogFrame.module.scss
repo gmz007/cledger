@@ -43,7 +43,7 @@
   max-width: 520px;
   // Not padding on the viewport, which would hold the header and footer off its
   // edges while the content scrolls.
-  margin: min(132px, 12vh) auto 16px;
+  margin: min(132px, 12vh) auto var(--cl-space-16);
   border: 1px solid var(--cl-modal-border);
   outline: none;
   background: var(--cl-surface);
@@ -69,7 +69,7 @@
 
   .body {
     flex: 1;
-    padding-block: 18px;
+    padding-block: var(--cl-space-18);
   }
 }
 
@@ -84,8 +84,8 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
-  padding: 16px 20px;
+  gap: var(--cl-space-16);
+  padding: var(--cl-space-16) var(--cl-space-20);
   border-bottom: 1px solid var(--cl-panel-border);
   background: var(--cl-surface);
 }
@@ -120,10 +120,12 @@
 
 .close {
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: var(--cl-control-height);
+  height: var(--cl-control-height);
   // Lines the mark up with the padding while keeping a full-size target.
-  margin: -5px -8px -5px 0;
+  margin: calc((18px - var(--cl-control-height)) / 2)
+    calc((12px - var(--cl-control-height)) / 2)
+    calc((18px - var(--cl-control-height)) / 2) 0;
   padding: 0;
   border: 1px solid transparent;
   border-radius: var(--cl-radius-control);
@@ -150,7 +152,7 @@
 .body {
   // Keeps the header of a table below the header of the dialog.
   isolation: isolate;
-  padding: 20px;
+  padding: var(--cl-space-20);
 }
 
 .footer {
@@ -158,8 +160,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
-  padding: 14px 20px;
+  gap: var(--cl-space-8);
+  padding: var(--cl-space-14) var(--cl-space-20);
   border-top: 1px solid var(--cl-panel-border);
   background: var(--cl-page);
 }

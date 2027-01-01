@@ -13,10 +13,10 @@
   align-items: center;
   justify-content: space-between;
   box-sizing: border-box;
-  gap: 6px 16px;
+  gap: var(--cl-space-6) var(--cl-space-16);
   // The same height with or without buttons, so that panels side by side line up.
-  min-height: 43px;
-  padding: 7px 16px;
+  min-height: var(--cl-row-height);
+  padding: calc(var(--cl-space-8) - 1px) var(--cl-space-16);
   border-bottom: 1px solid var(--cl-panel-border);
   overflow-wrap: anywhere;
 }
@@ -36,7 +36,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--cl-space-8);
   // Stays at the right without a title too.
   margin-left: auto;
   color: var(--cl-muted);
@@ -44,7 +44,7 @@
 }
 
 .body {
-  padding: 14px 16px;
+  padding: var(--cl-space-14) var(--cl-space-16);
 
   > form {
     @include stacked-fields;

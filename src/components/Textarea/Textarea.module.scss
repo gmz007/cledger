@@ -6,9 +6,9 @@
   display: block;
   width: 100%;
   height: auto;
-  min-height: 28px;
-  padding: 6px 10px;
-  line-height: 1.5;
+  min-height: var(--cl-control-height);
+  padding: var(--cl-space-6) var(--cl-space-10);
+  line-height: 18px;
   resize: vertical;
 
   &::placeholder {

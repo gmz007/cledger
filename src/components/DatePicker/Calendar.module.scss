@@ -7,7 +7,7 @@
 
 .months {
   display: flex;
-  gap: 14px 20px;
+  gap: var(--cl-space-14) var(--cl-space-20);
 
   // Too narrow for two months beside each other.
   @media (max-width: 540px) {
@@ -33,7 +33,7 @@
 
 .page,
 .day {
-  height: 28px;
+  height: var(--cl-control-height);
   margin: 0;
   padding: 0;
   border: 0;
@@ -46,7 +46,7 @@
 }
 
 .page {
-  width: 28px;
+  width: var(--cl-control-height);
   color: var(--cl-secondary);
   font: 400 15px var(--cl-font-sans);
 
@@ -63,9 +63,9 @@
 }
 
 .name {
-  margin-bottom: 6px;
+  margin-bottom: var(--cl-space-6);
   color: var(--cl-ink);
-  font: 600 12.5px/28px var(--cl-font-sans);
+  font: 600 12.5px/var(--cl-control-height) var(--cl-font-sans);
   text-align: center;
 }
 
@@ -74,7 +74,7 @@
   row-gap: 2px;
   align-content: start;
   // Room for the weekdays and six weeks, so that every month is as tall.
-  min-height: 202px;
+  min-height: calc(34px + 6 * var(--cl-control-height));
 }
 
 .week {
@@ -90,7 +90,7 @@
 
 .day {
   color: var(--cl-ink);
-  font: 400 12px var(--cl-font-mono);
+  font: 400 var(--cl-text-control) var(--cl-font-mono);
 
   &:hover {
     background: var(--cl-control-hover);

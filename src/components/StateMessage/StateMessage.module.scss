@@ -4,9 +4,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
+  gap: var(--cl-space-14);
   // Table sets it to 0, as it adds the same padding around any message.
-  padding: var(--cl-state-padding, 40px 24px);
+  padding: var(--cl-state-padding, var(--cl-space-40) var(--cl-space-24));
   text-align: center;
   overflow-wrap: anywhere;
 }
@@ -35,7 +35,7 @@
 
 .description {
   max-width: 320px;
-  margin: 6px auto 0;
+  margin: var(--cl-space-6) auto 0;
   color: var(--cl-muted);
   font: 400 12px/1.5 var(--cl-font-sans);
   text-wrap: pretty;
@@ -45,7 +45,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: var(--cl-space-8);
 }
 
 .footnote {

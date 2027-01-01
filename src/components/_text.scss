@@ -14,12 +14,17 @@
   font: 400 12.5px/#{$line-height} var(--cl-font-sans);
 }
 
+// An option in a list, a little larger than the control that opens it.
+@mixin option-text {
+  font: 400 calc(var(--cl-text-control) + 0.5px)/1.3 var(--cl-font-sans);
+}
+
 @mixin button-text {
-  font: 500 12px var(--cl-font-sans);
+  font: 500 var(--cl-text-control) var(--cl-font-sans);
 }
 
 @mixin control-text($line-height: normal) {
-  font: 400 12px/#{$line-height} var(--cl-font-sans);
+  font: 400 var(--cl-text-control)/#{$line-height} var(--cl-font-sans);
 }
 
 @mixin field-label($line-height: normal) {

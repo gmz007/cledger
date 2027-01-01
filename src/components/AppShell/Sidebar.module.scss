@@ -12,12 +12,12 @@
   // Puts the tooltips above the page, but below toasts and dialogs.
   z-index: 5;
   max-height: calc(100vh - var(--cl-app-shell-top));
-  padding: 20px 0;
+  padding: var(--cl-space-20) 0;
   overflow-y: auto;
   scrollbar-color: var(--cl-scrollbar-on-chrome) transparent;
 
   @include collapsed {
-    padding: 16px 0;
+    padding: var(--cl-space-16) 0;
     // Scrolling would cut off the tooltips. A sidebar taller than the window
     // scrolls with the page instead.
     max-height: none;
@@ -28,12 +28,12 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 20px 20px;
+  gap: var(--cl-space-10);
+  padding: 0 20px var(--cl-space-20);
 
   @include collapsed {
     justify-content: center;
-    padding: 0 0 18px;
+    padding: 0 0 var(--cl-space-18);
   }
 }
 
@@ -60,15 +60,15 @@
 }
 
 .group + .group {
-  margin-top: 20px;
+  margin-top: var(--cl-space-20);
 
   @include collapsed {
-    margin-top: 10px;
+    margin-top: var(--cl-space-10);
   }
 }
 
 .groupLabel {
-  padding: 0 24px 8px;
+  padding: 0 24px var(--cl-space-8);
   color: var(--cl-on-chrome-muted);
   @include small-capital-label;
 
@@ -76,7 +76,7 @@
   @include collapsed {
     width: 20px;
     height: 1px;
-    margin: 0 auto 10px;
+    margin: 0 auto var(--cl-space-10);
     padding: 0;
     overflow: hidden;
     background: rgb(255 255 255 / 16%);
@@ -100,7 +100,7 @@
 .item {
   position: relative;
   display: block;
-  padding: 8px 12px;
+  padding: var(--cl-space-8) 12px;
   border-radius: var(--cl-radius-control);
   color: var(--cl-on-chrome-secondary);
   font: 400 13px/1.3 var(--cl-font-sans);
@@ -130,7 +130,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 34px;
+    height: calc(var(--cl-control-height) + 6px);
     padding: 0;
   }
 }
