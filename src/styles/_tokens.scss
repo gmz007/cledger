@@ -124,3 +124,22 @@
     --cl-transition: 0ms;
   }
 }
+
+// An app turns this on for the whole page, with an attribute on <html>. Menus,
+// dialogs and toasts open at the end of the page, so a part of it isn't enough.
+:root[data-cl-density='compact'] {
+  // The smallest click area that WCAG 2.2 allows without space around it.
+  --cl-control-height: 24px;
+  --cl-text-control: 11.5px;
+  --cl-row-height: 37px;
+  --cl-space-6: 4px;
+  --cl-space-8: 6px;
+  --cl-space-10: 8px;
+  --cl-space-12: 10px;
+  --cl-space-14: 10px;
+  --cl-space-16: 12px;
+  --cl-space-18: 14px;
+  --cl-space-20: 16px;
+  --cl-space-24: 20px;
+  --cl-space-40: 32px;
+}

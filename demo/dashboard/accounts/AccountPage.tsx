@@ -307,7 +307,7 @@ function LoadingAccount({ id, user }: { id: string; user: Member }) {
       </div>
       <Panel>
         <div className="stack">
-          <Skeleton width={240} height={32} />
+          <Skeleton width={240} height="var(--cl-control-height)" />
           <InvoiceTable
             data={[]}
             user={user}

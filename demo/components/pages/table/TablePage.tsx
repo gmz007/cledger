@@ -127,7 +127,7 @@ export function TablePage() {
               type: "'default' | 'compact'",
               defaultValue: "'default'",
               description:
-                'Row height: 43px or 37px, and 51px with a second line.',
+                'Row height: 43px or 37px, and 51px with a second line. Each is 6px less in a compact app.',
             },
             {
               name: 'maxHeight',

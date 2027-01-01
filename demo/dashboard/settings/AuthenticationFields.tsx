@@ -13,6 +13,7 @@ import { uploadCertificate } from '../api/settings';
 import { fieldError, useChange } from '../../shared/useChange';
 import { daysBetween, formatDate, today } from '../shared/dates';
 import { countOf } from '../shared/format';
+import { LoadingField } from '../shared/loading';
 import { timeoutOptions, type FieldsProps } from './settings';
 import { syncIntervalOptions, type Certificate } from './singleSignOn';
 import { useAddressCheck } from './useAddressCheck';
@@ -32,23 +33,23 @@ export function AuthenticationFields(props: FieldsProps) {
 export function LoadingAuthentication() {
   const loadingFields = (count: number) =>
     Array.from({ length: count }, (_, index) => (
-      <Skeleton key={index} height={69} />
+      <LoadingField key={index} help />
     ));
   return (
     <div className="stack" aria-busy="true">
       <Panel title="Access">
         <div className="stack">
-          <Skeleton height={38} />
-          <Skeleton height={38} />
-          <Skeleton height={38} />
+          <Skeleton height="calc(var(--cl-space-6) + 31px)" />
+          <Skeleton height="calc(var(--cl-space-6) + 31px)" />
+          <Skeleton height="calc(var(--cl-space-6) + 31px)" />
         </div>
       </Panel>
       <Panel title="Identity provider" extra="SAML 2.0">
         <div className="stack">
           <div className="settings-fields">{loadingFields(2)}</div>
           {loadingFields(1)}
-          <Skeleton height={56} />
-          <Skeleton height={78} />
+          <Skeleton height={37} />
+          <Skeleton height="calc(2 * var(--cl-space-16) + 2 * var(--cl-space-6) + 49px)" />
         </div>
       </Panel>
       <Panel title="Member directory" extra="SCIM 2.0">

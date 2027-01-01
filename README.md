@@ -10,6 +10,7 @@ A React component library for dense, data-heavy interfaces such as admin dashboa
 ## Features
 
 - Compact controls, and tables with sorting, row selection and pagination
+- A compact density for the whole app, for fitting more on the screen
 - Keyboard navigation, focus management and screen reader support
 - One stylesheet to import, with fonts included
 - TypeScript type definitions
@@ -37,10 +38,12 @@ export function SaveButton() {
 }
 ```
 
+To fit more on the screen, add `data-cl-density="compact"` to the `<html>` element. It makes the whole app compact.
+
 ## Architecture
 
 - **Components** (`src/components`) are React components styled with SCSS modules. Dialogs, menus, selects and other complex ones use [Base UI](https://base-ui.com). Buttons, checkboxes and others that the browser already handles well are plain HTML elements.
-- **Design tokens** (`src/styles`) define the shared colors, typography and shadows as CSS variables.
+- **Design tokens** (`src/styles`) define the shared colors, typography, spacing and shadows as CSS variables.
 - **Demos** (`demo`) are separate apps built with the library, and not part of the package:
   - **Components** shows each component with live examples and its options.
   - **Meridian dashboard** is an admin app for a fictional company, with its own customers, invoices and support tickets, and with loading, saving and error states.
