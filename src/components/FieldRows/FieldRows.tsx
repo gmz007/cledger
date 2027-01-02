@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Field } from '@base-ui/react/field';
 import { Button } from '../Button/Button.js';
 import { classNames } from '../classNames.js';
