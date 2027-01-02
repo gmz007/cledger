@@ -61,16 +61,34 @@ test('collapses to icons, with the label as a tooltip', async () => {
   await page.viewport(1279, 800);
   const screen = await render(<App />);
   const nav = screen.getByRole('navigation', { name: 'Main' });
-  const label = nav.getByText('Accounts').element();
+  const accounts = nav.getByRole('link', { name: 'Accounts' });
+  const tooltip = () => document.querySelector('[aria-hidden][data-open]');
 
   expect(width(nav.element())).toBe(56);
-  expect(getComputedStyle(label).opacity).toBe('0');
+  expect(tooltip()).toBeNull();
 
-  await nav.getByRole('link', { name: 'Accounts' }).hover();
-  await expect.element(label).toHaveStyle({ opacity: '1' });
+  await accounts.hover();
+  await expect.poll(() => tooltip()?.textContent).toBe('Accounts');
   // Clear of the sidebar, so that it isn't over the icons.
-  expect(label.getBoundingClientRect().left).toBe(60);
-  await expectAccessible(screen.container);
+  expect(tooltip()!.getBoundingClientRect().left).toBe(60);
+  await expectAccessible(document.body);
+
+  // It may cover something.
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(tooltip).toBeNull();
+});
+
+test('has no tooltips while it shows the labels', async () => {
+  await page.viewport(1280, 800);
+  const screen = await render(<App />);
+
+  await screen.getByRole('link', { name: 'Accounts' }).hover();
+  await expect
+    .poll(() => document.querySelector('[aria-hidden][data-open]'))
+    .not.toBeNull();
+  expect(
+    document.querySelector('[aria-hidden][data-open]')!.checkVisibility(),
+  ).toBe(false);
 });
 
 test('lets the keyboard skip the navigation', async () => {
@@ -87,8 +105,8 @@ test('lets the keyboard skip the navigation', async () => {
   await expect.element(screen.getByRole('main')).toHaveFocus();
 });
 
-test('lets the page scroll to the end of a long collapsed sidebar', async () => {
-  await page.viewport(1000, 400);
+test('keeps a focused link in view in a sidebar taller than the window', async () => {
+  await page.viewport(640, 400);
   const items = Array.from({ length: 21 }, (_, index) => ({
     label: `Page ${index + 1}`,
     href: `/${index + 1}`,
@@ -100,11 +118,12 @@ test('lets the page scroll to the end of a long collapsed sidebar', async () => 
     </AppShell>,
   );
 
-  window.scrollTo(0, document.documentElement.scrollHeight);
   const last = screen.getByRole('link', { name: 'Page 21' }).element();
+  (last as HTMLElement).focus();
   await expect
     .poll(() => last.getBoundingClientRect().bottom)
     .toBeLessThanOrEqual(400);
+  expect(window.scrollY).toBe(0);
 });
 
 test('makes room for a bar above it', async () => {

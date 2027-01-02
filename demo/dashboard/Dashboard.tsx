@@ -102,21 +102,8 @@ export function Dashboard() {
   const isMissingAccount = account === null;
   const screen = isScreen(requested) && !isMissingAccount ? requested : null;
 
-  const section = sections.find(({ id }) => id === recordId)?.id;
+  const section = sections.find(({ id }) => id === recordId);
   const isUnknownSection = screen === 'settings' && recordId && !section;
-
-  const label = screen ? screens[screen].label : 'Not found';
-  const isExpired = requested === 'session-expired';
-  const title = customerInvoice
-    ? `Invoice ${customerInvoice}`
-    : !user
-      ? 'Sign in'
-      : isExpired
-        ? 'Session expired'
-        : (account?.name ?? label);
-  useEffect(() => {
-    if (workspace) document.title = `${title} · ${workspace.workspaceName}`;
-  }, [title, workspace]);
 
   // Tickets and invoices open over their list, which stays where it is.
   // Writing and sending an invoice take the whole page.
@@ -129,6 +116,32 @@ export function Dashboard() {
         : null);
   const isOverlay =
     screen === 'support' || (screen === 'billing' && !invoiceStep);
+
+  const label = screen ? screens[screen].label : 'Not found';
+  const isExpired = requested === 'session-expired';
+  const title = customerInvoice
+    ? `${tab === 'pay' ? 'Pay invoice' : 'Invoice'} ${customerInvoice}`
+    : !user
+      ? 'Sign in'
+      : isExpired
+        ? 'Session expired'
+        : (account?.name ?? pageName() ?? label);
+  useEffect(() => {
+    if (workspace) document.title = `${title} · ${workspace.workspaceName}`;
+  }, [title, workspace]);
+
+  /** What the page is called when it is more than a screen from the menu. */
+  function pageName() {
+    if (isUnknownSection) return 'Not found';
+    if (screen === 'settings') {
+      return `${(section ?? sections[0]!).label} · ${label}`;
+    }
+    if (recordId === 'new' && invoiceStep) return 'New invoice';
+    if (invoiceStep === 'write') return `Edit ${recordId}`;
+    if (invoiceStep === 'send') return `Send ${recordId}`;
+    if (isOverlay && recordId) return `${recordId} · ${label}`;
+  }
+
   const isPageWithSteps = invoiceStep || customerInvoice;
   useOnChange(
     isOverlay
@@ -226,7 +239,7 @@ export function Dashboard() {
       case 'settings':
         return (
           <SettingsScreen
-            section={section ?? 'general'}
+            section={section?.id ?? 'general'}
             draft={settingsDraft}
             onDraftChange={setSettingsDraft}
           />
