@@ -11,14 +11,16 @@ import {
   ages,
   daysOverdue,
   invoiceOrders,
+  isIssued,
   statusOf,
   totalAmount,
   type BillingRunItem,
   type Invoice,
   type InvoiceAction,
+  type PlanInvoice,
 } from '../billing/invoices';
 import { addDays, addMonths, isWithin, today } from '../shared/dates';
-import { db, find, logEvent, ofAccount } from '../data';
+import { currentTime, db, find, logEvent, ofAccount } from '../data';
 import { hasText, toPage, type ListRequest, type Page } from './lists';
 
 export async function getInvoices(accountId?: string): Promise<Invoice[]> {
@@ -93,7 +95,8 @@ interface Total {
 
 export async function getBillingSummary(): Promise<BillingSummary> {
   await simulateLoad();
-  const { accounts, invoices, events } = db;
+  const { accounts, events } = db;
+  const invoices = db.invoices.filter(isIssued);
   const open = invoices.filter(({ status }) => status === 'Open');
   const overdue = open.filter((invoice) => daysOverdue(invoice) > 0);
   const inTwoWeeks = addDays(today, 14);
@@ -152,10 +155,11 @@ export async function previewBillingRun(
 /** Returns the invoices it issued. */
 export async function runBilling(until: string): Promise<Invoice[]> {
   await simulateSave();
-  const issued = nextInvoices(until).map((item): Invoice => {
+  const issued = nextInvoices(until).map((item): PlanInvoice => {
     const account = find(db.accounts, ({ id }) => id === item.accountId);
     return {
       ...item,
+      kind: 'plan',
       id: `INV-${++db.lastInvoiceNumber}`,
       issued: today,
       due: addDays(today, 30),
@@ -171,12 +175,6 @@ export async function runBilling(until: string): Promise<Invoice[]> {
   return issued;
 }
 
-const newStatus: Record<InvoiceAction, Partial<Invoice>> = {
-  pay: { status: 'Paid' },
-  credit: { status: 'Credited' },
-  remind: {},
-};
-
 export async function updateInvoice({
   id,
   action,
@@ -185,11 +183,25 @@ export async function updateInvoice({
   action: InvoiceAction;
 }): Promise<void> {
   await simulateSave();
-  const invoice = find(db.invoices, (other) => other.id === id);
-  db.invoices = db.invoices.map((other) =>
-    other === invoice ? { ...invoice, ...newStatus[action] } : other,
-  );
+  const before = find(db.invoices, (other) => other.id === id);
+  const method = before.transferAt ? 'Bank transfer' : before.paymentMethod;
+  const changes: Record<InvoiceAction, Partial<Invoice>> = {
+    pay: { status: 'Paid', payment: { method, paidAt: currentTime() } },
+    credit: { status: 'Credited' },
+    remind: {},
+  };
+  const invoice = changeInvoice(id, changes[action]);
   logInvoiceEvent(`invoice.${action}`, invoice);
+}
+
+/** Changes part of an invoice, and returns the whole. */
+export function changeInvoice(id: string, changes: Partial<Invoice>) {
+  const invoice = find(db.invoices, (other) => other.id === id);
+  const changed = { ...invoice, ...changes } as Invoice;
+  db.invoices = db.invoices.map((other) =>
+    other === invoice ? changed : other,
+  );
+  return changed;
 }
 
 /** Reminds of every invoice that is overdue. */
@@ -216,8 +228,9 @@ function nextInvoices(until: string): BillingRunItem[] {
 
 function nextPeriodOf(account: Account) {
   const last = db.invoices
+    .filter((invoice) => invoice.kind === 'plan')
     .filter(({ accountId }) => accountId === account.id)
-    .reduce<Invoice | undefined>(
+    .reduce<PlanInvoice | undefined>(
       (latest, invoice) =>
         // Of two for one period, the newer one comes first.
         !latest || invoice.periodStart > latest.periodStart ? invoice : latest,
@@ -230,7 +243,9 @@ function nextPeriodOf(account: Account) {
     : addMonths(last.periodStart, 3);
 }
 
-const logInvoiceEvent = (
+/** Adds something that was done with an invoice to the audit log. */
+export const logInvoiceEvent = (
   event: EventCode,
   { id, billedTo, accountId }: Invoice,
-) => logEvent(event, `${id}, ${billedTo}`, { accountId });
+  details?: { reason?: string; actor?: string },
+) => logEvent(event, `${id}, ${billedTo}`, { accountId, ...details });

@@ -195,6 +195,10 @@ export function AboutScreen() {
               the right invoice for the one that was credited.
             </li>
             <li>
+              <a href={hrefOf('billing', 'new')}>Write an invoice</a> and send
+              it, then open the customer’s page to ask a question and pay.
+            </li>
+            <li>
               Create an API key in the{' '}
               <a href={hrefOf('settings', 'integrations')}>settings</a>, or send
               the deliveries again that failed this morning.

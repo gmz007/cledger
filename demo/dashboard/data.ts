@@ -92,19 +92,25 @@ export function currentUser() {
 export function logEvent(
   event: EventCode,
   target: string,
-  details: { accountId?: string; result?: EventResult; reason?: string } = {},
+  details: {
+    accountId?: string;
+    result?: EventResult;
+    reason?: string;
+    /** A customer, when it wasn't the member who is signed in. */
+    actor?: string;
+  } = {},
 ) {
-  const { accountId, result = 'Success', reason } = details;
+  const { accountId, result = 'Success', reason, actor } = details;
   const entry: AuditEvent = {
     time: currentTime(),
-    actor: shortName(currentUser() as Member),
+    actor: actor ?? shortName(currentUser() as Member),
     event,
     target,
     reason,
     accountId,
     result,
-    // An address from a range that is kept for examples.
-    address: '203.0.113.24',
+    // Addresses from ranges that are kept for examples.
+    address: actor ? '198.51.100.140' : '203.0.113.24',
   };
   db.events = [entry, ...db.events];
 }

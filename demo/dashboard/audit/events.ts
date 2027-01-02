@@ -9,6 +9,13 @@ export const eventNames = {
   'account.restore': 'Change undone',
   'account.delete': 'Account deleted',
   'invoice.issue': 'Invoice issued',
+  'invoice.create': 'Invoice written',
+  'invoice.update': 'Invoice changed',
+  'invoice.delete': 'Draft deleted',
+  'invoice.schedule': 'Invoice scheduled',
+  'invoice.send': 'Invoice sent',
+  'invoice.open': 'Invoice opened',
+  'invoice.transfer': 'Transfer announced',
   'invoice.pay': 'Payment recorded',
   'invoice.remind': 'Reminder sent',
   'invoice.credit': 'Invoice credited',
@@ -49,7 +56,7 @@ export interface AuditEvent {
   actor: string;
   event: EventCode;
   target: string;
-  /** Why, in the words of the person who did it. */
+  /** Why, in the words of the person who did it, or a detail such as the card. */
   reason?: string;
   accountId?: string;
   result: EventResult;

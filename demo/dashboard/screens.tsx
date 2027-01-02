@@ -38,6 +38,9 @@ export const isScreen = (id: string): id is ScreenId =>
 export const hrefOf = (screen: ScreenId, record?: string) =>
   `#/${screen}${record ? `/${record}` : ''}`;
 
+/** The page of an invoice that its customer gets to see, without a sign-in. */
+export const customerHref = (invoiceId: string) => `#/invoice/${invoiceId}`;
+
 export function openScreen(screen: ScreenId, record?: string) {
   window.location.hash = hrefOf(screen, record);
 }

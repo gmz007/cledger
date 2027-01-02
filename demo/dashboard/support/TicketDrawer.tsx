@@ -14,7 +14,7 @@ import {
 } from 'cledger';
 import { replyToTicket, updateTickets } from '../api/tickets';
 import { useChange } from '../../shared/useChange';
-import { hrefOf } from '../screens';
+import { hrefOf, openScreen } from '../screens';
 import { toOptions } from '../shared/toOptions';
 import { canOpen, type Member } from '../users/members';
 import { LinkedRecords } from './LinkedRecords';
@@ -127,48 +127,63 @@ export function TicketDrawer(props: {
         </>
       }
     >
-      <Tabs
-        label="Ticket"
-        value={tab}
-        onChange={setTab}
-        items={[
-          {
-            value: 'detail',
-            label: 'Detail',
-            content: (
-              <Detail
-                ticket={{ ...ticket, ...unsaved }}
-                accountName={accountName}
-                people={people}
-                onChange={change}
-                user={user}
-              />
-            ),
-          },
-          {
-            value: 'messages',
-            label: `Messages (${ticket.messages.length})`,
-            content: (
-              <div className="stack">
-                <MessageList messages={ticket.messages} />
-                <Field label="Reply" help={`Sent to ${accountName}.`}>
-                  <Textarea
-                    ref={replyBox}
-                    rows={5}
-                    value={reply}
-                    onChange={(event) => setReply(event.target.value)}
-                  />
-                </Field>
-              </div>
-            ),
-          },
-          {
-            value: 'history',
-            label: 'History',
-            content: <TicketHistory ticket={ticket} />,
-          },
-        ]}
-      />
+      <div className="stack">
+        {ticket.invoiceId && (
+          <Banner
+            title={`Asked on the page of ${ticket.invoiceId}`}
+            description="Your answer appears there too."
+            actions={
+              canOpen(user, 'billing') && (
+                <Button onClick={() => openScreen('billing', ticket.invoiceId)}>
+                  Open invoice
+                </Button>
+              )
+            }
+          />
+        )}
+        <Tabs
+          label="Ticket"
+          value={tab}
+          onChange={setTab}
+          items={[
+            {
+              value: 'detail',
+              label: 'Detail',
+              content: (
+                <Detail
+                  ticket={{ ...ticket, ...unsaved }}
+                  accountName={accountName}
+                  people={people}
+                  onChange={change}
+                  user={user}
+                />
+              ),
+            },
+            {
+              value: 'messages',
+              label: `Messages (${ticket.messages.length})`,
+              content: (
+                <div className="stack">
+                  <MessageList messages={ticket.messages} />
+                  <Field label="Reply" help={`Sent to ${accountName}.`}>
+                    <Textarea
+                      ref={replyBox}
+                      rows={5}
+                      value={reply}
+                      onChange={(event) => setReply(event.target.value)}
+                    />
+                  </Field>
+                </div>
+              ),
+            },
+            {
+              value: 'history',
+              label: 'History',
+              content: <TicketHistory ticket={ticket} />,
+            },
+          ]}
+        />
+      </div>
       <ConfirmDialog
         open={leaving !== null}
         onClose={() => setLeaving(null)}

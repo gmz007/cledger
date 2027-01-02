@@ -20,6 +20,8 @@ export interface Ticket {
   minutesLeft: number;
   updated: string;
   status: TicketStatus;
+  /** The invoice that the customer asked about on its page. */
+  invoiceId?: string;
   messages: Message[];
 }
 
