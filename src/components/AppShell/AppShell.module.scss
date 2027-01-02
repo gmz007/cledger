@@ -73,3 +73,22 @@
     outline: none;
   }
 }
+
+// Paper has margins of its own, and no use for a menu.
+@media print {
+  .shell {
+    display: block;
+
+    > :not(.page) {
+      display: none;
+    }
+  }
+
+  .main {
+    padding-inline: 0;
+  }
+
+  .topBar {
+    padding-inline: 0;
+  }
+}

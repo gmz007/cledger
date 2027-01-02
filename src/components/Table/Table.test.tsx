@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Button, Table, type TableColumn } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
+import { showAsPrinted } from '../../test/print.js';
 
 interface Account {
   id: string;
@@ -934,4 +935,38 @@ test('loads as many rows as the app expects', async () => {
   await screen.rerender(table(false));
   await expect.element(screen.getByText('Halliwell Freight')).toBeVisible();
   expect(screen.container.clientHeight).toBe(height);
+});
+
+test('fits on paper, with all of its rows and values', async () => {
+  const screen = await render(
+    <div style={{ width: 480 }}>
+      <Table
+        label="Accounts"
+        columns={[
+          { key: 'id', title: 'ID', width: 120 },
+          {
+            key: 'name',
+            title: 'Account',
+            width: 240,
+            render: () => <a href="#account">Halliwell Freight and Storage</a>,
+          },
+          { key: 'owner', title: 'Owner', width: 240 },
+        ]}
+        data={accounts}
+        rowKey={(account) => account.id}
+        maxHeight={80}
+      />
+    </div>,
+  );
+  const table = screen.getByRole('table').element();
+  const scroller = table.parentElement!;
+  expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+
+  await showAsPrinted();
+
+  expect(table.getBoundingClientRect().width).toBeLessThanOrEqual(480);
+  expect(scroller.clientHeight).toBeGreaterThanOrEqual(table.clientHeight);
+  for (const link of table.querySelectorAll('a')) {
+    expect(link.scrollWidth).toBeLessThanOrEqual(link.clientWidth + 1);
+  }
 });
