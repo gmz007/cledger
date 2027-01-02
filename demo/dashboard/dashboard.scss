@@ -190,7 +190,6 @@
   gap: var(--cl-space-16) var(--cl-space-24);
 }
 
-// An error that belongs to several fields, and looks like that of one.
 .rate-limit {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
