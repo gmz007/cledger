@@ -1,5 +1,5 @@
 @use '../content' as *;
-@use '../focus' as *;
+@use '../mark-button' as *;
 @use '../text' as *;
 
 // Keeps toasts off the buttons.
@@ -119,29 +119,12 @@
 }
 
 .close {
+  @include mark-button;
   flex: none;
-  width: var(--cl-control-height);
-  height: var(--cl-control-height);
   // Lines the mark up with the padding while keeping a full-size target.
   margin: calc((18px - var(--cl-control-height)) / 2)
     calc((12px - var(--cl-control-height)) / 2)
     calc((18px - var(--cl-control-height)) / 2) 0;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--cl-radius-control);
-  background: none;
-  color: var(--cl-muted);
-  font: 400 14px var(--cl-font-sans);
-  cursor: pointer;
-  transition: background-color var(--cl-transition);
-
-  &:hover {
-    background: var(--cl-control-hover);
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
 }
 
 .body,

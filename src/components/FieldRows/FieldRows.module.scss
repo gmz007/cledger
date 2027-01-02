@@ -1,0 +1,129 @@
+@use '../mark-button' as *;
+@use '../text' as *;
+
+.fieldRows {
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.titles,
+.row {
+  display: grid;
+  // The last column is for the remove button.
+  grid-template-columns: var(--columns) var(--cl-control-height);
+  column-gap: var(--cl-space-8);
+}
+
+.titles {
+  margin-bottom: var(--cl-space-6);
+  color: var(--cl-body);
+  @include field-label;
+}
+
+.row + .row {
+  margin-top: var(--cl-space-8);
+}
+
+// Leaves the cell and the error to the grid of the row, so that the error can
+// take the full width below all the fields.
+.field {
+  display: contents;
+}
+
+.cell {
+  position: relative;
+  min-width: 0;
+}
+
+.label {
+  color: var(--cl-body);
+  @include field-label;
+}
+
+.value {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: var(--cl-control-height);
+  color: var(--cl-ink);
+  @include control-text;
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--cl-font-mono);
+}
+
+.error {
+  display: grid;
+  order: 1;
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+
+  &:has(> :not(:empty)) {
+    margin-top: 4px;
+  }
+}
+
+.remove {
+  @include mark-button;
+  grid-row: 1;
+  grid-column: -2;
+  margin: 0;
+
+  &:disabled {
+    color: var(--cl-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.add {
+  // Lines the text up with the fields.
+  margin-left: -5px;
+
+  .titles ~ & {
+    margin-top: var(--cl-space-8);
+  }
+}
+
+// Side by side, every field has its title above the first row instead.
+@container (min-width: 420px) {
+  .label {
+    @include visually-hidden;
+  }
+}
+
+// The first field gets a line of its own, and the others share the next.
+@container (max-width: 419.98px) {
+  .titles {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns:
+      repeat(var(--columns-below-first), minmax(0, 1fr))
+      var(--cl-control-height);
+  }
+
+  .row + .row {
+    margin-top: var(--cl-space-12);
+    padding-top: var(--cl-space-12);
+    border-top: 1px solid var(--cl-divider);
+  }
+
+  .label {
+    display: block;
+    margin-bottom: var(--cl-space-6);
+  }
+
+  .field:first-child .cell {
+    grid-column: 1 / -2;
+    margin-bottom: var(--cl-space-8);
+  }
+
+  .remove {
+    align-self: end;
+    margin-bottom: var(--cl-space-8);
+  }
+}
