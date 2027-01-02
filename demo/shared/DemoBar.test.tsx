@@ -29,14 +29,19 @@ test('makes the demos compact and remembers it', async () => {
   expect(dataset.clDensity).toBe('default');
 });
 
-test('lists every demo and marks the current one', async () => {
+test('links to the start page and lists only the demos in the menu', async () => {
   const screen = await render(<DemoBar currentId="dashboard" />);
 
+  await expect
+    .element(screen.getByRole('link', { name: 'cledger, all demos' }))
+    .toHaveAttribute('href', '../');
+
   await screen.getByRole('button', { name: 'Meridian dashboard ▾' }).click();
-  for (const name of ['Components', 'Meridian dashboard ✓', 'All demos']) {
-    await expect
-      .element(screen.getByRole('menuitem', { name, exact: true }))
-      .toBeVisible();
-  }
+  await expect.element(screen.getByRole('menu')).toBeVisible();
+  const items = screen.getByRole('menuitem').elements();
+  expect(items.map((item) => item.textContent)).toEqual([
+    'Components',
+    'Meridian dashboard\u2002✓',
+  ]);
   await expectAccessible(document.body);
 });

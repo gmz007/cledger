@@ -9,22 +9,17 @@ export function DemoBar({ currentId }: { currentId: string }) {
 
   return (
     <nav className="demo-bar" aria-label="Demos">
-      <span>cledger</span>
+      <a href="../" aria-label="cledger, all demos">
+        cledger
+      </a>
       <span aria-hidden="true">/</span>
       <DropdownMenu
         trigger={<Button variant="text">{current.name}&ensp;▾</Button>}
-        items={[
-          ...demos.map((demo) => ({
-            // An en space sets the tick apart, like the arrow of the button.
-            label: demo === current ? `${demo.name}\u2002✓` : demo.name,
-            onClick: () => window.location.assign(`../${demo.id}/`),
-          })),
-          { type: 'divider' },
-          {
-            label: 'All demos',
-            onClick: () => window.location.assign('../'),
-          },
-        ]}
+        items={demos.map((demo) => ({
+          // An en space sets the tick apart, like the arrow of the button.
+          label: demo === current ? `${demo.name}\u2002✓` : demo.name,
+          onClick: () => window.location.assign(`../${demo.id}/`),
+        }))}
       />
       <DensityMenu />
     </nav>

@@ -20,13 +20,21 @@
   color: var(--cl-muted);
   font-size: 12.5px;
 
-  > :first-child {
+  > a {
     color: var(--cl-ink);
     font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--cl-accent);
+    }
   }
 
-  // Leaves the room to the two menus on the smallest phones.
+  // Fits the link and the two menus on the smallest phones.
   @media (max-width: 359px) {
+    gap: 4px;
+    padding: 0 8px;
+
     > span {
       display: none;
     }
