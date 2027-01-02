@@ -49,6 +49,24 @@ export function SaveBar({
     };
   }, []);
 
+  // For the styles that keep a focused field and toasts clear of the bar.
+  useLayoutEffect(() => {
+    const element = bar.current!;
+    const root = document.documentElement;
+    const shareHeight = () =>
+      root.style.setProperty(
+        '--cl-save-bar-height',
+        `${element.offsetHeight}px`,
+      );
+    shareHeight();
+    // jsdom has no ResizeObserver, and no layout to measure either.
+    if (typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(shareHeight);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
       ref={bar}

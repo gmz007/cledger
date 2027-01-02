@@ -30,6 +30,8 @@
 
 .scroller {
   overflow: auto;
+  // Keeps a focused row clear of the sticky header.
+  scroll-padding-top: calc(var(--cl-control-height) + 3px);
 
   &:focus-visible {
     outline: 2px solid var(--cl-accent);
