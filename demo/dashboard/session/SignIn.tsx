@@ -56,7 +56,7 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
         <Field label="Work email" required error={errors.email}>
           <Input
             type="email"
-            autoComplete="off"
+            autoComplete="username"
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
@@ -68,7 +68,7 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
           <Field label="Password" required error={errors.password}>
             <Input
               type="password"
-              autoComplete="off"
+              autoComplete="current-password"
               value={password}
               onChange={(event) => {
                 setPassword(event.target.value);

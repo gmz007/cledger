@@ -2,16 +2,10 @@
 
 // Keeps a focused field clear of the bar, and toasts off its buttons.
 :root:has(.bar) {
-  --cl-toast-bottom: 72px;
+  // SaveBar measures its height, as its text and buttons can take more rows.
+  --cl-toast-bottom: calc(var(--cl-save-bar-height, 54px) + 18px);
 
-  scroll-padding-bottom: 72px;
-
-  // The buttons go below the text.
-  @media (max-width: 599px) {
-    --cl-toast-bottom: 104px;
-
-    scroll-padding-bottom: 104px;
-  }
+  scroll-padding-bottom: var(--cl-toast-bottom);
 }
 
 .bar {

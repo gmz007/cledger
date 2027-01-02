@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Panel, Skeleton, Table } from 'cledger';
 
 export interface ChartColumn {
@@ -79,6 +79,16 @@ function ColumnChart(props: {
   const top = lines.at(-1)!;
   const first = columns[0]!;
   const last = columns.at(-1)!;
+  const [hoveredLabel, setHoveredLabel] = useState<string | null>(null);
+
+  // Escape hides the value, in case it covers something.
+  useEffect(() => {
+    const hideValue = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setHoveredLabel(null);
+    };
+    window.addEventListener('keydown', hideValue);
+    return () => window.removeEventListener('keydown', hideValue);
+  }, []);
 
   return (
     <div
@@ -97,20 +107,27 @@ function ColumnChart(props: {
       ))}
       <div className="chart-columns">
         {columns.map(({ label, axisLabel, value, highlighted }, index) => (
-          <div key={label} className="chart-column">
+          <div
+            key={label}
+            className="chart-column"
+            onMouseEnter={() => setHoveredLabel(label)}
+            onMouseLeave={() => setHoveredLabel(null)}
+          >
             <div
               className={highlighted ? 'chart-bar highlighted' : 'chart-bar'}
               style={{ height: `${(value / top) * 100}%` }}
             >
-              <span
-                className={
-                  index < columns.length / 2
-                    ? 'chart-value'
-                    : 'chart-value to-left'
-                }
-              >
-                <strong>{format(value)}</strong> {label}
-              </span>
+              {label === hoveredLabel && (
+                <span
+                  className={
+                    index < columns.length / 2
+                      ? 'chart-value'
+                      : 'chart-value to-left'
+                  }
+                >
+                  <strong>{format(value)}</strong> {label}
+                </span>
+              )}
             </div>
             <span className="chart-label">{axisLabel}</span>
           </div>

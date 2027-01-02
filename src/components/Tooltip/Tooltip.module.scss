@@ -1,17 +1,9 @@
-@use '../text' as *;
+@use '../tooltip' as *;
 
 .positioner {
   z-index: var(--cl-layer-tooltip);
 }
 
 .popup {
-  max-width: 240px;
-  padding: 4px 10px;
-  // Invisible normally. High-contrast mode drops backgrounds but shows borders.
-  border: 1px solid transparent;
-  border-radius: var(--cl-radius-control);
-  background: var(--cl-ink);
-  color: var(--cl-on-accent);
-  @include note-text;
-  overflow-wrap: anywhere;
+  @include tooltip;
 }
