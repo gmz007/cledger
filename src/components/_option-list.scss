@@ -1,5 +1,6 @@
 // The list of options that a control opens, for picking one of them.
 
+@use 'focus' as *;
 @use 'text' as *;
 
 @mixin option-list {
@@ -26,6 +27,7 @@
   cursor: pointer;
 
   &[data-highlighted] {
+    @include highlighted-option;
     background: var(--cl-control-hover);
     color: var(--cl-ink);
 
