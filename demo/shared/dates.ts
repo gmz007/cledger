@@ -1,8 +1,5 @@
 import type { DateRange } from 'cledger';
 
-/** The example takes place on this day, so that its records stay believable. */
-export const today = '2026-08-31';
-
 export function addDays(date: string, days: number) {
   const result = new Date(date);
   result.setUTCDate(result.getUTCDate() + days);

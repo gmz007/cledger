@@ -1,4 +1,5 @@
-import { addDays, daysBetween, today } from '../shared/dates';
+import { addDays, daysBetween } from '../../shared/dates';
+import { today } from '../shared/today';
 
 /** What a key can be allowed to do. */
 export const scopes = [

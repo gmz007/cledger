@@ -5,7 +5,7 @@ import { getCustomerPage, type CustomerPage } from '../api/customerPage';
 import { InvoicePaper } from '../billing/InvoicePaper';
 import { itemsOf } from '../billing/invoices';
 import { customerHref, hrefOf } from '../screens';
-import { formatMoney } from '../shared/format';
+import { formatMoney } from '../../shared/format';
 import { AskDrawer } from './AskDrawer';
 import { PayInvoice } from './PayInvoice';
 import { Receipt } from './Receipt';

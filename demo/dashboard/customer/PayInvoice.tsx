@@ -14,8 +14,8 @@ import { announceTransfer, declinedCard, payByCard } from '../api/customerPage';
 import { MeridianMark } from '../billing/InvoicePaper';
 import type { Invoice } from '../billing/invoices';
 import { customerHref, replaceAddress } from '../screens';
-import { today } from '../shared/dates';
-import { formatMoney } from '../shared/format';
+import { today } from '../shared/today';
+import { formatMoney } from '../../shared/format';
 
 export function PayInvoice(props: { invoice: Invoice; contactName: string }) {
   const { invoice, contactName } = props;

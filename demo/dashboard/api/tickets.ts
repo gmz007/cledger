@@ -1,5 +1,5 @@
 import { simulateLoad, simulateSave } from '../../shared/connection';
-import { formatTime } from '../shared/dates';
+import { formatTime } from '../../shared/dates';
 import {
   describeChanges,
   isBreachingSoon,
@@ -24,7 +24,7 @@ import {
   type ListRequest,
   type Orders,
   type Page,
-} from './lists';
+} from '../../shared/lists';
 
 /** Minutes to the first response, as the service agreement promises. */
 const responseTimes = { Urgent: 240, High: 480, Normal: 2880, Low: 8640 };

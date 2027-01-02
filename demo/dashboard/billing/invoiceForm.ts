@@ -1,5 +1,6 @@
 import type { InvoicedAccount } from '../api/writtenInvoices';
-import { addDays, today } from '../shared/dates';
+import { addDays } from '../../shared/dates';
+import { today } from '../shared/today';
 import type { InvoiceItem, WorkInvoice, WrittenInvoice } from './invoices';
 
 /** An invoice while someone writes it. */

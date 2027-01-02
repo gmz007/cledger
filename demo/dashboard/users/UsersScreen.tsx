@@ -20,10 +20,11 @@ import {
   updateMember,
 } from '../api/members';
 import { useChange } from '../../shared/useChange';
-import { countOf } from '../shared/format';
-import { LoadFailed, LoadingTiles } from '../shared/loading';
-import { toOptions } from '../shared/toOptions';
-import { ListFailed, useList } from '../shared/useList';
+import { countOf } from '../../shared/format';
+import { LoadFailed } from '../shared/LoadFailed';
+import { LoadingTiles } from '../../shared/loading';
+import { toOptions } from '../../shared/toOptions';
+import { ListFailed, useList } from '../../shared/useList';
 import { InviteMemberModal } from './InviteMemberModal';
 import { ManageRolesModal } from './ManageRolesModal';
 import {

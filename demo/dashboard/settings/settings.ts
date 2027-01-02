@@ -1,4 +1,4 @@
-import { looksLikeEmail } from '../shared/looksLikeEmail';
+import { looksLikeEmail } from '../../shared/looksLikeEmail';
 import { looksLikeAddress, type Certificate } from './singleSignOn';
 
 export interface Settings {

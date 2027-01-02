@@ -1,7 +1,7 @@
 import { Badge, Button } from 'cledger';
 import { MeridianMark, PaperLines } from '../billing/InvoicePaper';
 import { itemsOf, type Invoice } from '../billing/invoices';
-import { formatTime } from '../shared/dates';
+import { formatTime } from '../../shared/dates';
 
 export function Receipt({
   invoice,

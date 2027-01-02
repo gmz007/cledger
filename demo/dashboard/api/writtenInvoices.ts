@@ -7,7 +7,7 @@ import {
   type WorkInvoice,
   type WrittenInvoice,
 } from '../billing/invoices';
-import { formatTime } from '../shared/dates';
+import { formatTime } from '../../shared/dates';
 import { db, find } from '../data';
 import { changeInvoice, logInvoiceEvent } from './billing';
 

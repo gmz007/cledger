@@ -17,7 +17,12 @@ import {
 } from '../users/members';
 import { initialPreferences } from '../users/sampleMembers';
 import { currentUser, db, logEvent, withScreens } from '../data';
-import { hasText, toPage, type ListRequest, type Page } from './lists';
+import {
+  hasText,
+  toPage,
+  type ListRequest,
+  type Page,
+} from '../../shared/lists';
 
 export async function getMembers(): Promise<Member[]> {
   await simulateLoad();

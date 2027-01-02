@@ -11,9 +11,10 @@ import {
 } from 'cledger';
 import { uploadCertificate } from '../api/settings';
 import { fieldError, useChange } from '../../shared/useChange';
-import { daysBetween, formatDate, today } from '../shared/dates';
-import { countOf } from '../shared/format';
-import { LoadingField } from '../shared/loading';
+import { daysBetween, formatDate } from '../../shared/dates';
+import { today } from '../shared/today';
+import { countOf } from '../../shared/format';
+import { LoadingField } from '../../shared/loading';
 import { timeoutOptions, type FieldsProps } from './settings';
 import { syncIntervalOptions, type Certificate } from './singleSignOn';
 import { useAddressCheck } from './useAddressCheck';

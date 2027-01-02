@@ -1,5 +1,5 @@
 import type { TimelineItem } from 'cledger';
-import { formatDate } from '../shared/dates';
+import { formatDate } from '../../shared/dates';
 import { eventNames, type AuditEvent } from './events';
 
 /** An event in words, for people who don't need the whole audit log. */

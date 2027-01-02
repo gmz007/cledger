@@ -8,8 +8,8 @@ import {
 } from 'cledger';
 import { sendReminders, type BillingSummary } from '../api/billing';
 import { useChange } from '../../shared/useChange';
-import { countOf, formatMoney } from '../shared/format';
-import { LoadingLine } from '../shared/loading';
+import { countOf, formatMoney } from '../../shared/format';
+import { LoadingLine } from '../../shared/loading';
 
 /** What is being done about late payments. */
 export function CollectionsPanel(props: {

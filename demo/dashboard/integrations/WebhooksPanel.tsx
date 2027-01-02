@@ -10,7 +10,7 @@ import {
 } from 'cledger';
 import { deleteWebhook } from '../api/integrations';
 import { useChange } from '../../shared/useChange';
-import { countOf, formatCount } from '../shared/format';
+import { countOf, formatCount } from '../../shared/format';
 import { DeliveryLog } from './DeliveryLog';
 import { WebhookModal } from './WebhookModal';
 import type { Webhook } from './webhooks';

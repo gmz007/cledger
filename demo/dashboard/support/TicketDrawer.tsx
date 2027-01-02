@@ -15,7 +15,7 @@ import {
 import { replyToTicket, updateTickets } from '../api/tickets';
 import { useChange } from '../../shared/useChange';
 import { hrefOf, openScreen } from '../screens';
-import { toOptions } from '../shared/toOptions';
+import { toOptions } from '../../shared/toOptions';
 import { canOpen, type Member } from '../users/members';
 import { LinkedRecords } from './LinkedRecords';
 import { TicketHistory } from './TicketHistory';

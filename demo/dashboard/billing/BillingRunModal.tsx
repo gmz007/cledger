@@ -3,8 +3,9 @@ import { Button, DatePicker, Field, Modal, Table, useToast } from 'cledger';
 import { useLoad } from '../../shared/useLoad';
 import { previewBillingRun, runBilling } from '../api/billing';
 import { useChange } from '../../shared/useChange';
-import { addDays, formatDate, today } from '../shared/dates';
-import { countOf, formatMoney } from '../shared/format';
+import { addDays, formatDate } from '../../shared/dates';
+import { today } from '../shared/today';
+import { countOf, formatMoney } from '../../shared/format';
 import { totalAmount } from './invoices';
 
 /** Issues the invoices for the periods that start soon, all at once. */

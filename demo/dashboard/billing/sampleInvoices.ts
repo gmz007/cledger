@@ -1,6 +1,7 @@
 import { plans, type Account } from '../accounts/accounts';
 import type { Invoice, PlanInvoice } from './invoices';
-import { addDays, addMonths, today } from '../shared/dates';
+import { addDays, addMonths } from '../../shared/dates';
+import { today } from '../shared/today';
 import { initialAccounts } from '../accounts/sampleAccounts';
 
 /** The invoices that didn't go as they should, by account and issue date. */

@@ -16,7 +16,7 @@ import {
   type ListRequest,
   type Orders,
   type Page,
-} from './lists';
+} from '../../shared/lists';
 
 export async function getDailyCalls(): Promise<DailyCalls[]> {
   await simulateLoad();

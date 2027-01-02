@@ -5,7 +5,7 @@ import {
 } from '../../shared/connection';
 import { contactOf } from '../accounts/accounts';
 import { isIssued, type Invoice } from '../billing/invoices';
-import { formatTime } from '../shared/dates';
+import { formatTime } from '../../shared/dates';
 import { currentTime, db, find, logEvent } from '../data';
 import { changeInvoice, logInvoiceEvent } from './billing';
 import { createTicket, newMessage } from './tickets';

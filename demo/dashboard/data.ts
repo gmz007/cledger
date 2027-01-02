@@ -1,5 +1,5 @@
 import type { AuditEvent, EventCode, EventResult } from './audit/events';
-import { today } from './shared/dates';
+import { today } from './shared/today';
 import {
   shortName,
   type Member,

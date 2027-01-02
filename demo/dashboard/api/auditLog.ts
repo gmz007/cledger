@@ -1,9 +1,14 @@
 import { simulateLoad, simulateSave } from '../../shared/connection';
 import type { DateRange } from 'cledger';
 import { eventNames, type AuditEvent } from '../audit/events';
-import { isWithin } from '../shared/dates';
+import { isWithin } from '../../shared/dates';
 import { db, logEvent, ofAccount } from '../data';
-import { hasText, toPage, type ListRequest, type Page } from './lists';
+import {
+  hasText,
+  toPage,
+  type ListRequest,
+  type Page,
+} from '../../shared/lists';
 
 export async function getEvents(accountId?: string): Promise<AuditEvent[]> {
   await simulateLoad();

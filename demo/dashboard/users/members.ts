@@ -1,5 +1,5 @@
 import { restrictedScreens, screens, type ScreenId } from '../screens';
-import { toOptions } from '../shared/toOptions';
+import { toOptions } from '../../shared/toOptions';
 
 export type Role = 'Administrator' | 'Finance' | 'Support' | 'Engineering';
 export type MemberStatus = 'Active' | 'Invited' | 'Suspended';

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, ErrorState } from 'cledger';
-import { useLoad } from '../../shared/useLoad';
-import { usePath } from '../../shared/usePath';
-import type { ListRequest, Page } from '../api/lists';
+import { useLoad } from './useLoad';
+import { usePath } from './usePath';
+import type { ListRequest, Page } from './lists';
 
 type Search<Row, Filters> = (
   request: ListRequest<Filters>,
