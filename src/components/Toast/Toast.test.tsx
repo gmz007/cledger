@@ -64,13 +64,14 @@ test('shows a message whose action runs and closes it', async () => {
   await expect.element(toast).not.toBeInTheDocument();
 });
 
-test('messages leave after 6 seconds but errors stay', async () => {
+test('messages leave after 6 seconds, but not errors or those with actions', async () => {
   const screen = await renderToasts(
     { status: 'error', title: 'Payment retry failed' },
     { status: 'info', title: 'Export queued' },
+    { title: 'Account suspended', actions: [{ label: 'Undo', onClick() {} }] },
   );
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
-  for (const name of ['Show 1', 'Show 2']) {
+  for (const name of ['Show 1', 'Show 2', 'Show 3']) {
     (
       screen.getByRole('button', { name }).element() as HTMLButtonElement
     ).click();
@@ -84,6 +85,9 @@ test('messages leave after 6 seconds but errors stay', async () => {
   await expect
     .element(screen.getByRole('dialog', { name: 'Export queued' }))
     .not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole('dialog', { name: 'Account suspended' }))
+    .toBeVisible();
   const error = getError(screen, 'Payment retry failed');
   await expect.element(error).toBeVisible();
   await error

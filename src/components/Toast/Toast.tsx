@@ -61,8 +61,9 @@ export function useToast() {
           description,
           type: status,
           data: { meta, actions, dark },
-          // Errors stay until they are closed, and are read out at once.
-          timeout: isError ? 0 : undefined,
+          // Errors, and toasts with something to do, stay until they are closed.
+          timeout: isError || actions?.length ? 0 : undefined,
+          // Errors are read out at once.
           priority: isError ? 'high' : 'low',
         });
       },
