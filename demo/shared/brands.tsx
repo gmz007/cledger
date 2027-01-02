@@ -92,7 +92,7 @@ interface Choice {
 
 const storageKey = 'cledger-trial-brand';
 const first: Choice = {
-  id: 'fernway',
+  id: 'none',
   color: brands.own!.color!,
   sidebar: brands.own!.sidebar!,
   montserrat: false,
