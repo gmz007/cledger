@@ -95,7 +95,8 @@ function LoadedEditor(
   const [isDiscarding, setIsDiscarding] = useState(false);
   const { formRef, focusFirstError } = useErrorFocus();
   const toast = useToast();
-  const save = useChange(saveInvoice);
+  // Also when someone left while it was saving, or it could be saved twice.
+  const save = useChange(saveInvoice, () => onDraftChange());
 
   const change = (changes: Partial<InvoiceForm>) =>
     onDraftChange({ ...form, ...changes });
@@ -113,6 +114,7 @@ function LoadedEditor(
     : accounts.map(({ id, name }) => ({ value: id, label: name, detail: id }));
   const errors = formErrors(form);
   const hasCustomerSeenIt = invoice !== undefined && isIssued(invoice);
+  const isScheduled = invoice?.status === 'Scheduled';
 
   function saveThen(next: (saved: WorkInvoice) => void) {
     const { accountId } = form;
@@ -130,12 +132,7 @@ function LoadedEditor(
         id: invoiceId,
         written: { ...form, accountId, items: form.items.map(toItem) },
       },
-      {
-        onSuccess: (saved) => {
-          onDraftChange();
-          next(saved);
-        },
-      },
+      { onSuccess: next },
     );
   }
 
@@ -143,7 +140,7 @@ function LoadedEditor(
     saveThen(({ id }) => {
       toast.show({
         status: 'success',
-        title: hasCustomerSeenIt ? `${id} updated` : `${id} saved as a draft`,
+        title: `${id} ${hasCustomerSeenIt || isScheduled ? 'updated' : 'saved as a draft'}`,
       });
       replaceAddress(hrefOf('billing', id));
     });
@@ -309,7 +306,11 @@ function LoadedEditor(
         {(hasChanges || !hasCustomerSeenIt) && (
           <SaveBar
             title={
-              hasChanges || !invoice ? 'Not saved yet' : 'Saved as a draft'
+              hasChanges || !invoice
+                ? 'Not saved yet'
+                : isScheduled
+                  ? 'Scheduled'
+                  : 'Saved as a draft'
             }
             description={
               hasCustomerSeenIt
@@ -336,7 +337,7 @@ function LoadedEditor(
                   <>
                     {hasChanges && (
                       <Button disabled={save.isSaving} onClick={saveAndClose}>
-                        Save draft
+                        {isScheduled ? 'Save changes' : 'Save draft'}
                       </Button>
                     )}
                     <Button
@@ -371,7 +372,7 @@ function LoadedEditor(
           title: 'What you changed will be lost',
           description: hasCustomerSeenIt
             ? 'The customer keeps the last version.'
-            : 'Save it as a draft to go on later.',
+            : 'Save it first if you want to go on later.',
         }}
         confirmLabel="Discard"
       />

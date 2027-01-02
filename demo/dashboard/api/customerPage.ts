@@ -17,7 +17,7 @@ export interface CustomerPage {
   location: string;
   /** Not once the account is deleted, as its tickets are too. */
   canAsk: boolean;
-  /** The last thing they asked, with the answer once there is one. */
+  /** The last thing they asked, with the latest answer once there is one. */
   question?: { text: string; answer?: string };
 }
 
@@ -144,5 +144,6 @@ function questionAbout(id: string) {
   // The customer wrote the first one.
   const last = authors.lastIndexOf(authors[0]!);
   const question = messages[last];
-  return question && { text: question.text, answer: messages[last + 1]?.text };
+  const answers = messages.slice(last + 1);
+  return question && { text: question.text, answer: answers.at(-1)?.text };
 }

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import { setConnection } from '../../shared/connection';
 import { deleteAccount } from '../api/accounts';
 import {
   expectAccessible,
@@ -90,14 +91,13 @@ test('goes from writing an invoice to a question, an answer and a payment', asyn
     .element(page.getByText(`Asked on the page of ${id}`))
     .toBeVisible();
   await click('Reply');
-  await userEvent.fill(
-    page.getByRole('textbox', { name: /^Reply/ }),
-    'It is on there now.',
-  );
-  await click('Send reply');
-  await expect
-    .element(page.getByText('It is on there now.').first())
-    .toBeVisible();
+  const reply = page.getByRole('textbox', { name: /^Reply/ });
+  // The customer sees the latest one.
+  for (const text of ['I will look into it.', 'It is on there now.']) {
+    await userEvent.fill(reply, text);
+    await click('Send reply');
+    await expect.element(reply).toHaveValue('');
+  }
 
   open(`billing/${id}/edit`);
   await userEvent.fill(
@@ -176,6 +176,20 @@ test('says what is missing, and keeps what was written', async () => {
     .toHaveValue('');
 });
 
+test('forgets what was written once it is saved, also after leaving', async () => {
+  await writeInvoice();
+  setConnection('normal');
+  await click('Save draft');
+  open('billing');
+  await expect
+    .element(page.getByRole('link', { name: 'INV-24170' }))
+    .toBeVisible();
+  open('billing/new');
+  await expect
+    .element(page.getByRole('textbox', { name: /^Work/ }))
+    .toHaveValue('');
+});
+
 test('keeps a draft from the customer, and can delete it', async () => {
   await writeInvoice();
   await click('Save draft');
@@ -226,6 +240,18 @@ test('sends an invoice later', async () => {
   await expect
     .element(drawer.getByRole('button', { name: 'Change sending' }))
     .toBeVisible();
+
+  const id = idInAddress()!;
+  open(`billing/${id}/edit`);
+  await userEvent.fill(
+    page.getByRole('textbox', { name: /^Work/ }),
+    'More training',
+  );
+  await click('Save changes');
+  await expect
+    .element(page.getByText(`${id} updated`).first())
+    .toBeInTheDocument();
+  await expect.element(drawer.getByText('Scheduled')).toBeVisible();
 });
 
 test('keeps the invoice open when the card is declined, and takes a transfer', async () => {
