@@ -11,6 +11,10 @@ import { getSession, signOut } from './api/session';
 import { useChange } from '../shared/useChange';
 import { AuditScreen } from './audit/AuditScreen';
 import { BillingScreen } from './billing/BillingScreen';
+import { InvoiceEditor } from './billing/InvoiceEditor';
+import type { InvoiceForm } from './billing/invoiceForm';
+import { SendInvoice } from './billing/SendInvoice';
+import { CustomerInvoice } from './customer/CustomerInvoice';
 import { OverviewScreen } from './overview/OverviewScreen';
 import {
   adminScreens,
@@ -57,7 +61,8 @@ const navigation = [
 
 /**
  * An app for Meridian, a company that doesn't exist, built from the library.
- * Its address is /<screen>/<record>, and for an account also /<tab>.
+ * Its address is /<screen>/<record>, and for an account also /<tab>. That of an
+ * invoice can end in /edit or /send, and /invoice/<id> is for its customer.
  */
 export function Dashboard() {
   const { brand } = useBrand();
@@ -69,13 +74,23 @@ export function Dashboard() {
   // Kept here so that it survives a visit to another screen, and a session that
   // expires if the same person signs in again.
   const [settingsDraft, setSettingsDraft] = useState<Settings | null>(null);
+  // By the ID of the invoice, or 'new'.
+  const [invoiceDrafts, setInvoiceDrafts] = useState<
+    Record<string, InvoiceForm | undefined>
+  >({});
+  function discardDrafts() {
+    setSettingsDraft(null);
+    setInvoiceDrafts({});
+  }
   const [draftOwner, setDraftOwner] = useState(user?.email);
   if (user && user.email !== draftOwner) {
     setDraftOwner(user.email);
-    setSettingsDraft(null);
+    discardDrafts();
   }
-  useWarnBeforeLeaving(settingsDraft !== null);
-  const leave = useChange(signOut, () => setSettingsDraft(null));
+  useWarnBeforeLeaving(
+    settingsDraft !== null || Object.values(invoiceDrafts).some(Boolean),
+  );
+  const leave = useChange(signOut, discardDrafts);
 
   const [screenName, recordId, tab] = path.split('/').slice(1);
   const requested = screenName || 'overview';
@@ -84,26 +99,58 @@ export function Dashboard() {
     async () => (accountId ? getAccount(accountId) : undefined),
     [accountId],
   );
+  // The page of a customer, who doesn't sign in.
+  const customerInvoice = requested === 'invoice' ? recordId : undefined;
   const isMissingAccount = account === null;
   const screen = isScreen(requested) && !isMissingAccount ? requested : null;
 
-  const section = sections.find(({ id }) => id === recordId)?.id;
+  const section = sections.find(({ id }) => id === recordId);
   const isUnknownSection = screen === 'settings' && recordId && !section;
+
+  // Tickets and invoices open over their list, which stays where it is.
+  // Writing and sending an invoice take the whole page.
+  const invoiceStep =
+    screen === 'billing' &&
+    (recordId === 'new' || tab === 'edit'
+      ? 'write'
+      : tab === 'send' && recordId
+        ? 'send'
+        : null);
+  const isOverlay =
+    screen === 'support' || (screen === 'billing' && !invoiceStep);
 
   const label = screen ? screens[screen].label : 'Not found';
   const isExpired = requested === 'session-expired';
-  const title = !user
-    ? 'Sign in'
-    : isExpired
-      ? 'Session expired'
-      : (account?.name ?? label);
+  const title = customerInvoice
+    ? `${tab === 'pay' ? 'Pay invoice' : 'Invoice'} ${customerInvoice}`
+    : !user
+      ? 'Sign in'
+      : isExpired
+        ? 'Session expired'
+        : (account?.name ?? pageName() ?? label);
   useEffect(() => {
     if (workspace) document.title = `${title} · ${workspace.workspaceName}`;
   }, [title, workspace]);
 
-  // Tickets and invoices open over their list, which stays where it is.
-  const isOverlay = screen === 'support' || screen === 'billing';
-  useOnChange(isOverlay ? screen : `${requested}/${recordId}`, startPage);
+  /** What the page is called when it is more than a screen from the menu. */
+  function pageName() {
+    if (isUnknownSection) return 'Not found';
+    if (screen === 'settings') {
+      return `${(section ?? sections[0]!).label} · ${label}`;
+    }
+    if (recordId === 'new' && invoiceStep) return 'New invoice';
+    if (invoiceStep === 'write') return `Edit ${recordId}`;
+    if (invoiceStep === 'send') return `Send ${recordId}`;
+    if (isOverlay && recordId) return `${recordId} · ${label}`;
+  }
+
+  const isPageWithSteps = invoiceStep || customerInvoice;
+  useOnChange(
+    isOverlay
+      ? screen
+      : `${requested}/${recordId}${isPageWithSteps ? `/${tab}` : ''}`,
+    startPage,
+  );
   useKeepFocus();
 
   // An invoice or a ticket may have been opened from the page of an account.
@@ -122,6 +169,9 @@ export function Dashboard() {
     }
   }
 
+  if (customerInvoice) {
+    return <CustomerInvoice id={customerInvoice} isPaying={tab === 'pay'} />;
+  }
   if (workspace && !user) {
     return <SignIn workspace={workspace} />;
   }
@@ -151,6 +201,22 @@ export function Dashboard() {
           <AccountsScreen user={user} />
         );
       case 'billing':
+        if (invoiceStep === 'write') {
+          const id = recordId!;
+          return (
+            <InvoiceEditor
+              key={id}
+              invoiceId={id === 'new' ? undefined : id}
+              draft={invoiceDrafts[id]}
+              onDraftChange={(form) =>
+                setInvoiceDrafts((drafts) => ({ ...drafts, [id]: form }))
+              }
+            />
+          );
+        }
+        if (invoiceStep === 'send') {
+          return <SendInvoice key={recordId} user={user} id={recordId!} />;
+        }
         return (
           <BillingScreen
             user={user}
@@ -175,7 +241,7 @@ export function Dashboard() {
       case 'settings':
         return (
           <SettingsScreen
-            section={section ?? 'general'}
+            section={section?.id ?? 'general'}
             draft={settingsDraft}
             onDraftChange={setSettingsDraft}
           />
@@ -202,6 +268,9 @@ export function Dashboard() {
             { label, href: screen ? hrefOf(screen) : undefined },
             ...(accountId && !isMissingAccount
               ? [{ label: account?.name ?? accountId }]
+              : []),
+            ...(invoiceStep
+              ? [{ label: recordId === 'new' ? 'New invoice' : recordId! }]
               : []),
           ]}
         />

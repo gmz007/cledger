@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, onTestFinished, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { setConnection } from '../shared/connection';
 import {
@@ -322,6 +322,49 @@ test('shows a chart as a table too', async () => {
     .element(screen.getByRole('row', { name: /^31 Aug/ }))
     .toBeInTheDocument();
   await expectAccessible(screen.container);
+});
+
+test('shows the value of a column until Escape is pressed', async () => {
+  const screen = await renderDashboard('usage');
+  const chart = screen.getByRole('img', { name: /31 Aug/ });
+  const value = () => chart.element().querySelector('.chart-value');
+
+  await userEvent.hover(chart);
+  await expect.poll(value).not.toBeNull();
+  await userEvent.keyboard('{Escape}');
+  await expect.poll(value).toBeNull();
+});
+
+test.each([
+  ['accounts', 'Accounts'],
+  ['billing/new', 'New invoice'],
+  ['billing/INV-24168/edit', 'Edit INV-24168'],
+  ['billing/INV-24168', 'INV-24168 · Billing'],
+  ['support/TKT-20871', 'TKT-20871 · Support queue'],
+  ['settings', 'General · Settings'],
+  ['settings/notifications', 'Notifications · Settings'],
+  ['settings/nope', 'Not found'],
+  ['invoice/INV-24168/pay', 'Pay invoice INV-24168'],
+])('names the page %s in the title of the window', async (path, title) => {
+  await renderDashboard(path);
+
+  await expect
+    .poll(() => document.title)
+    .toBe(`${title} · Meridian Operations`);
+});
+
+test('puts a pair of fields below each other when a date would not fit', async () => {
+  const { innerWidth, innerHeight } = window;
+  onTestFinished(() => page.viewport(innerWidth, innerHeight));
+  await page.viewport(320, 800);
+  const screen = await renderDashboard('billing/new');
+  const date = screen.getByRole('combobox', { name: 'Date' });
+  const due = screen.getByRole('combobox', { name: 'Due' });
+  await expect.element(date).toBeVisible();
+
+  expect(due.element().getBoundingClientRect().top).toBeGreaterThan(
+    date.element().getBoundingClientRect().bottom,
+  );
 });
 
 test('suspends the filtered accounts, and undoes only that', async () => {

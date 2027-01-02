@@ -166,7 +166,8 @@ export function AboutScreen() {
               <a href={hrefOf('accounts', 'ACC-3298')}>
                 Linden Pharmaceuticals
               </a>{' '}
-              has gone over its quota since it added cold-room sensors.
+              has gone over its quota since it added cold-room sensors. See who
+              else has in <a href={hrefOf('usage')}>Usage</a>.
             </li>
             <li>
               <a href={hrefOf('accounts', 'ACC-4690')}>Ridgeway Ports</a> signed
@@ -193,6 +194,10 @@ export function AboutScreen() {
               Run billing, and send{' '}
               <a href={hrefOf('accounts', 'ACC-3139')}>Brightwater Utilities</a>{' '}
               the right invoice for the one that was credited.
+            </li>
+            <li>
+              <a href={hrefOf('billing', 'new')}>Write an invoice</a> and send
+              it, then open the customer’s page to ask a question and pay.
             </li>
             <li>
               Create an API key in the{' '}

@@ -55,6 +55,11 @@ export type { ErrorStateProps } from './components/ErrorState/ErrorState.js';
 export { Field } from './components/Field/Field.js';
 export type { FieldProps } from './components/Field/Field.js';
 export { useErrorFocus } from './components/Field/useErrorFocus.js';
+export { FieldRows } from './components/FieldRows/FieldRows.js';
+export type {
+  FieldRowsColumn,
+  FieldRowsProps,
+} from './components/FieldRows/FieldRows.js';
 export { FileUpload } from './components/FileUpload/FileUpload.js';
 export type {
   FileUploadProps,
@@ -101,6 +106,11 @@ export { Tabs } from './components/Tabs/Tabs.js';
 export type { TabItem, TabsProps } from './components/Tabs/Tabs.js';
 export { Textarea } from './components/Textarea/Textarea.js';
 export type { TextareaProps } from './components/Textarea/Textarea.js';
+export { Timeline } from './components/Timeline/Timeline.js';
+export type {
+  TimelineItem,
+  TimelineProps,
+} from './components/Timeline/Timeline.js';
 export { ToastProvider, useToast } from './components/Toast/Toast.js';
 export type { ToastOptions } from './components/Toast/Toast.js';
 export { Tooltip } from './components/Tooltip/Tooltip.js';

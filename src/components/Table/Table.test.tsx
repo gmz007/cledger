@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Button, Table, type TableColumn } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
@@ -119,29 +119,9 @@ test('the header checkbox selects and clears every row in view', async () => {
   await expect.element(all).not.toBeChecked();
 });
 
-test('cuts off a long value and shows it in full on hover', async () => {
-  const name = 'Brightwater Utilities and Water Authority of the North';
+test('wraps long values and titles instead of cutting them off', async () => {
   const screen = await render(
     <div style={{ width: 300 }}>
-      <Table
-        label="Accounts"
-        columns={columns}
-        data={[{ id: 'ACC-9', name, owner: 'A. Lee', seats: 8 }]}
-        rowKey={rowKey}
-      />
-    </div>,
-  );
-
-  await screen.getByText(name).hover();
-  await expect.element(screen.getByText(name)).toHaveAttribute('title', name);
-
-  await screen.getByText('A. Lee').hover();
-  await expect.element(screen.getByText('A. Lee')).toHaveAttribute('title', '');
-});
-
-test('shows a column title that is cut off in full on hover', async () => {
-  const screen = await render(
-    <div style={{ width: 240 }}>
       <Table
         label="Accounts"
         columns={[
@@ -152,21 +132,51 @@ test('shows a column title that is cut off in full on hover', async () => {
           },
           { key: 'owner', title: 'Responsible account manager' },
         ]}
-        data={accounts}
+        data={[
+          {
+            id: 'ACC-9',
+            name: 'Brightwater Utilities and Water Authority of the North',
+            owner: 'reconciliation_export_2026_09_halliwell_freight',
+            seats: 8,
+          },
+        ]}
         rowKey={rowKey}
       />
     </div>,
   );
 
-  for (const title of [
-    'Current subscription plan',
-    'Responsible account manager',
-  ]) {
-    await screen.getByText(title).hover();
-    await expect
-      .element(screen.getByText(title))
-      .toHaveAttribute('title', title);
+  const [header, row] = screen.getByRole('row').elements();
+  expect(header!.clientHeight).toBeGreaterThan(40);
+  expect(row!.clientHeight).toBeGreaterThan(50);
+  for (const cell of screen.container.querySelectorAll('th, td')) {
+    for (const part of [cell, ...cell.querySelectorAll('*')]) {
+      const width = part.clientWidth || Infinity;
+      // Widths are rounded.
+      expect(part.scrollWidth).toBeLessThanOrEqual(width + 1);
+    }
   }
+});
+
+test('cuts off a long link, which opens the rest, and shows it on hover', async () => {
+  const name = 'Brightwater Utilities and Water Authority of the North';
+  const screen = await render(
+    <div style={{ width: 300 }}>
+      <Table
+        label="Accounts"
+        columns={[
+          { key: 'name', title: 'Account', href: ({ id }) => `/${id}` },
+          { key: 'owner', title: 'Owner' },
+        ]}
+        data={[{ id: 'ACC-9', name, owner: 'A. Lee', seats: 8 }]}
+        rowKey={rowKey}
+      />
+    </div>,
+  );
+  const link = screen.getByRole('link', { name });
+  expect(link.element().clientHeight).toBeLessThan(20);
+
+  await link.hover();
+  await expect.element(link).toHaveAttribute('title', name);
 });
 
 test('keeps the header in view when the height is limited', async () => {
@@ -192,6 +202,33 @@ test('keeps the header in view when the height is limited', async () => {
   await expect.poll(() => scroller.scrollTop).toBe(80);
   expect(top(header) - top(scroller)).toBeLessThanOrEqual(1);
   await expectAccessible(screen.container);
+});
+
+test('keeps a focused checkbox clear of the header when moving back', async () => {
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={accounts}
+      rowKey={rowKey}
+      maxHeight={120}
+      selectedKeys={[]}
+      onSelectionChange={() => {}}
+    />,
+  );
+  const header = screen
+    .getByRole('columnheader', { name: 'Account' })
+    .element();
+  const [, first, , , last] = screen.getByRole('checkbox').elements();
+
+  (last as HTMLElement).focus();
+  for (let index = 0; index < 3; index++) {
+    await userEvent.tab({ shift: true });
+    await expect
+      .poll(() => document.activeElement!.getBoundingClientRect().top)
+      .toBeGreaterThanOrEqual(header.getBoundingClientRect().bottom);
+  }
+  expect(document.activeElement).toBe(first);
 });
 
 test('says so when there are no rows', async () => {
@@ -359,6 +396,8 @@ test('selects the rows of one page and keeps those of the others', async () => {
 });
 
 test('loads without moving anything', async () => {
+  // Wide enough for every value to fit on one line.
+  await page.viewport(800, 600);
   const table = (loading: boolean) => (
     <Table
       label="Accounts"
@@ -877,6 +916,8 @@ test('shows a second line of words in the font for words', async () => {
 });
 
 test('loads as many rows as the app expects', async () => {
+  // Wide enough for every value to fit on one line.
+  await page.viewport(800, 600);
   const table = (loading: boolean) => (
     <Table
       label="Accounts"

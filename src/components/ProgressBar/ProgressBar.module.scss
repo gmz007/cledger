@@ -13,13 +13,16 @@
 
 .bar {
   height: 100%;
-  background: var(--cl-accent);
+  background: var(--cl-accent-solid);
+  // Keeps a light colour visible against the track.
+  box-shadow: inset 0 0 0 1px var(--cl-accent);
   // High-contrast mode would replace the colour and hide the bar.
   forced-color-adjust: none;
 }
 
 .high {
   background: var(--cl-danger);
+  box-shadow: none;
 }
 
 .percent {

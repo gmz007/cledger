@@ -1,7 +1,7 @@
 import { createRef, useState, type Ref } from 'react';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
-import { render } from 'vitest-browser-react';
+import { render, type RenderResult } from 'vitest-browser-react';
 import { Field, FileUpload, type FileUploadProps } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
@@ -36,6 +36,10 @@ function Invoices({
   );
 }
 
+/** By its label, which the text in the area comes after. */
+const getInput = (screen: RenderResult) =>
+  screen.getByRole('button', { name: /^Invoices/ });
+
 /** Sends a drag event with files, and says whether the browser's own reaction is off. */
 function drag(type: 'dragover' | 'drop', target: Element, files: File[]) {
   const dataTransfer = new DataTransfer();
@@ -61,7 +65,7 @@ test('takes its label, help and error from a Field', async () => {
     </Field>
   );
   const screen = await render(field());
-  const input = screen.getByLabelText('Invoices');
+  const input = getInput(screen);
 
   await expect.element(input).toHaveAccessibleDescription('PDF only.');
 
@@ -71,10 +75,29 @@ test('takes its label, help and error from a Field', async () => {
   await expectAccessible(screen.container);
 });
 
+test('has the text in the area in its name, after its label', async () => {
+  const screen = await render(
+    <>
+      <Field label="Contract">
+        <FileUpload value={[pdf('a.pdf')]} />
+      </Field>
+      <FileUpload aria-label="Invoices" multiple />
+    </>,
+  );
+  const [contract, invoices] = screen.container.querySelectorAll('input');
+
+  await expect
+    .element(contract!)
+    .toHaveAccessibleName('Contract Choose another file or drop it here');
+  await expect
+    .element(invoices!)
+    .toHaveAccessibleName('Invoices Choose files or drop them here');
+});
+
 test('adds the chosen files to the ones already there', async () => {
   const onChange = vi.fn();
   const screen = await render(<Invoices multiple onChange={onChange} />);
-  const input = screen.getByLabelText('Invoices', { exact: true });
+  const input = getInput(screen);
 
   await userEvent.upload(input, [pdf('a.pdf', 2048), pdf('b.pdf')]);
   await userEvent.upload(input, pdf('c.pdf'));
@@ -88,7 +111,7 @@ test('adds the chosen files to the ones already there', async () => {
 
 test('replaces the file when it takes only one', async () => {
   const screen = await render(<Invoices />);
-  const input = screen.getByLabelText('Invoices', { exact: true });
+  const input = getInput(screen);
 
   await userEvent.upload(input, pdf('a.pdf'));
   await expect.element(screen.getByText('Choose another file')).toBeVisible();
@@ -100,7 +123,7 @@ test('replaces the file when it takes only one', async () => {
 
 test('takes dropped files', async () => {
   const screen = await render(<Invoices multiple />);
-  const input = screen.getByLabelText('Invoices', { exact: true }).element();
+  const input = getInput(screen).element();
 
   expect(drag('dragover', input, [pdf('a.pdf')])).toBe(true);
   expect(drag('drop', input, [pdf('a.pdf'), pdf('b.pdf')])).toBe(true);
@@ -112,7 +135,7 @@ test('takes dropped files', async () => {
 test('takes one dropped file at a time without multiple', async () => {
   const onChange = vi.fn();
   const screen = await render(<Invoices onChange={onChange} />);
-  const input = screen.getByLabelText('Invoices', { exact: true }).element();
+  const input = getInput(screen).element();
 
   drag('drop', input, [pdf('a.pdf'), pdf('b.pdf')]);
 
@@ -126,7 +149,7 @@ test('turns away files of the wrong type or size, and says why', async () => {
   const screen = await render(
     <Invoices multiple accept=".pdf, image/*" maxSize={1024} />,
   );
-  const input = screen.getByLabelText('Invoices', { exact: true }).element();
+  const input = getInput(screen).element();
 
   drag('drop', input, [
     pdf('UPPER.PDF', 1024),
@@ -158,9 +181,7 @@ test('removes a file and keeps the focus nearby', async () => {
 
   await expect.element(screen.getByText('a.pdf')).not.toBeInTheDocument();
   expect(names(screen.container)).toEqual(['b.pdf']);
-  await expect
-    .element(screen.getByLabelText('Invoices', { exact: true }))
-    .toHaveFocus();
+  await expect.element(getInput(screen)).toHaveFocus();
 });
 
 test('gives a form every file, and a ref to the input', async () => {
@@ -192,7 +213,7 @@ test('keeps the files itself without a value, until the form is reset', async ()
     </form>,
   );
   const form = screen.getByTestId('form').element() as HTMLFormElement;
-  const input = screen.getByLabelText('Invoices', { exact: true });
+  const input = getInput(screen);
   await userEvent.upload(input, pdf('a.pdf'));
   await expect.element(screen.getByText('a.pdf')).toBeVisible();
   drag('drop', input.element(), [new File(['x'], 'notes.txt')]);
@@ -271,7 +292,7 @@ test('a disabled one ignores files, but keeps the browser from opening them', as
   );
   const screen = await render(upload);
   const check = () => {
-    const input = screen.getByLabelText('Invoices', { exact: true });
+    const input = getInput(screen);
     const { x, y, width, height } = input.element().getBoundingClientRect();
     const area = document.elementFromPoint(x + width / 2, y + height / 2)!;
     // Browsers don't send drag events to a disabled input.
@@ -299,7 +320,7 @@ test('leaves out a file that is already in the list', async () => {
   const screen = await render(
     <Invoices multiple initial={[pdf('march.pdf')]} onChange={onChange} />,
   );
-  const input = screen.getByLabelText('Invoices').element();
+  const input = getInput(screen).element();
 
   drag('drop', input, [pdf('march.pdf'), pdf('april.pdf')]);
   await expect.poll(() => onChange).toHaveBeenCalled();

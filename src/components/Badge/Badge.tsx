@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { classNames } from '../classNames.js';
-import { showFullText } from '../showFullText.js';
 import type { Status } from '../status.js';
 import styles from './Badge.module.scss';
 
@@ -16,9 +15,7 @@ export interface BadgeProps {
 export function Badge({ status = 'neutral', children }: BadgeProps) {
   return (
     <span className={classNames(styles.badge, styles[status])}>
-      <span className={styles.text} onMouseEnter={showFullText}>
-        {children}
-      </span>
+      <span className={styles.text}>{children}</span>
     </span>
   );
 }

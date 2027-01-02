@@ -1,7 +1,7 @@
 import { Table } from 'cledger';
 import { hrefOf } from '../screens';
 import { canOpen, type Member } from '../users/members';
-import type { Ticket } from './tickets';
+import { shortenTime, type Ticket } from './tickets';
 
 /** The tickets of one account. */
 export function TicketTable(props: { tickets: Ticket[]; user: Member }) {
@@ -21,7 +21,13 @@ export function TicketTable(props: { tickets: Ticket[]; user: Member }) {
         { key: 'priority', title: 'Priority' },
         { key: 'assignee', title: 'Assignee' },
         { key: 'status', title: 'Status' },
-        { key: 'updated', title: 'Updated', mono: true, width: 176 },
+        {
+          key: 'updated',
+          title: 'Updated',
+          mono: true,
+          width: 92,
+          render: ({ updated }) => shortenTime(updated),
+        },
       ]}
       data={tickets}
       rowKey={({ id }) => id}

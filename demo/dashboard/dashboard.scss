@@ -9,8 +9,15 @@
 
 .field-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--cl-space-10);
+  // Below each other where a date wouldn't fit in half the width.
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: var(--cl-space-16) var(--cl-space-10);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--cl-space-8);
 }
 
 .halves,
@@ -157,15 +164,10 @@ ul.prose {
   color: var(--cl-secondary);
   font: 400 11px var(--cl-font-mono);
   white-space: nowrap;
-  display: none;
 
   strong {
     color: var(--cl-ink);
     font-weight: 500;
-  }
-
-  .chart-column:hover & {
-    display: block;
   }
 
   // Keeps it inside the panel in the right half.
@@ -176,17 +178,6 @@ ul.prose {
 }
 
 // Records
-
-.activity {
-  display: grid;
-  gap: var(--cl-space-12);
-  list-style: none;
-
-  span:not(.urgent) {
-    color: var(--cl-muted);
-    font: 400 11px var(--cl-font-mono);
-  }
-}
 
 .quotas {
   display: grid;

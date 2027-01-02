@@ -2,6 +2,7 @@ import {
   forwardRef,
   useCallback,
   useEffect,
+  useId,
   useImperativeHandle,
   useRef,
   useState,
@@ -55,6 +56,7 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     ref,
   ) {
     const input = useRef<HTMLInputElement>(null);
+    const textId = useId();
     const [ownFiles, setOwnFiles] = useState<File[]>([]);
     const files = value ?? ownFiles;
     const [isDragging, setIsDragging] = useState(false);
@@ -148,8 +150,16 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
               addFiles([...(event.target.files ?? [])])
             }
             {...props}
+            // Adds the text in the area to the name, for people who say what
+            // they see to open it. The input's own ID stands for its label.
+            render={(control) => (
+              <input
+                {...control}
+                aria-labelledby={`${control['aria-labelledby'] ?? control.id} ${textId}`}
+              />
+            )}
           />
-          <span aria-hidden="true">
+          <span id={textId} aria-hidden="true">
             <span className={styles.choose}>
               {multiple
                 ? 'Choose files'

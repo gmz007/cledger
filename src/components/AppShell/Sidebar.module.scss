@@ -1,5 +1,6 @@
 @use 'breakpoint' as *;
 @use '../text' as *;
+@use '../tooltip' as *;
 
 .sidebar {
   background: var(--cl-sidebar);
@@ -9,8 +10,6 @@
   box-sizing: border-box;
   position: sticky;
   top: var(--cl-app-shell-top);
-  // Puts the tooltips above the page, but below toasts and dialogs.
-  z-index: 5;
   max-height: calc(100vh - var(--cl-app-shell-top));
   padding: var(--cl-space-20) 0;
   overflow-y: auto;
@@ -18,10 +17,6 @@
 
   @include collapsed {
     padding: var(--cl-space-16) 0;
-    // Scrolling would cut off the tooltips. A sidebar taller than the window
-    // scrolls with the page instead.
-    max-height: none;
-    overflow: visible;
   }
 }
 
@@ -71,13 +66,11 @@
   letter-spacing: -0.01em;
 
   &[data-replaced] {
-    position: absolute;
-    clip-path: inset(50%);
+    @include visually-hidden;
   }
 
   @include collapsed {
-    position: absolute;
-    clip-path: inset(50%);
+    @include visually-hidden;
   }
 }
 
@@ -165,27 +158,24 @@
   }
 }
 
-// Collapsed, the label is the item's tooltip.
+// Collapsed, a tooltip shows the label, which still names the link.
 .label {
   @include collapsed {
-    position: absolute;
-    left: calc(100% + 13px);
-    padding: 4px 10px;
-    // Invisible normally. High-contrast mode shows it.
-    border: 1px solid transparent;
-    border-radius: var(--cl-radius-control);
-    background: var(--cl-ink);
-    color: var(--cl-on-chrome);
-    @include note-text;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
+    @include visually-hidden;
   }
+}
 
-  .item:hover &,
-  .item:focus-visible & {
-    opacity: 1;
+.tooltip {
+  z-index: var(--cl-layer-tooltip);
+  display: none;
+
+  @include collapsed {
+    display: block;
   }
+}
+
+.tooltipText {
+  @include tooltip;
 }
 
 // High-contrast mode drops the background and shadow of the current page.

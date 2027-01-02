@@ -56,7 +56,7 @@
   // Centres it on the first line of the label.
   margin: 2.5px 0;
   padding: 0;
-  border: 1px solid var(--cl-floating-border);
+  border: 1px solid var(--cl-field-border);
   border-radius: 50%;
   background: var(--cl-surface);
   cursor: inherit;
@@ -88,6 +88,10 @@
     @include focus-ring;
     // Stays round where an app gives everything in focus its own corners.
     border-radius: 50%;
+  }
+
+  .group &[data-checked]:focus-visible {
+    @include focus-ring(var(--cl-focus-ring-strong));
   }
 
   .group &:disabled {

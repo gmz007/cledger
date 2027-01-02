@@ -26,8 +26,8 @@
 }
 
 .primary {
-  border-color: var(--cl-accent);
-  background: var(--cl-accent);
+  border-color: var(--cl-accent-solid);
+  background: var(--cl-accent-solid);
   color: var(--cl-on-accent);
 
   &:hover {

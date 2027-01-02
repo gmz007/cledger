@@ -6,6 +6,8 @@ import { canOpen, type Member } from '../users/members';
 import { daysOverdue, invoiceOrders, statusOf, type Invoice } from './invoices';
 
 const statusColors = {
+  Draft: 'draft',
+  Scheduled: 'draft',
   Open: 'info',
   Overdue: 'error',
   Paid: 'success',

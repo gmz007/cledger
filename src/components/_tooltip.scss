@@ -1,0 +1,15 @@
+// The look of a tooltip: one that an app adds, or the label of a sidebar item.
+
+@use 'text' as *;
+
+@mixin tooltip {
+  max-width: 240px;
+  padding: 4px 10px;
+  // Invisible normally. High-contrast mode drops backgrounds but shows borders.
+  border: 1px solid transparent;
+  border-radius: var(--cl-radius-control);
+  background: var(--cl-ink);
+  color: var(--cl-on-chrome);
+  @include note-text;
+  overflow-wrap: anywhere;
+}

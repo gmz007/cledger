@@ -81,11 +81,16 @@ export async function getTicketSummary(): Promise<TicketSummary> {
   };
 }
 
-export async function addTicket({
-  text,
-  ...fields
-}: NewTicket): Promise<Ticket> {
+export async function addTicket(ticket: NewTicket): Promise<Ticket> {
   await simulateSave();
+  return createTicket(ticket);
+}
+
+/** From the member who is signed in, or from a customer. */
+export function createTicket(
+  { text, ...fields }: NewTicket & { invoiceId?: string },
+  customer?: string,
+): Ticket {
   const ticket: Ticket = {
     ...fields,
     id: `TKT-${++db.lastTicketNumber}`,
@@ -93,10 +98,13 @@ export async function addTicket({
     minutesLeft: responseTimes[fields.priority],
     updated: formatTime(currentTime()),
     status: 'Open',
-    messages: [newMessage(text)],
+    messages: [newMessage(text, customer)],
   };
   db.tickets = [ticket, ...db.tickets];
-  logEvent('ticket.create', ticket.id, { accountId: ticket.accountId });
+  logEvent('ticket.create', ticket.id, {
+    accountId: ticket.accountId,
+    actor: customer,
+  });
   return ticket;
 }
 
@@ -208,8 +216,11 @@ function applyToTickets(
   });
 }
 
-const newMessage = (text: string) => ({
-  author: shortName(currentUser()!),
+export const newMessage = (
+  text: string,
+  author = shortName(currentUser()!),
+) => ({
+  author,
   sentAt: formatTime(currentTime()),
   text,
 });

@@ -45,6 +45,7 @@ import {
   isBreachingSoon,
   priorities,
   priorityOptions,
+  shortenTime,
   type TicketChanges,
 } from './tickets';
 
@@ -142,7 +143,13 @@ export function SupportScreen(props: {
       ),
       sortable: true,
     },
-    { key: 'updated', title: 'Updated', mono: true, width: 176 },
+    {
+      key: 'updated',
+      title: 'Updated',
+      mono: true,
+      width: 92,
+      render: ({ updated }) => shortenTime(updated),
+    },
   ];
 
   if (error)

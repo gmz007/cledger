@@ -53,7 +53,7 @@
   height: 13px;
   // Centres it on the first line of the label.
   margin: 2.5px 0;
-  border: 1px solid var(--cl-floating-border);
+  border: 1px solid var(--cl-field-border);
   border-radius: 2px;
   background: var(--cl-surface);
   cursor: inherit;
@@ -75,7 +75,7 @@
 
   &:checked {
     border-color: var(--cl-accent);
-    background: var(--cl-accent);
+    background: var(--cl-accent-solid);
   }
 
   &:indeterminate {
@@ -91,7 +91,7 @@
     @include focus-ring;
   }
 
-  &:checked:focus-visible {
+  &:is(:checked, :indeterminate):focus-visible {
     @include focus-ring(var(--cl-focus-ring-strong));
   }
 

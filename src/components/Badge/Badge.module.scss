@@ -7,7 +7,7 @@
   padding: 4px 10px;
   border: 1px solid;
   font: 500 11px/1.2 var(--cl-font-sans);
-  white-space: nowrap;
+  overflow-wrap: break-word;
 
   &::before {
     content: '';
@@ -19,8 +19,7 @@
 }
 
 .text {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .success {

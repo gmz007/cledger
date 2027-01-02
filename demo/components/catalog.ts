@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { FieldPage } from './pages/field/FieldPage';
+import { FieldRowsPage } from './pages/field-rows/FieldRowsPage';
 import { InputPage } from './pages/input/InputPage';
 import { SelectPage } from './pages/select/SelectPage';
 import { ComboboxPage } from './pages/combobox/ComboboxPage';
@@ -19,6 +20,7 @@ import { DescriptionListPage } from './pages/description-list/DescriptionListPag
 import { DrawerPage } from './pages/drawer/DrawerPage';
 import { ToastPage } from './pages/toast/ToastPage';
 import { TooltipPage } from './pages/tooltip/TooltipPage';
+import { TimelinePage } from './pages/timeline/TimelinePage';
 import { PaginationPage } from './pages/pagination/PaginationPage';
 import { BadgePage } from './pages/badge/BadgePage';
 import { StatTilesPage } from './pages/stat-tiles/StatTilesPage';
@@ -113,6 +115,11 @@ export const catalog: CatalogGroup[] = [
         page: { path: '/components/switch', component: SwitchPage },
       },
       {
+        name: 'Field rows',
+        summary: 'A short list that people build inside a form.',
+        page: { path: '/components/field-rows', component: FieldRowsPage },
+      },
+      {
         name: 'File upload',
         summary: 'Attaches files, by choosing or dropping them.',
         page: { path: '/components/file-upload', component: FileUploadPage },
@@ -144,6 +151,11 @@ export const catalog: CatalogGroup[] = [
           path: '/components/description-list',
           component: DescriptionListPage,
         },
+      },
+      {
+        name: 'Timeline',
+        summary: 'What happened to a record, in order.',
+        page: { path: '/components/timeline', component: TimelinePage },
       },
       {
         name: 'Badge',

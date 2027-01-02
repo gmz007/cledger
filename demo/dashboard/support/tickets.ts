@@ -1,4 +1,5 @@
 import type { Plan } from '../accounts/accounts';
+import { formatDate, today } from '../shared/dates';
 import { toOptions } from '../shared/toOptions';
 
 export type Priority = 'Urgent' | 'High' | 'Normal' | 'Low';
@@ -20,6 +21,8 @@ export interface Ticket {
   minutesLeft: number;
   updated: string;
   status: TicketStatus;
+  /** The invoice that the customer asked about on its page. */
+  invoiceId?: string;
   messages: Message[];
 }
 
@@ -36,6 +39,16 @@ export function formatTimeLeft(minutes: number) {
   return hours < 24
     ? `${hours}h ${String(minutes % 60).padStart(2, '0')}m`
     : `${Math.floor(hours / 24)}d ${hours % 24}h`;
+}
+
+/**
+ * Turns 31 Aug 2026 · 11:47 into 11:47 when that is today, and otherwise into
+ * 31 Aug. Leaves the year on for another year.
+ */
+export function shortenTime(time: string) {
+  const [day = '', hour] = time.split(' · ');
+  const thisYear = ` ${today.slice(0, 4)}`;
+  return day === formatDate(today) ? hour : day.replace(thisYear, '');
 }
 
 /** What a person can change about a ticket. */
