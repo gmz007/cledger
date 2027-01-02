@@ -12,7 +12,7 @@ export function TicketHistory({ ticket }: { ticket: Ticket }) {
     [ticket.accountId],
   );
   if (error) return <p>Couldn’t load the history. {error.message}</p>;
-  if (!events) return <Timeline loading loadingItems={3} />;
+  if (!events) return <Timeline items={[]} loading loadingItems={3} />;
 
   const items = events
     .filter(({ target }) => target.split(', ')[0] === ticket.id)

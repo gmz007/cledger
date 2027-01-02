@@ -68,8 +68,8 @@ export function TimelinePage() {
             {
               name: 'items',
               type: 'TimelineItem[]',
-              description:
-                'The events, newest first. Can be left out while they load.',
+              required: true,
+              description: 'The events, newest first.',
             },
             {
               name: 'empty',

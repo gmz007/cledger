@@ -20,7 +20,7 @@ export interface TimelineItem {
 
 export interface TimelineProps {
   /** The events, newest first. */
-  items?: readonly TimelineItem[];
+  items: readonly TimelineItem[];
   /** Shown when there are no events. */
   empty?: ReactNode;
   /** Shows grey bars in place of the events. */
@@ -31,7 +31,7 @@ export interface TimelineProps {
 
 /** What happened, in order, with the latest event standing out. */
 export function Timeline({
-  items = [],
+  items,
   empty = 'No activity',
   loading,
   loadingItems = 4,

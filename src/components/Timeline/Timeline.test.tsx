@@ -94,7 +94,7 @@ test('keeps its height when events replace the bars', async () => {
   const heightOf = () =>
     screen.container.firstElementChild!.getBoundingClientRect().height;
 
-  const screen = await render(<Timeline loading loadingItems={2} />);
+  const screen = await render(<Timeline items={[]} loading loadingItems={2} />);
   const loadingHeight = heightOf();
   expect(screen.getByRole('listitem').elements()).toHaveLength(0);
 
