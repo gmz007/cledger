@@ -1,6 +1,5 @@
 import {
   forwardRef,
-  useCallback,
   useImperativeHandle,
   useRef,
   useState,
@@ -10,7 +9,7 @@ import { Field as BaseField } from '@base-ui/react/field';
 import { Popover } from '@base-ui/react/popover';
 import { classNames } from '../classNames.js';
 import { showFullText } from '../showFullText.js';
-import { useFormReset } from '../useFormReset.js';
+import { useFormValue } from '../useFormValue.js';
 import { usePopupBlur } from '../usePopupBlur.js';
 import { Calendar } from './Calendar.js';
 import styles from './DatePicker.module.scss';
@@ -60,26 +59,21 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
     },
     ref,
   ) {
-    const initialValue = defaultValue ?? null;
-    const [ownValue, setOwnValue] = useState(initialValue);
+    const { currentValue, setOwnValue, formInput, blurFormInput } =
+      useFormValue(value, defaultValue);
     const [open, setOpen] = useState(false);
     // An empty string means no date too, as in a native date input.
-    const date = (value === undefined ? ownValue : value) || undefined;
+    const date = currentValue || undefined;
 
     const triggerRef = useRef<HTMLButtonElement>(null);
     useImperativeHandle(ref, () => triggerRef.current!);
     const activeDayRef = useRef<HTMLButtonElement>(null);
-    const formInput = useRef<HTMLInputElement>(null);
     const {
       popupRef,
       handleControlBlur,
       handleControlFocus,
       handlePopupFocusOut,
     } = usePopupBlur(onBlur);
-    useFormReset(
-      formInput,
-      useCallback(() => setOwnValue(initialValue), [initialValue]),
-    );
 
     function choose(next: string | null) {
       setOpen(false);
@@ -106,10 +100,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
           disabled={disabled}
           className={classNames(styles.trigger, className)}
           onBlur={(event) => {
-            // Firefox shows its message about a missing choice until the form
-            // input loses focus. The trigger holds the focus for it, so pass
-            // this on.
-            formInput.current?.dispatchEvent(new Event('blur'));
+            blurFormInput();
             handleControlBlur(event);
           }}
           onFocus={(event) => {

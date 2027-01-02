@@ -1,5 +1,6 @@
 @use '../control' as *;
 @use '../focus' as *;
+@use '../picker' as *;
 
 .range {
   width: 100%;
@@ -64,21 +65,11 @@
 }
 
 .value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  &[data-placeholder] {
-    color: var(--cl-muted);
-  }
+  @include picker-value;
 }
 
 .caret {
-  color: var(--cl-muted);
-
-  .half:disabled & {
-    color: inherit;
-  }
+  @include picker-caret;
 }
 
 // Too narrow for two dates beside each other.

@@ -1,0 +1,47 @@
+// The button that shows a choice, and opens a list or a calendar to change it.
+
+@use 'control' as *;
+@use 'focus' as *;
+
+@mixin picker-trigger {
+  @include control;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+
+  &[data-invalid] {
+    @include control-invalid;
+  }
+
+  // The accent border stays while the popup is open and holds the focus.
+  &:focus-visible,
+  &[data-popup-open] {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    @include control-disabled;
+  }
+}
+
+@mixin picker-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &[data-placeholder] {
+    color: var(--cl-muted);
+  }
+}
+
+@mixin picker-caret {
+  color: var(--cl-muted);
+
+  :disabled > & {
+    color: inherit;
+  }
+}

@@ -1,34 +1,18 @@
 @use '../focus' as *;
-@use '../text' as *;
+@use '../option-list' as *;
 
 .positioner {
   z-index: var(--cl-layer-dropdown);
 }
 
 .popup {
-  box-sizing: border-box;
+  @include option-list;
   width: 238px;
   max-height: var(--available-height);
-  padding: 4px 0;
-  overflow-y: auto;
-  border: 1px solid var(--cl-floating-border);
-  outline: none;
-  background: var(--cl-surface);
-  box-shadow: var(--cl-shadow-floating);
 }
 
 .item {
-  padding: var(--cl-space-8) var(--cl-space-14);
-  outline: none;
-  color: var(--cl-body);
-  @include option-text;
-  cursor: pointer;
-
-  &[data-highlighted] {
-    @include highlighted-option;
-    background: var(--cl-control-hover);
-    color: var(--cl-ink);
-  }
+  @include option;
 }
 
 .destructive {
@@ -39,11 +23,10 @@
     background: var(--cl-destructive-hover);
     color: var(--cl-danger);
   }
-}
 
-.item[data-disabled] {
-  color: var(--cl-disabled);
-  cursor: not-allowed;
+  &[data-disabled] {
+    color: var(--cl-disabled);
+  }
 }
 
 .divider {
@@ -53,11 +36,6 @@
 }
 
 @media (forced-colors: active) {
-  .item[data-highlighted] {
-    outline: 1px solid;
-    outline-offset: -1px;
-  }
-
   .divider {
     background: CanvasText;
   }

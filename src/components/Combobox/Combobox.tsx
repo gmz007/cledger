@@ -1,9 +1,7 @@
 import {
   forwardRef,
-  useCallback,
   useMemo,
   useRef,
-  useState,
   type ComponentPropsWithoutRef,
   type ForwardedRef,
   type KeyboardEvent,
@@ -13,7 +11,7 @@ import {
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox';
 import { classNames } from '../classNames.js';
 import { showFullText } from '../showFullText.js';
-import { useFormReset } from '../useFormReset.js';
+import { useFormValue } from '../useFormValue.js';
 import styles from './Combobox.module.scss';
 
 export interface ComboboxOption<Value extends string = string> {
@@ -56,17 +54,13 @@ function ComboboxWithRef<Value extends string>(
   }: ComboboxProps<Value>,
   ref: ForwardedRef<HTMLInputElement>,
 ) {
-  const initialValue = defaultValue ?? null;
-  const [ownValue, setOwnValue] = useState(initialValue);
+  const { currentValue, setOwnValue, formInput, blurFormInput } = useFormValue(
+    value,
+    defaultValue,
+  );
   const pressOpens = useRef(false);
   /** Whether the text is a search, not the label of the choice. */
   const isSearching = useRef(false);
-  const formInput = useRef<HTMLInputElement>(null);
-
-  useFormReset(
-    formInput,
-    useCallback(() => setOwnValue(initialValue), [initialValue]),
-  );
 
   const items = useMemo(
     () =>
@@ -87,7 +81,7 @@ function ComboboxWithRef<Value extends string>(
           .every((word) => contains(label, word) || contains(detail, word))
       }
       autoHighlight
-      value={value === undefined ? ownValue : value}
+      value={currentValue}
       onValueChange={(next, details) => {
         if (details.reason === 'escape-key') {
           keepOnEscape(details);
@@ -124,10 +118,7 @@ function ComboboxWithRef<Value extends string>(
           placeholder={placeholder}
           onMouseEnter={showFullText}
           onBlur={(event) => {
-            // Firefox shows its message about a missing choice until the form
-            // input loses focus. This input holds the focus for it, so pass
-            // this on.
-            formInput.current?.dispatchEvent(new Event('blur'));
+            blurFormInput();
             onBlur?.(event);
           }}
           onKeyDown={(event) => {
