@@ -1,48 +1,16 @@
-@use '../control' as *;
-@use '../focus' as *;
 @use '../option-list' as *;
+@use '../picker' as *;
 
 .trigger {
-  @include control;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  text-align: left;
-  cursor: pointer;
-
-  &[data-invalid] {
-    @include control-invalid;
-  }
-
-  // The accent border stays while the list is open and holds the focus.
-  &:focus-visible,
-  &[data-popup-open] {
-    @include focus-ring;
-  }
-
-  &:disabled {
-    @include control-disabled;
-  }
+  @include picker-trigger;
 }
 
 .value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  &[data-placeholder] {
-    color: var(--cl-muted);
-  }
+  @include picker-value;
 }
 
 .caret {
-  color: var(--cl-muted);
-
-  .trigger:disabled & {
-    color: inherit;
-  }
+  @include picker-caret;
 }
 
 .positioner {
