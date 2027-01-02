@@ -1,8 +1,5 @@
 import {
   forwardRef,
-  useCallback,
-  useRef,
-  useState,
   type ComponentPropsWithoutRef,
   type ForwardedRef,
   type ReactElement,
@@ -11,7 +8,7 @@ import {
 import { Select as BaseSelect } from '@base-ui/react/select';
 import { classNames } from '../classNames.js';
 import { showFullText } from '../showFullText.js';
-import { useFormReset } from '../useFormReset.js';
+import { useFormValue } from '../useFormValue.js';
 import { usePopupBlur } from '../usePopupBlur.js';
 import styles from './Select.module.scss';
 
@@ -56,24 +53,21 @@ function SelectWithRef<Value extends string>(
   }: SelectProps<Value>,
   ref: ForwardedRef<HTMLButtonElement>,
 ) {
-  const initialValue = defaultValue ?? null;
-  const [ownValue, setOwnValue] = useState(initialValue);
-  const formInput = useRef<HTMLInputElement>(null);
+  const { currentValue, setOwnValue, formInput, blurFormInput } = useFormValue(
+    value,
+    defaultValue,
+  );
   const {
     popupRef,
     handleControlBlur,
     handleControlFocus,
     handlePopupFocusOut,
   } = usePopupBlur(onBlur);
-  useFormReset(
-    formInput,
-    useCallback(() => setOwnValue(initialValue), [initialValue]),
-  );
 
   return (
     <BaseSelect.Root<Value>
       items={options}
-      value={value === undefined ? ownValue : value}
+      value={currentValue}
       onValueChange={(next) => {
         // Null means "cleared", which this select has no way to do.
         if (next === null) return;
@@ -93,9 +87,7 @@ function SelectWithRef<Value extends string>(
         ref={ref}
         className={classNames(styles.trigger, className)}
         onBlur={(event) => {
-          // Firefox shows its message about a missing choice until the form
-          // input loses focus. Select holds the focus for it, so pass this on.
-          formInput.current?.dispatchEvent(new Event('blur'));
+          blurFormInput();
           handleControlBlur(event);
         }}
         onFocus={(event) => {
