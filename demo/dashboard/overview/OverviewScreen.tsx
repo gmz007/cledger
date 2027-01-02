@@ -1,4 +1,11 @@
-import { Badge, PageHeader, Panel, Table, type TableColumn } from 'cledger';
+import {
+  Badge,
+  PageHeader,
+  Panel,
+  Table,
+  Timeline,
+  type TableColumn,
+} from 'cledger';
 import { getAccounts, getRevenue } from '../api/accounts';
 import { getInvoices } from '../api/billing';
 import { getTickets } from '../api/tickets';
@@ -12,7 +19,7 @@ import {
   yearlyRevenue,
   type Account,
 } from '../accounts/accounts';
-import { ActivityList, LoadingActivity } from '../audit/ActivityList';
+import { toTimelineItem } from '../audit/toTimelineItem';
 import { daysOverdue, totalAmount, type Invoice } from '../billing/invoices';
 import { hrefOf } from '../screens';
 import { daysBetween, formatDate, monthName, today } from '../shared/dates';
@@ -183,11 +190,10 @@ export function OverviewScreen({ user }: { user: Member }) {
           ]}
         />
         <Panel title="Recent activity">
-          {isLoading ? (
-            <LoadingActivity count={4} />
-          ) : (
-            <ActivityList events={news.slice(0, 4)} />
-          )}
+          <Timeline
+            items={news.slice(0, 4).map(toTimelineItem)}
+            loading={isLoading}
+          />
         </Panel>
       </div>
       <Panel

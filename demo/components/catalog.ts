@@ -19,6 +19,7 @@ import { DescriptionListPage } from './pages/description-list/DescriptionListPag
 import { DrawerPage } from './pages/drawer/DrawerPage';
 import { ToastPage } from './pages/toast/ToastPage';
 import { TooltipPage } from './pages/tooltip/TooltipPage';
+import { TimelinePage } from './pages/timeline/TimelinePage';
 import { PaginationPage } from './pages/pagination/PaginationPage';
 import { BadgePage } from './pages/badge/BadgePage';
 import { StatTilesPage } from './pages/stat-tiles/StatTilesPage';
@@ -144,6 +145,11 @@ export const catalog: CatalogGroup[] = [
           path: '/components/description-list',
           component: DescriptionListPage,
         },
+      },
+      {
+        name: 'Timeline',
+        summary: 'What happened to a record, in order.',
+        page: { path: '/components/timeline', component: TimelinePage },
       },
       {
         name: 'Badge',
