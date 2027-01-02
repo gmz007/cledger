@@ -2,6 +2,13 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
+import type { BrowserCommand } from 'vitest/node';
+
+/** Shows the page as it is printed, or as it is on the screen again. */
+const emulateMedia: BrowserCommand<[media: 'print' | null]> = (
+  { page },
+  media,
+) => page.emulateMedia({ media });
 
 // Builds the library. The components site has its own config in demo/.
 export default defineConfig({
@@ -34,6 +41,7 @@ export default defineConfig({
     setupFiles: 'src/test/setup.ts',
     browser: {
       enabled: true,
+      commands: { emulateMedia },
       headless: true,
       // Colours change at once, so no test looks at one halfway.
       provider: playwright({ contextOptions: { reducedMotion: 'reduce' } }),

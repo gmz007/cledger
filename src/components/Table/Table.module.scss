@@ -237,3 +237,30 @@
 .sorted {
   color: var(--cl-ink);
 }
+
+// Paper doesn't scroll. All columns share its width, and long values wrap.
+@media print {
+  .scroller {
+    // `!important` overrides the sizes that are set on the elements.
+    max-height: none !important;
+    overflow: visible;
+  }
+
+  .table {
+    min-width: 0 !important;
+    table-layout: auto;
+
+    th,
+    td {
+      padding-inline: 8px;
+      overflow-wrap: break-word;
+    }
+  }
+
+  .link {
+    max-width: none;
+    overflow: visible;
+    text-align: left;
+    white-space: normal;
+  }
+}

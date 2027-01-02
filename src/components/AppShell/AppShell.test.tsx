@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { AppShell, Breadcrumb, Button, PageHeader } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
+import { showAsPrinted } from '../../test/print.js';
 
 const navigation = [
   {
@@ -147,4 +148,14 @@ test('makes room for a bar above it', async () => {
   window.scrollTo(0, 1000);
   const nav = screen.getByRole('navigation', { name: 'Main' }).element();
   await expect.poll(() => nav.getBoundingClientRect().top).toBe(40);
+});
+
+test('leaves the menu out on paper', async () => {
+  const screen = await render(<App />);
+  const menu = screen.getByRole('navigation', { name: 'Main' }).element();
+
+  await showAsPrinted();
+
+  await expect.element(menu).not.toBeVisible();
+  await expect.element(screen.getByText('1,204 accounts')).toBeVisible();
 });
