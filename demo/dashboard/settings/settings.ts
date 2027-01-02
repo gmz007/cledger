@@ -1,3 +1,4 @@
+import { looksLikeEmail } from '../shared/looksLikeEmail';
 import { looksLikeAddress, type Certificate } from './singleSignOn';
 
 export interface Settings {
@@ -116,8 +117,6 @@ export type SettingsErrors = Partial<Record<keyof Settings, string>>;
 
 export const sectionsWith = (errors: SettingsErrors) =>
   sections.filter(({ fields }) => fields.some((name) => errors[name]));
-
-const looksLikeEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim());
 
 export function findErrors(settings: Settings) {
   const errors: SettingsErrors = {};

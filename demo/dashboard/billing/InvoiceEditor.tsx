@@ -194,7 +194,7 @@ function LoadedEditor(
           error={showErrors && errors.account}
         >
           <Combobox
-            placeholder="Search accounts"
+            placeholder="Search accounts…"
             options={accountOptions}
             value={form.accountId}
             // It has its number and address by then.

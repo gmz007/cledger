@@ -23,6 +23,7 @@ import { customerHref, hrefOf, openScreen, replaceAddress } from '../screens';
 import { addDays, formatDate, formatTime, today } from '../shared/dates';
 import { formatMoney } from '../shared/format';
 import { LoadFailed } from '../shared/loading';
+import { looksLikeEmail } from '../shared/looksLikeEmail';
 import { toOptions } from '../shared/toOptions';
 import { shortName, type Member } from '../users/members';
 import { LoadingWriting, NotEditable } from './InvoiceEditor';
@@ -102,8 +103,7 @@ function LoadedEmail(props: {
     },
   );
 
-  const emailError =
-    !/^\S+@\S+\.\S+$/.test(email) && 'Enter a full email address.';
+  const emailError = !looksLikeEmail(email) && 'Enter a full email address.';
 
   return (
     <div className="writing">

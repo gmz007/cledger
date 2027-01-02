@@ -13,6 +13,7 @@ import { getAssignmentRules, saveAssignmentRules } from '../api/tickets';
 import { useChange } from '../../shared/useChange';
 import { countOf } from '../shared/format';
 import { LoadingField } from '../shared/loading';
+import { toOptions } from '../shared/toOptions';
 import type { AssignmentRules } from './tickets';
 
 const ruleLabels: Record<keyof AssignmentRules, string> = {
@@ -92,7 +93,7 @@ export function AssignmentRulesModal(props: {
                       label:
                         rule === 'Urgent' ? 'As for other tickets' : 'Nobody',
                     },
-                    ...people.map((name) => ({ value: name, label: name })),
+                    ...toOptions(people),
                   ]}
                   value={rules[rule] ?? 'nobody'}
                   onChange={(name) =>

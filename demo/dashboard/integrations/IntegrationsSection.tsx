@@ -14,19 +14,12 @@ import { IntegrationsPanel } from './IntegrationsPanel';
 import { WebhooksPanel } from './WebhooksPanel';
 import type { RateLimit } from './webhooks';
 
+const loadAll = () =>
+  Promise.all([getApiKeys(), getIntegrations(), getWebhooks(), getRateLimit()]);
+
 /** How other systems reach this workspace, and how it reaches them. */
 export function IntegrationsSection() {
-  const { data, isLoading, error, retry } = useLoad(() =>
-    Promise.all([
-      getApiKeys(),
-      getIntegrations(),
-      getWebhooks(),
-      getRateLimit(),
-    ]),
-  );
-  const [apiKeys = [], integrations = [], webhooks = [], rateLimit] =
-    data ?? [];
-
+  const { data, error, retry } = useLoad(loadAll);
   if (error) {
     return (
       <Panel>
@@ -43,11 +36,21 @@ export function IntegrationsSection() {
     );
   }
 
+  return <IntegrationsPanels data={data} />;
+}
+
+/** Shows placeholders until there is data. */
+export function IntegrationsPanels(props: {
+  data?: Awaited<ReturnType<typeof loadAll>>;
+}) {
+  const { data } = props;
+  const [apiKeys = [], integrations = [], webhooks = [], rateLimit] =
+    data ?? [];
   return (
     <>
-      <ApiKeysPanel apiKeys={apiKeys} loading={isLoading} />
-      <IntegrationsPanel integrations={integrations} loading={isLoading} />
-      <WebhooksPanel webhooks={webhooks} loading={isLoading} />
+      <ApiKeysPanel apiKeys={apiKeys} loading={!data} />
+      <IntegrationsPanel integrations={integrations} loading={!data} />
+      <WebhooksPanel webhooks={webhooks} loading={!data} />
       <RateLimitPanel rateLimit={rateLimit} />
     </>
   );
