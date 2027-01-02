@@ -87,9 +87,9 @@ export const hasErrors = (form: InvoiceForm) =>
     Object.values(itemErrors).some((errorOf) => errorOf(item)),
   );
 
-/** What the preview says about the customer. */
-export const addressOf = (account?: InvoicedAccount) => ({
+/** What the preview says about the customer, whose account may be deleted. */
+export const addressOf = (account?: InvoicedAccount, billedTo = '') => ({
   contactName: account?.contact.name ?? '',
-  billedTo: account?.name ?? '',
+  billedTo: account?.name ?? billedTo,
   location: account?.location ?? '',
 });

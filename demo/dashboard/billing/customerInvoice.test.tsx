@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import { deleteAccount } from '../api/accounts';
 import {
   expectAccessible,
   renderDashboard,
@@ -195,6 +196,24 @@ test('keeps a draft from the customer, and can delete it', async () => {
     .element(page.getByText(`${id} deleted`).first())
     .toBeInTheDocument();
   await expect.element(page.getByText(/doesn’t exist/)).not.toBeInTheDocument();
+});
+
+test('keeps the name on a draft when its account is deleted', async () => {
+  await writeInvoice();
+  await click('Save draft');
+  await expect
+    .element(page.getByRole('dialog', { name: 'Ridgeway Ports' }))
+    .toBeVisible();
+  const id = idInAddress()!;
+  await deleteAccount('ACC-4690');
+
+  open(`billing/${id}/edit`);
+  await expect
+    .element(page.getByRole('combobox', { name: /^Account/ }))
+    .toHaveValue('Ridgeway Ports');
+  await expect
+    .element(page.getByRole('article').getByText('Ridgeway Ports'))
+    .toBeVisible();
 });
 
 test('sends an invoice later', async () => {

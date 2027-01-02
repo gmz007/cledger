@@ -107,6 +107,10 @@ function LoadedEditor(
     });
 
   const account = accounts.find(({ id }) => id === form.accountId);
+  // Its account can't change, and may have been deleted.
+  const accountOptions = invoice
+    ? [{ value: invoice.accountId, label: invoice.billedTo }]
+    : accounts.map(({ id, name }) => ({ value: id, label: name, detail: id }));
   const errors = formErrors(form);
   const hasCustomerSeenIt = invoice !== undefined && isIssued(invoice);
 
@@ -194,11 +198,7 @@ function LoadedEditor(
         >
           <Combobox
             placeholder="Search accounts"
-            options={accounts.map(({ id, name }) => ({
-              value: id,
-              label: name,
-              detail: id,
-            }))}
+            options={accountOptions}
             value={form.accountId}
             // It has its number and address by then.
             disabled={invoice !== undefined}
@@ -355,7 +355,7 @@ function LoadedEditor(
       </form>
       <section className="desk" aria-label="Preview">
         <InvoicePaper
-          {...addressOf(account)}
+          {...addressOf(account, invoice?.billedTo)}
           {...form}
           id={invoiceId}
           items={form.items.map(toItem)}

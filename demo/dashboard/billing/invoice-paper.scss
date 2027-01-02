@@ -38,8 +38,9 @@ $desk: var(--cl-divider);
     height: 18px;
     border-radius: 2px;
     background: var(--cl-ink);
-    // Keeps the mark in high-contrast mode, where a background is dropped.
+    // Keeps the mark in high contrast and on paper, which drop a background.
     forced-color-adjust: none;
+    print-color-adjust: exact;
   }
 }
 
@@ -244,10 +245,12 @@ $desk: var(--cl-divider);
   }
 }
 
+// Only the invoice or the receipt, without toasts, which are beside the root.
 @media print {
+  body:has(.customer) > :not(#root),
   .demo-bar,
   .customer-note,
-  .customer-actions {
+  .customer-page > :not(.paper) {
     display: none;
   }
 
