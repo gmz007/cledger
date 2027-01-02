@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { StatTiles } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
@@ -71,4 +71,21 @@ test('gives a number that does not fit a row of its own', async () => {
   expect(tickets).toBe(accounts);
   const value = screen.getByText('$12,345,678.90').element();
   expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);
+});
+
+test('accepts two items with the same label', async () => {
+  const logged = vi.spyOn(console, 'error');
+  const screen = await render(
+    <StatTiles
+      items={[
+        { label: 'Seats', value: '240' },
+        { label: 'Seats', value: '310' },
+      ]}
+    />,
+  );
+
+  await expect.element(screen.getByText('310')).toBeVisible();
+  // React warns about keys that aren't unique.
+  expect(logged).not.toHaveBeenCalled();
+  logged.mockRestore();
 });

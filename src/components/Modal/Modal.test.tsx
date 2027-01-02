@@ -2,7 +2,16 @@ import { useState, type ReactNode } from 'react';
 import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { Button, Field, Input, Modal, Select, Table } from 'cledger';
+import {
+  Button,
+  Field,
+  FieldRows,
+  Input,
+  Modal,
+  RadioGroup,
+  Select,
+  Table,
+} from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
 function Example({ children }: { children?: ReactNode }) {
@@ -45,6 +54,31 @@ test('is named and described, and focuses the first field', async () => {
     .toHaveAccessibleDescription('3 accounts affected');
   await expect.element(screen.getByRole('combobox')).toHaveFocus();
   await expectAccessible();
+});
+
+test.for([
+  { picked: undefined, focused: 'Card' },
+  { picked: 'transfer', focused: 'Bank transfer' },
+])('focuses $focused in a group of options', async ({ picked, focused }) => {
+  const screen = await render(
+    <Example>
+      <RadioGroup
+        aria-label="Pay by"
+        defaultValue={picked}
+        options={[
+          { value: 'card', label: 'Card' },
+          { value: 'transfer', label: 'Bank transfer' },
+        ]}
+      />
+      <Input aria-label="Reference" />
+    </Example>,
+  );
+
+  await screen.getByRole('button', { name: 'Open' }).click();
+
+  await expect
+    .element(screen.getByRole('radio', { name: focused }))
+    .toHaveFocus();
 });
 
 test('focuses the modal itself when it has no fields', async () => {
@@ -154,6 +188,41 @@ test('a click outside does not discard what has been filled in', async () => {
 
   await userEvent.keyboard('{Escape}');
   await expect.element(modal).not.toBeInTheDocument();
+});
+
+test('a click outside does not discard that a row was removed', async () => {
+  function Lines() {
+    const [lines, setLines] = useState(['seats', 'support']);
+    return (
+      <FieldRows
+        label="Lines"
+        itemName="line"
+        columns={[
+          {
+            key: 'name',
+            title: 'Name',
+            render: (line) => <Input defaultValue={line} />,
+          },
+        ]}
+        data={lines}
+        rowKey={(line) => line}
+        onAdd={() => {}}
+        onRemove={(line) => setLines(lines.filter((other) => other !== line))}
+      />
+    );
+  }
+  const screen = await render(
+    <Example>
+      <Lines />
+    </Example>,
+  );
+  await screen.getByRole('button', { name: 'Open' }).click();
+  await screen.getByRole('button', { name: 'Remove line 2' }).click();
+
+  await userEvent.click(document.body, { position: { x: 5, y: 5 } });
+
+  await expect.element(screen.getByRole('dialog')).toBeVisible();
+  await expect.element(screen.getByRole('textbox')).toHaveValue('seats');
 });
 
 test('keeps the title and actions in view while the content scrolls', async () => {

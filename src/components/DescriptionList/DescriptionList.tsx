@@ -29,8 +29,8 @@ export function DescriptionList({
 }: DescriptionListProps) {
   return (
     <dl className={classNames(styles.list, styles[layout])}>
-      {items.map(({ label, value, mono, total }) => (
-        <div key={label} className={total ? styles.total : undefined}>
+      {items.map(({ label, value, mono, total }, index) => (
+        <div key={index} className={total ? styles.total : undefined}>
           <dt>{label}</dt>
           <dd className={mono ? styles.mono : undefined}>
             {isEmpty(value) ? <span className={styles.none}>—</span> : value}

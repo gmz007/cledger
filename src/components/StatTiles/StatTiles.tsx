@@ -20,8 +20,8 @@ export interface StatTilesProps {
 export function StatTiles({ items }: StatTilesProps) {
   return (
     <dl className={styles.tiles}>
-      {items.map(({ label, value, detail, trend }) => (
-        <div key={label} className={styles.tile}>
+      {items.map(({ label, value, detail, trend }, index) => (
+        <div key={index} className={styles.tile}>
           <dt className={styles.label}>{label}</dt>
           <dd className={styles.value}>{value}</dd>
           {detail && (

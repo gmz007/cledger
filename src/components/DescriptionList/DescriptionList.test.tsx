@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { render } from 'vitest-browser-react';
 import { DescriptionList, Skeleton } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
@@ -121,4 +121,21 @@ test('keeps the value of a row beside the first line of its label', async () => 
   const value = screen.container.querySelector('dd')!.getBoundingClientRect();
   expect(label.height).toBeGreaterThan(value.height);
   expect(Math.abs(value.top - label.top)).toBeLessThan(2);
+});
+
+test('accepts two items with the same label', async () => {
+  const logged = vi.spyOn(console, 'error');
+  const screen = await render(
+    <DescriptionList
+      items={[
+        { label: 'Seats', value: '240' },
+        { label: 'Seats', value: '310' },
+      ]}
+    />,
+  );
+
+  await expect.element(screen.getByText('310')).toBeVisible();
+  // React warns about keys that aren't unique.
+  expect(logged).not.toHaveBeenCalled();
+  logged.mockRestore();
 });
