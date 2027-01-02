@@ -949,7 +949,8 @@ test('fits on paper, with all of its rows and values', async () => {
             title: 'Account',
             width: 240,
             href: () => '#account',
-            render: () => 'Halliwell Freight and Storage',
+            render: () =>
+              'Halliwell Freight and Cold Storage of the Northern Region',
           },
           { key: 'owner', title: 'Owner', width: 240 },
         ]}
