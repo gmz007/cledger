@@ -177,17 +177,6 @@ ul.prose {
 
 // Records
 
-.activity {
-  display: grid;
-  gap: var(--cl-space-12);
-  list-style: none;
-
-  span:not(.urgent) {
-    color: var(--cl-muted);
-    font: 400 11px var(--cl-font-mono);
-  }
-}
-
 .quotas {
   display: grid;
   gap: var(--cl-space-14);

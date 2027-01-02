@@ -106,6 +106,11 @@ export { Tabs } from './components/Tabs/Tabs.js';
 export type { TabItem, TabsProps } from './components/Tabs/Tabs.js';
 export { Textarea } from './components/Textarea/Textarea.js';
 export type { TextareaProps } from './components/Textarea/Textarea.js';
+export { Timeline } from './components/Timeline/Timeline.js';
+export type {
+  TimelineItem,
+  TimelineProps,
+} from './components/Timeline/Timeline.js';
 export { ToastProvider, useToast } from './components/Toast/Toast.js';
 export type { ToastOptions } from './components/Toast/Toast.js';
 export { Tooltip } from './components/Tooltip/Tooltip.js';
