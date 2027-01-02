@@ -92,7 +92,8 @@ export function FieldRows<Row>({
           ))}
         </div>
       )}
-      <div ref={list}>
+      {/* A dialog compares the keys to notice a row that was added or removed. */}
+      <div ref={list} data-row-keys={data.map(rowKey).join(' ')}>
         {data.map((row, index) => {
           const name = `${itemName} ${index + 1}`;
           return (
