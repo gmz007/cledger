@@ -6,6 +6,7 @@ import { ErrorText } from '../ErrorText/ErrorText.js';
 import styles from './FieldRows.module.scss';
 
 export interface FieldRowsColumn<Row> {
+  key: string;
   /** Shown once above the rows, or beside every field on a narrow screen. */
   title: string;
   /** One form control, or a value that is only shown. */
@@ -19,12 +20,12 @@ export interface FieldRowsColumn<Row> {
 }
 
 export interface FieldRowsProps<Row> {
-  /** Says what the rows are, for screen readers. */
+  /** Names the rows for screen readers. */
   label: string;
-  rows: readonly Row[];
-  /** A value that stays the same while the row is edited, such as an ID. */
-  rowKey: (row: Row) => string | number;
   columns: readonly FieldRowsColumn<Row>[];
+  data: readonly Row[];
+  /** Has to stay the same while the row is edited, so use an ID. */
+  rowKey: (row: Row) => string;
   /** What one row is called, as in "Add item" and "Remove item 2". */
   itemName?: string;
   /** Add an empty row at the end. */
@@ -38,9 +39,9 @@ const firstControl =
 /** A short list that people build inside a form, one row of fields at a time. */
 export function FieldRows<Row>({
   label,
-  rows,
-  rowKey,
   columns,
+  data,
+  rowKey,
   itemName = 'item',
   onAdd,
   onRemove,
@@ -57,16 +58,16 @@ export function FieldRows<Row>({
 
     const rowElements = list.current!.children;
     if (change === 'add') {
-      rowElements[rows.length - 1]
+      rowElements[data.length - 1]
         ?.querySelector<HTMLElement>(firstControl)
         ?.focus();
     } else {
       // The button that was pressed went away, and took the focus with it.
-      const near = rowElements[Math.min(change.removed, rows.length - 1)];
+      const near = rowElements[Math.min(change.removed, data.length - 1)];
       const button = near?.querySelector<HTMLElement>(`.${styles.remove}`);
       (button ?? addButton.current!).focus();
     }
-  }, [rows.length]);
+  }, [data.length]);
 
   const widths = columns.map(({ width = 'minmax(0, 1fr)' }) =>
     typeof width === 'number' ? `${width}px` : width,
@@ -83,16 +84,16 @@ export function FieldRows<Row>({
       className={styles.fieldRows}
       style={layout}
     >
-      {rows.length > 0 && (
+      {data.length > 0 && (
         // Every field has the same text as its label.
         <div className={styles.titles} aria-hidden="true">
-          {columns.map(({ title }) => (
-            <span key={title}>{title}</span>
+          {columns.map(({ key, title }) => (
+            <span key={key}>{title}</span>
           ))}
         </div>
       )}
       <div ref={list}>
-        {rows.map((row, index) => {
+        {data.map((row, index) => {
           const name = `${itemName} ${index + 1}`;
           return (
             <div
@@ -105,7 +106,7 @@ export function FieldRows<Row>({
                 const error = column.error?.(row);
                 return (
                   <Field.Root
-                    key={column.title}
+                    key={column.key}
                     invalid={Boolean(error)}
                     className={styles.field}
                   >

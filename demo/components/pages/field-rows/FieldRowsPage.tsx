@@ -60,26 +60,26 @@ export function FieldRowsPage() {
               name: 'label',
               type: 'string',
               required: true,
-              description: 'Says what the rows are, for screen readers.',
-            },
-            {
-              name: 'rows',
-              type: 'Row[]',
-              required: true,
-              description: 'The rows, in the order they were added.',
-            },
-            {
-              name: 'rowKey',
-              type: '(row) => string | number',
-              required: true,
-              description:
-                'A value that stays the same while the row is edited, such as an ID.',
+              description: 'Names the rows for screen readers.',
             },
             {
               name: 'columns',
               type: 'FieldRowsColumn[]',
               required: true,
               description: 'The fields of a row. See below.',
+            },
+            {
+              name: 'data',
+              type: 'Row[]',
+              required: true,
+              description: 'The rows, in the order they were added.',
+            },
+            {
+              name: 'rowKey',
+              type: '(row) => string',
+              required: true,
+              description:
+                'Has to stay the same while the row is edited, so use an ID.',
             },
             {
               name: 'itemName',
@@ -107,6 +107,12 @@ export function FieldRowsPage() {
         <h3>FieldRowsColumn</h3>
         <PropsTable
           rows={[
+            {
+              name: 'key',
+              type: 'string',
+              required: true,
+              description: 'Identifies the column.',
+            },
             {
               name: 'title',
               type: 'string',

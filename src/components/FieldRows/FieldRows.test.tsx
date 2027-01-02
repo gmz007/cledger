@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { expect, test } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
-import { FieldRows, Input } from 'cledger';
+import { FieldRows, Input, Modal } from 'cledger';
 import { expectAccessible } from '../../test/accessibility.js';
 
 interface Item {
@@ -36,22 +36,28 @@ function Items({ initial = twoItems }: { initial?: Item[] }) {
   return (
     <FieldRows
       label="Items"
-      rows={items}
-      rowKey={(item) => item.id}
+      data={items}
+      rowKey={(item) => String(item.id)}
       onAdd={() => {
         setItems([...items, { id: nextId, work: '', price: '0' }]);
         setNextId(nextId + 1);
       }}
       onRemove={(removed) => setItems(items.filter((item) => item !== removed))}
       columns={[
-        { title: 'Work', render: (item) => field(item, 'work') },
+        { key: 'work', title: 'Work', render: (item) => field(item, 'work') },
         {
+          key: 'price',
           title: 'Price',
           width: 84,
           error: (item) => !item.price && 'Give a price.',
           render: (item) => field(item, 'price'),
         },
-        { title: 'Amount', width: 64, render: (item) => `$${item.price}` },
+        {
+          key: 'amount',
+          title: 'Amount',
+          width: 64,
+          render: (item) => `$${item.price}`,
+        },
       ]}
     />
   );
@@ -167,4 +173,26 @@ test('stacks a row that has little room', async () => {
   expect(Math.abs(remove.bottom - work.bottom)).toBeLessThanOrEqual(1);
   await expect.element(row.getByText('Price')).toBeVisible();
   expect(box(row.getByText('Price').element()).width).toBeGreaterThan(20);
+});
+
+test('moves the focus to a new row inside a modal', async () => {
+  const screen = await render(
+    <Modal open onClose={() => {}} title="New invoice">
+      <Items />
+    </Modal>,
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: 'Add item' }));
+  await expect
+    .element(
+      screen
+        .getByRole('group', { name: 'item 3' })
+        .getByRole('textbox', { name: 'Work' }),
+    )
+    .toHaveFocus();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Remove item 3' }));
+  await expect
+    .element(screen.getByRole('button', { name: 'Remove item 2' }))
+    .toHaveFocus();
 });

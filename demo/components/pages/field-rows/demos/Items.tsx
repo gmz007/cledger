@@ -38,8 +38,8 @@ export function Items() {
     >
       <FieldRows
         label="Items"
-        rows={items}
-        rowKey={(item) => item.id}
+        data={items}
+        rowKey={(item) => String(item.id)}
         onAdd={() => {
           setItems([...items, { id: nextId, work: '', days: '1', price: '' }]);
           setNextId(nextId + 1);
@@ -50,6 +50,7 @@ export function Items() {
         }
         columns={[
           {
+            key: 'work',
             title: 'Work',
             error: (item) => checked && !item.work && 'Say what the work was.',
             render: (item) => (
@@ -62,6 +63,7 @@ export function Items() {
             ),
           },
           {
+            key: 'days',
             title: 'Days',
             width: 60,
             render: (item) => (
@@ -76,6 +78,7 @@ export function Items() {
             ),
           },
           {
+            key: 'price',
             title: 'Price',
             width: 84,
             error: (item) =>
@@ -91,7 +94,13 @@ export function Items() {
               />
             ),
           },
-          { title: 'Amount', width: 64, mono: true, render: amount },
+          {
+            key: 'amount',
+            title: 'Amount',
+            width: 64,
+            mono: true,
+            render: amount,
+          },
         ]}
       />
       <Button type="submit">Check items</Button>

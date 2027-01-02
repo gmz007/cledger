@@ -41,8 +41,8 @@ export function Order() {
     <FieldRows
       label="Products"
       itemName="product"
-      rows={lines}
-      rowKey={(line) => line.id}
+      data={lines}
+      rowKey={(line) => String(line.id)}
       onAdd={() => {
         setLines([...lines, { id: nextId, sku: null, quantity: '1' }]);
         setNextId(nextId + 1);
@@ -50,6 +50,7 @@ export function Order() {
       onRemove={(removed) => setLines(lines.filter((line) => line !== removed))}
       columns={[
         {
+          key: 'product',
           title: 'Product',
           render: (line) => (
             <Combobox
@@ -61,6 +62,7 @@ export function Order() {
           ),
         },
         {
+          key: 'quantity',
           title: 'Quantity',
           width: 84,
           error: tooMany,
@@ -76,10 +78,11 @@ export function Order() {
           ),
         },
         {
+          key: 'stock',
           title: 'In stock',
           width: 64,
           mono: true,
-          render: (line) => inStock(line) ?? '–',
+          render: (line) => inStock(line) ?? '—',
         },
       ]}
     />

@@ -222,13 +222,8 @@
   border-top: 1px solid var(--cl-panel-border);
 }
 
-// For screen readers only.
 .srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  @include visually-hidden;
 }
 
 .caret {
