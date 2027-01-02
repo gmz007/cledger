@@ -948,7 +948,8 @@ test('fits on paper, with all of its rows and values', async () => {
             key: 'name',
             title: 'Account',
             width: 240,
-            render: () => <a href="#account">Halliwell Freight and Storage</a>,
+            href: () => '#account',
+            render: () => 'Halliwell Freight and Storage',
           },
           { key: 'owner', title: 'Owner', width: 240 },
         ]}
@@ -966,7 +967,10 @@ test('fits on paper, with all of its rows and values', async () => {
 
   expect(table.getBoundingClientRect().width).toBeLessThanOrEqual(480);
   expect(scroller.clientHeight).toBeGreaterThanOrEqual(table.clientHeight);
+  // Wraps in its cell, where it is cut off on the screen.
   for (const link of table.querySelectorAll('a')) {
-    expect(link.scrollWidth).toBeLessThanOrEqual(link.clientWidth + 1);
+    const cell = link.closest('td')!;
+    expect(link.clientHeight).toBeGreaterThan(20);
+    expect(link.scrollWidth).toBeLessThanOrEqual(cell.clientWidth);
   }
 });
