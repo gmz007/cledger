@@ -39,6 +39,31 @@ export interface Account {
   storage: number;
 }
 
+/** The name and address of the person to talk to. */
+export function contactOf({
+  contact,
+  name,
+}: Pick<Account, 'contact' | 'name'>) {
+  const person = contact.split(',')[0]!.trim();
+  const [first = '', ...others] = toLetters(person.replace(/^Dr\. /, '')).split(
+    ' ',
+  );
+  const mailbox = [first.slice(0, 1), others.join('')].filter(Boolean);
+  return {
+    name: person,
+    email: person
+      ? `${mailbox.join('.')}@${toLetters(name).replaceAll(' ', '')}.example`
+      : '',
+  };
+}
+
+/** Turns José O’Neill into jose oneill, for an email address. */
+const toLetters = (text: string) =>
+  text
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/[^a-z ]/g, '');
+
 /** What each plan costs and includes, per seat and month. */
 export const plans: Record<
   Plan,

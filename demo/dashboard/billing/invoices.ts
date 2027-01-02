@@ -1,23 +1,93 @@
-import type { PaymentMethod, Plan } from '../accounts/accounts';
-import { daysBetween, today } from '../shared/dates';
+import { plans, type PaymentMethod, type Plan } from '../accounts/accounts';
+import { daysBetween, formatDate, today } from '../shared/dates';
 
-export interface Invoice {
+/** One for three months of a plan, or one that was written for other work. */
+export type Invoice = PlanInvoice | WorkInvoice;
+
+interface InvoiceBase {
   id: string;
   accountId: string;
   /** The name on the invoice, which is kept if the account is deleted. */
   billedTo: string;
   issued: string;
-  /** The first day of the three months it is for. */
-  periodStart: string;
   due: string;
-  plan: Plan;
-  seats: number;
   amount: number;
   paymentMethod: PaymentMethod;
-  status: 'Open' | 'Paid' | 'Credited';
+  status: 'Draft' | 'Scheduled' | 'Open' | 'Paid' | 'Credited';
+  /** When the customer first looked at it. */
+  openedAt?: string;
+  /** When the customer said that the money is on its way. */
+  transferAt?: string;
+  /** How and when it was paid, which isn't known for older ones. */
+  payment?: { method: string; paidAt: string };
 }
 
-export const invoiceStatuses = ['Open', 'Overdue', 'Paid', 'Credited'] as const;
+/** What the billing run issues. */
+export interface PlanInvoice extends InvoiceBase {
+  kind: 'plan';
+  /** The first day of the three months it is for. */
+  periodStart: string;
+  plan: Plan;
+  seats: number;
+}
+
+/** What someone writes for work outside the plan, such as training. */
+export interface WorkInvoice extends InvoiceBase, WrittenInvoice {
+  kind: 'work';
+  /** When it will be sent, while it is scheduled. */
+  sendAt?: string;
+}
+
+/** What a person fills in to write an invoice. */
+export interface WrittenInvoice {
+  accountId: string;
+  issued: string;
+  due: string;
+  items: InvoiceItem[];
+  /** The customer's own number for it, such as a purchase order. */
+  reference: string;
+  note: string;
+  attachments: File[];
+  /** Whether the customer gets an email before it is due. */
+  remindsBefore: boolean;
+}
+
+export interface InvoiceItem {
+  work: string;
+  quantity: number;
+  /** For each. */
+  price: number;
+}
+
+export const priceOf = ({ quantity, price }: InvoiceItem) => quantity * price;
+
+/** The lines of an invoice, as the customer reads them. */
+export const itemsOf = (invoice: Invoice): InvoiceItem[] =>
+  invoice.kind === 'work'
+    ? invoice.items
+    : [
+        {
+          work: `${invoice.plan} plan, three months from ${formatDate(invoice.periodStart)}`,
+          quantity: invoice.seats,
+          price: plans[invoice.plan].price * 3,
+        },
+      ];
+
+/** Whether the customer has it. */
+export const isIssued = ({ status }: Invoice) =>
+  status !== 'Draft' && status !== 'Scheduled';
+
+export const canEdit = (invoice: Invoice): invoice is WorkInvoice =>
+  invoice.kind === 'work' && (!isIssued(invoice) || invoice.status === 'Open');
+
+export const invoiceStatuses = [
+  'Draft',
+  'Scheduled',
+  'Open',
+  'Overdue',
+  'Paid',
+  'Credited',
+] as const;
 
 /** The status to show: an open invoice may also be overdue. */
 export const statusOf = (invoice: Invoice): (typeof invoiceStatuses)[number] =>
@@ -48,7 +118,7 @@ export const totalAmount = (invoices: Pick<Invoice, 'amount'>[]) =>
 
 /** An invoice that the next billing run would issue. */
 export type BillingRunItem = Pick<
-  Invoice,
+  PlanInvoice,
   'accountId' | 'billedTo' | 'periodStart' | 'amount'
 >;
 

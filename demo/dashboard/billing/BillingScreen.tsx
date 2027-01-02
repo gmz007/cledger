@@ -19,6 +19,7 @@ import {
 } from '../api/billing';
 import { useLoad } from '../../shared/useLoad';
 import { paymentMethods } from '../accounts/accounts';
+import { openScreen } from '../screens';
 import { ColumnChartPanel } from '../shared/ColumnChartPanel';
 import { formatDate, today } from '../shared/dates';
 import { ExportButton, type ExportColumn } from '../shared/ExportButton';
@@ -113,7 +114,7 @@ export function BillingScreen(props: {
         description={
           isLoading
             ? 'Loading…'
-            : `Every account is invoiced for three months at a time · ${countOf(summary.invoices, 'invoice')} in the last year`
+            : `Accounts are invoiced for three months at a time, and for other work once it’s done · ${countOf(summary.invoices, 'invoice')} in the last year`
         }
         actions={
           <>
@@ -123,12 +124,14 @@ export function BillingScreen(props: {
               list={list}
               columns={exportColumns}
             />
+            <Button disabled={isLoading} onClick={() => setIsRunning(true)}>
+              Run billing
+            </Button>
             <Button
               variant="primary"
-              disabled={isLoading}
-              onClick={() => setIsRunning(true)}
+              onClick={() => openScreen('billing', 'new')}
             >
-              Run billing
+              New invoice
             </Button>
           </>
         }

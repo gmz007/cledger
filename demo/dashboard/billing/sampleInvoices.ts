@@ -1,5 +1,5 @@
 import { plans, type Account } from '../accounts/accounts';
-import type { Invoice } from './invoices';
+import type { Invoice, PlanInvoice } from './invoices';
 import { addDays, addMonths, today } from '../shared/dates';
 import { initialAccounts } from '../accounts/sampleAccounts';
 
@@ -43,9 +43,10 @@ export const initialInvoices: Invoice[] = initialAccounts
     issueDates(account).map((issued) => ({ account, issued })),
   )
   .sort((a, b) => a.issued.localeCompare(b.issued))
-  .map(({ account, issued }, index) => {
+  .map(({ account, issued }, index): PlanInvoice => {
     const seats = isCredited(account, issued) ? credited.seats : account.seats;
     return {
+      kind: 'plan',
       id: `INV-${24_051 + index}`,
       accountId: account.id,
       billedTo: account.name,
