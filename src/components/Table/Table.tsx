@@ -32,9 +32,15 @@ interface ColumnBase<Row> {
   /**
    * Makes the value a link to this address, such as the page of the record.
    * Return undefined for a row without one.
+   *
+   * A long link is cut off to keep the row on one line, so what it opens should
+   * show the value in full. Other values wrap.
    */
   href?: (row: Row) => string | undefined;
-  /** Makes the value a button. Use `href` for what has an address. */
+  /**
+   * Makes the value a button, which is cut off like a link. Use `href` for what
+   * has an address.
+   */
   onClick?: (row: Row) => void;
   /** A second, smaller line under the value, such as a record ID. */
   detail?: (row: Row) => ReactNode;
@@ -384,7 +390,7 @@ function HeaderCell(props: {
   const { title, hideTitle, width, sortable, direction, onSort } = props;
   if (!sortable) {
     return (
-      <th scope="col" style={{ width }} onMouseEnter={showFullText}>
+      <th scope="col" style={{ width }}>
         {hideTitle ? <span className={styles.srOnly}>{title}</span> : title}
       </th>
     );
@@ -396,9 +402,7 @@ function HeaderCell(props: {
         className={classNames(styles.sort, direction !== null && styles.sorted)}
         onClick={onSort}
       >
-        <span className={styles.sortTitle} onMouseEnter={showFullText}>
-          {title}
-        </span>
+        <span>{title}</span>
         <span className={styles.caret} aria-hidden="true">
           {direction === null ? '↕' : direction === 'ascending' ? '↑' : '↓'}
         </span>
@@ -428,7 +432,6 @@ function BodyCell<Row>({
       <div
         id={valueId}
         className={classNames(styles.value, column.mono && styles.mono)}
-        onMouseEnter={showFullText}
       >
         {empty && !column.hideTitle && <span className={styles.none}>—</span>}
         {!empty && (
@@ -443,7 +446,6 @@ function BodyCell<Row>({
             styles.detail,
             column.detailMono !== false && styles.mono,
           )}
-          onMouseEnter={showFullText}
         >
           {column.detail(row)}
         </div>

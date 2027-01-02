@@ -284,8 +284,9 @@ export function TablePage() {
         />
         <p>
           Missing values, and a render that returns false, show as a dash, or as
-          nothing in a column with hideTitle. Long values are cut off and shown
-          in full on hover.
+          nothing in a column with hideTitle. Long values take more lines,
+          except links and buttons. Those are cut off, so what they open should
+          show the full value.
         </p>
         <p>
           With a total, the table shows data as it is. Filter and sort on the

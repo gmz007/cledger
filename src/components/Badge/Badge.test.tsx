@@ -26,17 +26,16 @@ test('is readable in every status', async () => {
   await expectAccessible(screen.container);
 });
 
-test('shortens a long text and shows it in full on hover', async () => {
+test('wraps a long text instead of cutting it off', async () => {
   const screen = await render(
     <div style={{ width: 100 }}>
       <Badge>Overdue by 132 days</Badge>
     </div>,
   );
-  const text = screen.getByText('Overdue by 132 days');
-  const badge = text.element().parentElement!;
-  expect(badge.getBoundingClientRect().width).toBe(100);
+  const text = screen.getByText('Overdue by 132 days').element();
+  const badge = text.parentElement!.getBoundingClientRect();
 
-  await text.hover();
-
-  await expect.element(text).toHaveAttribute('title', 'Overdue by 132 days');
+  expect(badge.width).toBeLessThanOrEqual(100);
+  expect(badge.height).toBeGreaterThan(30);
+  expect(text.scrollWidth).toBe(text.clientWidth);
 });
