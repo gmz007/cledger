@@ -129,7 +129,6 @@ test('wraps long values and titles instead of cutting them off', async () => {
             key: 'name',
             title: 'Current subscription plan',
             compare: (a, b) => a.name.localeCompare(b.name),
-            href: ({ id }) => `/${id}`,
           },
           { key: 'owner', title: 'Responsible account manager' },
         ]}
@@ -156,6 +155,28 @@ test('wraps long values and titles instead of cutting them off', async () => {
       expect(part.scrollWidth).toBeLessThanOrEqual(width + 1);
     }
   }
+});
+
+test('cuts off a long link, which opens the rest, and shows it on hover', async () => {
+  const name = 'Brightwater Utilities and Water Authority of the North';
+  const screen = await render(
+    <div style={{ width: 300 }}>
+      <Table
+        label="Accounts"
+        columns={[
+          { key: 'name', title: 'Account', href: ({ id }) => `/${id}` },
+          { key: 'owner', title: 'Owner' },
+        ]}
+        data={[{ id: 'ACC-9', name, owner: 'A. Lee', seats: 8 }]}
+        rowKey={rowKey}
+      />
+    </div>,
+  );
+  const link = screen.getByRole('link', { name });
+  expect(link.element().clientHeight).toBeLessThan(20);
+
+  await link.hover();
+  await expect.element(link).toHaveAttribute('title', name);
 });
 
 test('keeps the header in view when the height is limited', async () => {

@@ -45,6 +45,24 @@ test('assigns a new ticket by the plan of the account', async () => {
     .toBeVisible();
 });
 
+test('shortens the time of a change in the list, and not in the ticket', async () => {
+  const screen = await renderDashboard('support');
+  const row = (id: RegExp) => screen.getByRole('row', { name: id });
+  await expect
+    .element(row(/TKT-20871/).getByRole('cell', { name: '11:47' }))
+    .toBeInTheDocument();
+  await expect
+    .element(row(/TKT-20864/).getByRole('cell', { name: '30 Aug' }))
+    .toBeInTheDocument();
+
+  await userEvent.click(
+    row(/TKT-20871/).getByRole('button', { name: /^SAML/ }),
+  );
+  await expect
+    .element(page.getByRole('dialog').getByText('31 Aug 2026 · 11:47').first())
+    .toBeVisible();
+});
+
 test('keeps the history of a ticket', async () => {
   await renderDashboard('support/TKT-20858');
   const ticket = page.getByRole('dialog', { name: /^SCIM/ });

@@ -30,8 +30,8 @@
 
 .scroller {
   overflow: auto;
-  // Keeps a focused row clear of the sticky header.
-  scroll-padding-top: calc(var(--cl-control-height) + 3px);
+  // Keeps a focused row clear of the sticky header, also when its titles wrap.
+  scroll-padding-top: calc(2 * var(--cl-control-height));
 
   &:focus-visible {
     outline: 2px solid var(--cl-accent);
@@ -41,7 +41,7 @@
 
 .table {
   width: 100%;
-  // Long values wrap instead of widening their column.
+  // Long values wrap, or are cut off in a link, instead of widening their column.
   table-layout: fixed;
   // Collapsed borders would scroll away from the sticky header.
   border-collapse: separate;
@@ -130,10 +130,14 @@
 // A value that is a link or a button.
 .link {
   position: relative;
-  // As wide as its text.
+  // As wide as its text. A long value may be cut off, as the link opens the rest.
   display: block;
   width: fit-content;
   max-width: 100%;
+  // Unlike `hidden`, this leaves the clickable area above and below.
+  overflow-x: clip;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   // Keeps the focus ring off the first and last letter.
   margin: 0 -1px;
   padding: 0 1px;
@@ -142,7 +146,6 @@
   background: none;
   color: var(--cl-accent);
   font: inherit;
-  text-align: left;
   text-decoration: none;
   cursor: pointer;
   transition: color var(--cl-transition);

@@ -13,6 +13,7 @@ import { lastPage } from '../Pagination/pages.js';
 import { classNames } from '../classNames.js';
 import { followLink } from '../followLink.js';
 import { isEmpty } from '../isEmpty.js';
+import { showFullText } from '../showFullText.js';
 import { LoadingRows } from './LoadingRows.js';
 import { minTableWidth } from './minTableWidth.js';
 import styles from './Table.module.scss';
@@ -31,9 +32,15 @@ interface ColumnBase<Row> {
   /**
    * Makes the value a link to this address, such as the page of the record.
    * Return undefined for a row without one.
+   *
+   * A long link is cut off to keep the row on one line, so what it opens should
+   * show the value in full. Other values wrap.
    */
   href?: (row: Row) => string | undefined;
-  /** Makes the value a button. Use `href` for what has an address. */
+  /**
+   * Makes the value a button, which is cut off like a link. Use `href` for what
+   * has an address.
+   */
   onClick?: (row: Row) => void;
   /** A second, smaller line under the value, such as a record ID. */
   detail?: (row: Row) => ReactNode;
@@ -468,6 +475,7 @@ function CellValue<Row>({
         className={styles.link}
         href={href}
         onClick={(event) => followLink(event, href, onNavigate)}
+        onMouseEnter={showFullText}
       >
         {children}
       </a>
@@ -479,6 +487,7 @@ function CellValue<Row>({
         type="button"
         className={styles.link}
         onClick={() => onClick(row)}
+        onMouseEnter={showFullText}
       >
         {children}
       </button>
