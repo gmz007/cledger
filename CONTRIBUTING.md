@@ -17,6 +17,10 @@
 
 The tests need a browser. Run `npx playwright install chromium` once to install it. To test in Firefox or in WebKit, the engine of Safari, install `firefox` or `webkit` the same way.
 
+## Design
+
+[Design philosophy](docs/DESIGN_PHILOSOPHY.md) says what the library is for and which way to lean when a choice isn't obvious. [Design spec](docs/DESIGN_SPEC.md) has the exact values and rules. Read both before you change how something looks or behaves. If a change needs a rule that isn't there, add it to the spec in the same pull request.
+
 ## Adding a component
 
 1. Create a folder in `src/components/` for the component, its styles and its tests.
