@@ -25,7 +25,8 @@ export function SignIn({ workspace }: { workspace: Session['workspace'] }) {
     toast.show({
       status: 'info',
       title: 'Check your email',
-      description: 'If we know the address, a link to a new password is there.',
+      description:
+        'If the address has an account, a link to a new password is there.',
     }),
   );
   const errors = { ...fieldErrors(reset.error), ...fieldErrors(enter.error) };

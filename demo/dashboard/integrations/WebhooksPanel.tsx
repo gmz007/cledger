@@ -100,7 +100,9 @@ export function WebhooksPanel(props: {
     <Panel
       title="Webhooks"
       extra={
-        <Button onClick={() => setDialog({ kind: 'add' })}>Add webhook</Button>
+        <Button disabled={loading} onClick={() => setDialog({ kind: 'add' })}>
+          Add webhook
+        </Button>
       }
       flush
     >

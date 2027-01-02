@@ -291,7 +291,7 @@ ul.prose {
 .checkbox-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: var(--cl-space-10);
+  gap: var(--cl-space-10);
   margin: 0;
   padding: 0;
   border: 0;
@@ -304,16 +304,30 @@ ul.prose {
     font-weight: 500;
   }
 
-  > p {
+  > .form-error {
     grid-column: 1 / -1;
-    margin-top: 6px;
-    color: var(--cl-danger);
-    font-size: 11px;
+    // As close to the checkboxes as the message of a field is to its control.
+    margin-top: calc(var(--cl-space-6) - var(--cl-space-10));
+  }
+}
+
+// An error that belongs to several fields, and looks like that of one.
+.form-error {
+  color: var(--cl-danger);
+  font-size: 11px;
+
+  // High-contrast mode replaces the red.
+  @media (forced-colors: active) {
+    &:not(:empty)::before {
+      content: '! ' / '';
+      font-weight: 600;
+    }
   }
 }
 
 .rate-limit {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--cl-space-8);
 }
 
