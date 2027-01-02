@@ -8,7 +8,7 @@
   --cl-secondary: #5b6575;
   // Darker than the design's #7b8494, which is too faint for small text.
   --cl-muted: #666f7d;
-  // Placeholders and empty-value dashes only: too faint for anything else.
+  // Not for text, as it is too faint.
   --cl-faint: #9aa2ae;
   --cl-disabled: #a9b0ba;
 
