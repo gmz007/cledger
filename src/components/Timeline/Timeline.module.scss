@@ -1,0 +1,155 @@
+@use '../text' as *;
+
+// The time, the mark and the event. The days share these columns, so that the
+// marks line up however long a time is.
+.timeline {
+  display: grid;
+  grid-template-columns: auto 7px minmax(0, 1fr);
+  column-gap: var(--cl-space-12);
+  color: var(--cl-secondary);
+  @include body-text;
+
+  ol,
+  li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li:not(:last-child) {
+    padding-bottom: var(--cl-space-14);
+  }
+}
+
+.day {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+
+  & + & {
+    margin-top: var(--cl-space-16);
+  }
+}
+
+// These lines are as tall as their text, so that a Skeleton holds the place of
+// one.
+.date,
+.time,
+.title,
+.by {
+  min-height: 1lh;
+  align-content: center;
+}
+
+.date {
+  grid-column: 1 / -1;
+  margin-bottom: var(--cl-space-8);
+  color: var(--cl-muted);
+  @include small-capital-label(1.4);
+}
+
+.time {
+  // The height of the first line of the event.
+  height: 19px;
+  color: var(--cl-muted);
+  font: 400 11px/19px var(--cl-font-mono);
+  white-space: nowrap;
+}
+
+.mark {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 0;
+    z-index: 1;
+    width: 7px;
+    height: 7px;
+    background: var(--cl-modal-border);
+  }
+
+  // The line to the mark of the next event.
+  li:not(:last-child) > &::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: calc(-10px - var(--cl-space-14));
+    left: 3px;
+    width: 1px;
+    background: var(--cl-control-border);
+  }
+}
+
+.event {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.by {
+  color: var(--cl-muted);
+  font-size: 11px;
+}
+
+.problemText {
+  color: var(--cl-danger);
+}
+
+.latest {
+  .time,
+  .title {
+    color: var(--cl-ink);
+    font-weight: 500;
+  }
+
+  .mark::before {
+    top: 5px;
+    left: -1px;
+    width: 9px;
+    height: 9px;
+    background: var(--cl-ink);
+  }
+}
+
+.second {
+  .time,
+  .title {
+    color: var(--cl-body);
+  }
+
+  .mark::before {
+    background: var(--cl-secondary);
+  }
+}
+
+// Comes last, as a problem stays red however recent it is.
+.problem .mark::before {
+  background: var(--cl-danger);
+}
+
+.empty {
+  color: var(--cl-muted);
+  @include body-text;
+}
+
+.loading li .mark {
+  &::before,
+  &::after {
+    background: var(--cl-panel-border);
+  }
+}
+
+// High-contrast mode replaces the colours of the marks with that of the page.
+@media (forced-colors: active) {
+  .timeline li .mark::before,
+  .timeline li:not(:last-child) > .mark::after {
+    background: CanvasText;
+  }
+}

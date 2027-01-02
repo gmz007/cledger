@@ -9,6 +9,7 @@ import {
   ProgressBar,
   Skeleton,
   Tabs,
+  Timeline,
 } from 'cledger';
 import { getAccount } from '../api/accounts';
 import { getInvoices } from '../api/billing';
@@ -16,7 +17,7 @@ import { getTickets } from '../api/tickets';
 import { getEvents } from '../api/auditLog';
 import { useLoad } from '../../shared/useLoad';
 import type { AuditEvent } from '../audit/events';
-import { ActivityList } from '../audit/ActivityList';
+import { toTimelineItem } from '../audit/toTimelineItem';
 import { daysOverdue, totalAmount, type Invoice } from '../billing/invoices';
 import { InvoiceTable } from '../billing/InvoiceTable';
 import { hrefOf, replaceAddress } from '../screens';
@@ -246,12 +247,12 @@ function LoadedAccount(props: {
             {
               value: 'activity',
               label: `Activity (${events.length})`,
-              content:
-                events.length > 0 ? (
-                  <ActivityList events={events} />
-                ) : (
-                  <p>Nothing since 24 Aug 2026.</p>
-                ),
+              content: (
+                <Timeline
+                  items={events.map(toTimelineItem)}
+                  empty="Nothing since 24 Aug 2026."
+                />
+              ),
             },
           ]}
         />
