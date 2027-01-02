@@ -27,7 +27,7 @@ export function ToastPage() {
         <div className="examples">
           <Example
             title="Statuses"
-            description="They leave after 6 seconds. Errors stay until closed."
+            description="They leave after 6 seconds. Errors and toasts with actions stay until closed."
             code={statusesCode}
           >
             <Statuses />
