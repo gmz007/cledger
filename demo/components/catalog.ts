@@ -29,6 +29,7 @@ import { BannerPage } from './pages/banner/BannerPage';
 import { EmptyStatePage } from './pages/empty-state/EmptyStatePage';
 import { ErrorStatePage } from './pages/error-state/ErrorStatePage';
 import { SkeletonPage } from './pages/skeleton/SkeletonPage';
+import { StepsPage } from './pages/steps/StepsPage';
 import { AppShellPage } from './pages/app-shell/AppShellPage';
 import { PanelPage } from './pages/panel/PanelPage';
 import { TabsPage } from './pages/tabs/TabsPage';
@@ -259,6 +260,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Sub-nav',
         summary: 'A vertical menu for the sections of a page.',
         page: { path: '/components/sub-nav', component: SubNavPage },
+      },
+      {
+        name: 'Steps',
+        summary: 'How far someone is in a form, or a record in its process.',
+        page: { path: '/components/steps', component: StepsPage },
       },
       {
         name: 'Breadcrumb',
