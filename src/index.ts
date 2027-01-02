@@ -91,6 +91,8 @@ export type {
   StatTile,
   StatTilesProps,
 } from './components/StatTiles/StatTiles.js';
+export { Steps } from './components/Steps/Steps.js';
+export type { StepItem, StepsProps } from './components/Steps/Steps.js';
 export { SubNav } from './components/SubNav/SubNav.js';
 export type { SubNavItem, SubNavProps } from './components/SubNav/SubNav.js';
 export type { Status } from './components/status.js';
