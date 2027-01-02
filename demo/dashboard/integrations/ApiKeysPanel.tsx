@@ -111,7 +111,11 @@ export function ApiKeysPanel(props: { apiKeys: ApiKey[]; loading: boolean }) {
     <Panel
       title="API keys"
       extra={
-        <Button variant="primary" onClick={() => setDialog({ kind: 'create' })}>
+        <Button
+          variant="primary"
+          disabled={loading}
+          onClick={() => setDialog({ kind: 'create' })}
+        >
           Create key
         </Button>
       }

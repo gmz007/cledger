@@ -1,6 +1,5 @@
 import {
   forwardRef,
-  useCallback,
   useId,
   useRef,
   useState,
@@ -11,7 +10,7 @@ import { Field as BaseField } from '@base-ui/react/field';
 import { Popover } from '@base-ui/react/popover';
 import { classNames } from '../classNames.js';
 import { showFullText } from '../showFullText.js';
-import { useFormReset } from '../useFormReset.js';
+import { useFormValue } from '../useFormValue.js';
 import { usePopupBlur } from '../usePopupBlur.js';
 import { Calendar } from './Calendar.js';
 import { formatDate } from './dates.js';
@@ -76,9 +75,12 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     },
     ref,
   ) {
-    const initialValue = defaultValue ?? null;
-    const [ownValue, setOwnValue] = useState(initialValue);
-    const range = value === undefined ? ownValue : value;
+    const {
+      currentValue: range,
+      setOwnValue,
+      formInput,
+      blurFormInput,
+    } = useFormValue(value, defaultValue);
 
     const [open, setOpen] = useState(false);
     /** The half that the next day is for. */
@@ -97,17 +99,12 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
     const boxRef = useRef<HTMLDivElement>(null);
     const fromRef = useRef<HTMLButtonElement>(null);
     const activeDayRef = useRef<HTMLButtonElement>(null);
-    const formInput = useRef<HTMLInputElement>(null);
     const {
       popupRef,
       handleControlBlur,
       handleControlFocus,
       handlePopupFocusOut,
     } = usePopupBlur(onBlur);
-    useFormReset(
-      formInput,
-      useCallback(() => setOwnValue(initialValue), [initialValue]),
-    );
 
     function openAt(nextEnd: RangeEnd) {
       flushSync(() => {
@@ -171,10 +168,7 @@ export const DateRangePicker = forwardRef<HTMLDivElement, DateRangePickerProps>(
               aria-labelledby={labelledBy}
               className={classNames(styles.range, className)}
               onBlur={(event) => {
-                // Firefox shows its message about a missing choice until the
-                // form input loses focus. The first half holds the focus for
-                // it, so pass this on.
-                formInput.current?.dispatchEvent(new Event('blur'));
+                blurFormInput();
                 handleControlBlur(event);
               }}
               onFocus={(event) => {

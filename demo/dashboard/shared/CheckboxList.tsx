@@ -34,7 +34,7 @@ export function CheckboxList<Value extends string>(props: {
         </Checkbox>
       ))}
       {error && (
-        <p id={errorId} role="alert">
+        <p id={errorId} className="form-error" role="alert">
           {error}
         </p>
       )}

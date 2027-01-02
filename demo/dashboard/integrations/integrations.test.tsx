@@ -113,6 +113,24 @@ test('sends a failed delivery again', async () => {
   await expect.element(webhook).toMatchTextContent('99.6%');
 });
 
+test('takes the place of its panels while the settings load', async () => {
+  const screen = await renderDashboard('about');
+  await expect
+    .element(screen.getByRole('heading', { name: 'About Meridian' }))
+    .toBeVisible();
+  setConnection('slow');
+  window.location.hash = '#/settings/integrations';
+
+  // Sooner than the settings, so that the page doesn't grow once they are there.
+  for (const name of ['API keys', 'Integrations', 'Webhooks', 'Rate limit']) {
+    await expect
+      .element(screen.getByRole('heading', { name, exact: true }), {
+        timeout: 1000,
+      })
+      .toBeVisible();
+  }
+});
+
 test('offers to load the section again', async () => {
   const screen = await renderDashboard('settings');
   await expect.element(screen.getByText('Fiscal year starts')).toBeVisible();

@@ -50,9 +50,13 @@ export function DismissibleDialog({
   );
 }
 
-const fields = 'input, textarea, select, [role="combobox"], [role="radio"]';
+const fields =
+  'input, textarea, select, [role="combobox"], [role="radio"], [data-row-keys]';
 
 function valueOf(field: Element) {
+  // FieldRows, where adding or removing a row is a change too.
+  const rowKeys = field.getAttribute('data-row-keys');
+  if (rowKeys !== null) return rowKeys;
   // Select, DatePicker and RadioGroup are buttons without a value.
   if (field instanceof HTMLButtonElement) {
     return `${field.textContent} ${field.getAttribute('aria-checked')}`;
