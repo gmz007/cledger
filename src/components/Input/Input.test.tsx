@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 import { Input } from 'cledger';
+import { expectAccessible } from '../../test/accessibility.js';
 
 test('takes typing, a ref and the usual attributes', async () => {
   const ref = createRef<HTMLInputElement>();
@@ -17,6 +18,7 @@ test('takes typing, a ref and the usual attributes', async () => {
   await expect
     .element(screen.getByRole('status'))
     .toHaveTextContent('Verified');
+  await expectAccessible(screen.container);
 });
 
 test('a long success note sits beside the value', async () => {

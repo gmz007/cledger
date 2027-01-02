@@ -120,7 +120,6 @@ export function UsersScreen({ user }: { user: Member }) {
                 }
               : {
                   label: 'Suspend',
-                  destructive: true,
                   onClick: () =>
                     update.run({ member, changes: { suspended: true } }),
                 },

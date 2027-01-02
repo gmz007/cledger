@@ -1,3 +1,4 @@
+@use '../choice' as *;
 @use '../control' as *;
 @use '../focus' as *;
 @use '../text' as *;
@@ -21,21 +22,7 @@
 }
 
 .option {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--cl-body);
-  @include control-text(18px);
-  cursor: pointer;
-
-  > span {
-    min-width: 0;
-  }
-
-  &:has(:disabled) {
-    color: var(--cl-disabled);
-    cursor: not-allowed;
-  }
+  @include choice-label;
 }
 
 .help {
@@ -47,33 +34,11 @@
 }
 
 .radio {
-  appearance: none;
-  box-sizing: border-box;
-  position: relative;
-  flex: none;
-  width: 13px;
-  height: 13px;
-  // Centres it on the first line of the label.
-  margin: 2.5px 0;
-  padding: 0;
-  border: 1px solid var(--cl-field-border);
+  @include choice-mark;
   border-radius: 50%;
-  background: var(--cl-surface);
-  cursor: inherit;
   transition:
     border-color var(--cl-transition),
     box-shadow var(--cl-transition);
-
-  // Grows the clickable area to the height of a control.
-  &::before {
-    content: '';
-    position: absolute;
-    inset: calc((11px - var(--cl-control-height)) / 2);
-  }
-
-  &:hover {
-    border-color: var(--cl-accent);
-  }
 
   &[data-checked] {
     border-color: var(--cl-accent);

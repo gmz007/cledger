@@ -78,7 +78,9 @@ export function InvoiceDrawer(props: {
     if (!isIssued(invoice)) {
       return (
         <>
-          <Button onClick={() => setConfirming('delete')}>Delete draft</Button>
+          <Button variant="destructive" onClick={() => setConfirming('delete')}>
+            Delete draft
+          </Button>
           {editButton}
           <Button
             variant="primary"
@@ -198,14 +200,18 @@ function Detail(props: {
       <DescriptionList
         items={[
           { label: 'Status', value: <InvoiceStatus invoice={invoice} /> },
-          { label: 'Account', value: <AccountLink {...props} /> },
+          {
+            label: 'Account',
+            value: <AccountLink {...props} />,
+            mono: props.hasAccount,
+          },
           { label: 'Issued', value: formatDate(invoice.issued), mono: true },
           { label: 'Due', value: formatDate(invoice.due), mono: true },
           payment
             ? { label: 'Paid with', value: payment.method }
             : { label: 'Pays by', value: invoice.paymentMethod },
           ...(invoice.kind === 'plan'
-            ? [{ label: 'For', value: periodOf(invoice) }]
+            ? [{ label: 'For', value: periodOf(invoice), mono: true }]
             : [
                 { label: 'Their reference', value: invoice.reference },
                 ...(invoice.sendAt

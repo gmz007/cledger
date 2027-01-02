@@ -276,7 +276,11 @@ function LoadingAccount({ id, user }: { id: string; user: Member }) {
     }));
   return (
     <>
-      <PageHeader title={id} description="Loading…" />
+      <PageHeader
+        title={id}
+        description="Loading…"
+        actions={<Skeleton width={280} height="var(--cl-control-height)" />}
+      />
       <div className="halves" aria-busy="true">
         <Panel title="Contract">
           <DescriptionList
@@ -308,7 +312,7 @@ function LoadingAccount({ id, user }: { id: string; user: Member }) {
       </div>
       <Panel>
         <div className="stack">
-          <Skeleton width={240} height="var(--cl-control-height)" />
+          <Skeleton width={240} height="calc(var(--cl-control-height) + 1px)" />
           <InvoiceTable
             data={[]}
             user={user}

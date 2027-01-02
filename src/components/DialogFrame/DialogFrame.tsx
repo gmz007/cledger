@@ -14,10 +14,12 @@ export interface DialogFrameProps {
 }
 
 const firstField = [
-  'input:not([disabled], [type="hidden"], [tabindex="-1"])',
-  'textarea:not([disabled])',
-  'select:not([disabled])',
-  '[role="combobox"]:not([disabled], [tabindex="-1"])',
+  'input:not(:disabled, [type="hidden"], [tabindex="-1"])',
+  'textarea:enabled',
+  'select:enabled',
+  '[role="combobox"]:not(:disabled, [tabindex="-1"])',
+  // The option that Tab would reach.
+  '[role="radio"][tabindex="0"]:enabled',
 ].join(',');
 
 /**

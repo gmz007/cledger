@@ -17,7 +17,10 @@ import {
 import { useLoad } from '../../shared/useLoad';
 import { getSettings, saveSettings } from '../api/settings';
 import { fieldErrors, useChange } from '../../shared/useChange';
-import { IntegrationsSection } from '../integrations/IntegrationsSection';
+import {
+  IntegrationsPanels,
+  IntegrationsSection,
+} from '../integrations/IntegrationsSection';
 import { hrefOf, openScreen } from '../screens';
 import { LoadFailed, LoadingField } from '../shared/loading';
 import { LoadingAuthentication } from './AuthenticationFields';
@@ -66,6 +69,8 @@ export function SettingsScreen(props: DraftProps) {
           <SettingsSection {...props} saved={settings} />
         ) : section === 'authentication' ? (
           <LoadingAuthentication />
+        ) : section === 'integrations' ? (
+          <IntegrationsPanels />
         ) : (
           <Panel title={sections.find(({ id }) => id === section)?.label}>
             <div className="settings-fields" aria-busy="true">
