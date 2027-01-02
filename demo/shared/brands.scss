@@ -1,0 +1,49 @@
+@font-face {
+  font-family: 'Montserrat Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./montserrat-latin-wght-normal.woff2') format('woff2');
+}
+
+.brand-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+
+  + .density-menu {
+    margin-left: 0;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  input[type='color'] {
+    width: 34px;
+    height: 24px;
+    padding: 1px;
+  }
+
+  @media (max-width: 760px) {
+    label {
+      font-size: 0;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .demo-bar > span {
+    display: none;
+  }
+  .demo-bar {
+    padding: 0 8px !important;
+    gap: 4px !important;
+  }
+  .demo-bar button {
+    padding: 0;
+    font-size: 11px;
+  }
+}

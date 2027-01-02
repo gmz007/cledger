@@ -1,5 +1,6 @@
 import { Button, DropdownMenu } from 'cledger';
 import { demos } from '../demos';
+import { BrandMenu } from './BrandMenu';
 import { DensityMenu } from './DensityMenu';
 import './demo-bar.scss';
 
@@ -26,6 +27,7 @@ export function DemoBar({ currentId }: { currentId: string }) {
           },
         ]}
       />
+      <BrandMenu />
       <DensityMenu />
     </nav>
   );

@@ -7,6 +7,11 @@ export interface AppShellProps {
   name: string;
   /** An 18px mark before the name. A plain square by default. */
   logo?: ReactNode;
+  /**
+   * The name as the brand writes it, in place of `logo` and `name`. They still
+   * show when the sidebar is collapsed, and to screen readers.
+   */
+  wordmark?: ReactNode;
   navigation: readonly NavigationGroup[];
   /** The `href` of the navigation item to mark as current. */
   currentHref?: string;
@@ -24,6 +29,7 @@ export interface AppShellProps {
 export function AppShell({
   name,
   logo,
+  wordmark,
   navigation,
   currentHref,
   onNavigate,
@@ -46,6 +52,7 @@ export function AppShell({
       <Sidebar
         name={name}
         logo={logo}
+        wordmark={wordmark}
         navigation={navigation}
         currentHref={currentHref}
         onNavigate={onNavigate}

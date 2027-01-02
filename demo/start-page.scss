@@ -1,7 +1,7 @@
 .start-page {
   header {
     padding-block: 56px;
-    background: var(--cl-chrome);
+    background: var(--cl-sidebar);
     color: var(--cl-on-chrome-secondary);
     font-size: 14px;
   }
@@ -68,7 +68,7 @@
   a:first-child {
     border-color: var(--cl-on-accent);
     background: var(--cl-on-accent);
-    color: var(--cl-chrome);
+    color: var(--cl-sidebar);
 
     &:hover {
       background: rgb(255 255 255 / 88%);

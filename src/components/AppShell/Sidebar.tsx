@@ -17,6 +17,7 @@ export interface NavigationGroup {
 interface SidebarProps {
   name: string;
   logo?: ReactNode;
+  wordmark?: ReactNode;
   navigation: readonly NavigationGroup[];
   currentHref?: string;
   onNavigate?: (href: string) => void;
@@ -26,6 +27,7 @@ interface SidebarProps {
 export function Sidebar({
   name,
   logo = <span className={styles.square} />,
+  wordmark,
   navigation,
   currentHref,
   onNavigate,
@@ -34,10 +36,24 @@ export function Sidebar({
     <div className={styles.sidebar}>
       <nav className={styles.content} aria-label="Main">
         <div className={styles.brand}>
-          <span className={styles.logo} aria-hidden="true">
+          <span
+            className={styles.logo}
+            data-replaced={wordmark ? '' : undefined}
+            aria-hidden="true"
+          >
             {logo}
           </span>
-          <span className={styles.name}>{name}</span>
+          {wordmark && (
+            <span className={styles.wordmark} aria-hidden="true">
+              {wordmark}
+            </span>
+          )}
+          <span
+            className={styles.name}
+            data-replaced={wordmark ? '' : undefined}
+          >
+            {name}
+          </span>
         </div>
         {navigation.map((group, index) => (
           <div key={index} className={styles.group}>

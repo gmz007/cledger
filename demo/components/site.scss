@@ -36,7 +36,7 @@
 }
 
 .sidebar {
-  background: var(--cl-chrome);
+  background: var(--cl-sidebar);
 
   // Beside the page, it stays in place and scrolls on its own.
   @media (min-width: 800px) {

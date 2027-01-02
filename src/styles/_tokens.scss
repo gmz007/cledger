@@ -23,6 +23,7 @@
   --cl-success-tint: #f2f7f3;
   --cl-success-border: #cfe0d4;
   --cl-success-ink: #3c6349;
+  --cl-info: #4a6f99;
   --cl-info-tint: #f4f7fa;
   --cl-info-border: #cfdae6;
   --cl-info-ink: #3f5f83;
@@ -40,6 +41,7 @@
 
   // Surfaces
   --cl-chrome: #2a2d33;
+  --cl-sidebar: #2a2d33;
   --cl-chrome-tint: rgb(255 255 255 / 7%);
   --cl-chrome-tint-strong: rgb(255 255 255 / 12%);
   --cl-on-chrome-secondary: rgb(255 255 255 / 72%);
@@ -74,7 +76,7 @@
   --cl-scrollbar-on-chrome: rgb(255 255 255 / 30%);
 
   // Type
-  --cl-font-sans: 'Libre Franklin', system-ui, sans-serif;
+  --cl-font-sans: var(--cl-brand-font, 'Libre Franklin'), system-ui, sans-serif;
   --cl-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --cl-radius-control: 3px;

@@ -1,0 +1,50 @@
+// An app's brand. The app sets up to three values on <html>, and every colour that
+// belongs to the brand follows:
+//
+//   --cl-brand-color    links, main buttons, focus and what is chosen
+//   --cl-brand-sidebar  the sidebar
+//   --cl-brand-font     the typeface for words
+//
+// Registered as colours, so that a value that isn't one falls back to ours.
+@property --cl-brand-color {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4a6f99;
+}
+
+@property --cl-brand-sidebar {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a2d33;
+}
+
+// Older browsers can't work out a colour from another, and keep the Ledger
+// colours in _tokens.scss.
+@supports (color: color(from red xyz-d65 x y z / 1)) {
+  :root {
+    // y is how bright a colour is. Above the limit, the colour is darkened until
+    // it can be read on white and on a selected row, and white can be read on it.
+    --cl-accent: color(
+      from var(--cl-brand-color) xyz-d65 calc(x * min(1, 0.1515 / y))
+        calc(y * min(1, 0.1515 / y)) calc(z * min(1, 0.1515 / y)) / 1
+    );
+    --cl-accent-hover: color-mix(in srgb, var(--cl-accent), #000000 14.5%);
+    --cl-accent-active: color-mix(in srgb, var(--cl-accent), #000000 28%);
+    --cl-focus-ring: 0 0 0 2px rgb(from var(--cl-accent) r g b / 22%);
+    --cl-focus-ring-strong: 0 0 0 2px rgb(from var(--cl-accent) r g b / 30%);
+    --cl-row-hover: oklch(from var(--cl-accent) 0.9815 min(c * 0.057, 0.008) h);
+    --cl-row-selected: oklch(from var(--cl-accent) 0.963 min(c * 0.15, 0.02) h);
+    --cl-on-chrome-link: oklch(from var(--cl-accent) 0.79 calc(c * 0.56) h);
+
+    // The same, for the white text on the sidebar.
+    --cl-sidebar: color(
+      from var(--cl-brand-sidebar) xyz-d65 calc(x * min(1, 0.078 / y))
+        calc(y * min(1, 0.078 / y)) calc(z * min(1, 0.078 / y)) / 1
+    );
+    // White, less see-through on a brighter sidebar.
+    --cl-on-chrome-muted: color(
+      from var(--cl-sidebar) xyz-d65 0.9505 1 1.089 /
+        clamp(0.6, 0.6 + (y - 0.03) * 2.8, 0.73)
+    );
+  }
+}

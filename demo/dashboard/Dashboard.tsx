@@ -1,3 +1,4 @@
+import { useBrand } from '../shared/brands';
 import { useEffect, useRef, useState } from 'react';
 import { AppShell, Breadcrumb, Button, DropdownMenu } from 'cledger';
 import { getAccount } from './api/accounts';
@@ -59,6 +60,7 @@ const navigation = [
  * Its address is /<screen>/<record>, and for an account also /<tab>.
  */
 export function Dashboard() {
+  const { brand } = useBrand();
   const path = usePath();
   const session = useLoad(getSession);
   const user = session.data?.user;
@@ -187,7 +189,9 @@ export function Dashboard() {
 
   return (
     <AppShell
-      name="Meridian"
+      name={brand.appName}
+      logo={brand.logo}
+      wordmark={brand.wordmark}
       navigation={navigation}
       currentHref={screen ? hrefOf(screen) : undefined}
       breadcrumb={
