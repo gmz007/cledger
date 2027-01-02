@@ -81,8 +81,10 @@
 
   --cl-radius-control: 3px;
   --cl-focus-ring: 0 0 0 2px rgb(74 111 153 / 22%);
-  // For solid fills, beside which the normal ring is hard to see.
-  --cl-focus-ring-strong: 0 0 0 2px rgb(74 111 153 / 30%);
+  // For controls that already have the accent colour, where the border doesn't
+  // change. A gap sets the ring apart.
+  --cl-focus-ring-strong:
+    0 0 0 1px var(--cl-surface), 0 0 0 3px var(--cl-accent);
   --cl-error-ring: 0 0 0 2px rgb(164 87 60 / 16%);
   --cl-transition: 120ms ease;
 

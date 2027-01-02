@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Tooltip } from '@base-ui/react/tooltip';
 import { followLink } from '../followLink.js';
 import styles from './Sidebar.module.scss';
 
@@ -49,17 +50,44 @@ export function Sidebar({
             <ul className={styles.items} aria-label={group.label}>
               {group.items.map(({ label, href, icon }) => (
                 <li key={href}>
-                  <a
-                    className={styles.item}
-                    href={href}
-                    aria-current={href === currentHref ? 'page' : undefined}
-                    onClick={(event) => followLink(event, href, onNavigate)}
-                  >
-                    <span className={styles.icon} aria-hidden="true">
-                      {icon}
-                    </span>
-                    <span className={styles.label}>{label}</span>
-                  </a>
+                  <Tooltip.Root>
+                    <Tooltip.Trigger
+                      delay={0}
+                      render={
+                        <a
+                          className={styles.item}
+                          href={href}
+                          aria-current={
+                            href === currentHref ? 'page' : undefined
+                          }
+                          onClick={(event) =>
+                            followLink(event, href, onNavigate)
+                          }
+                        />
+                      }
+                    >
+                      <span className={styles.icon} aria-hidden="true">
+                        {icon}
+                      </span>
+                      <span className={styles.label}>{label}</span>
+                    </Tooltip.Trigger>
+                    <Tooltip.Portal>
+                      <Tooltip.Positioner
+                        className={styles.tooltip}
+                        side="right"
+                        // Clear of the sidebar, so that it isn't over the icons.
+                        sideOffset={13}
+                      >
+                        {/* The label in the link already says it. */}
+                        <Tooltip.Popup
+                          className={styles.tooltipText}
+                          aria-hidden="true"
+                        >
+                          {label}
+                        </Tooltip.Popup>
+                      </Tooltip.Positioner>
+                    </Tooltip.Portal>
+                  </Tooltip.Root>
                 </li>
               ))}
             </ul>

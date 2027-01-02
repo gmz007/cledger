@@ -107,7 +107,7 @@ function CardForm(props: { invoice: Invoice; contactName: string }) {
         <Input
           mono
           inputMode="numeric"
-          autoComplete="off"
+          autoComplete="cc-number"
           placeholder="1234 1234 1234 1234"
           value={number}
           onChange={(event) => {
@@ -121,7 +121,7 @@ function CardForm(props: { invoice: Invoice; contactName: string }) {
           <Input
             mono
             inputMode="numeric"
-            autoComplete="off"
+            autoComplete="cc-exp"
             placeholder="MM/YY"
             value={expires}
             onChange={(event) => setExpires(event.target.value)}
@@ -131,7 +131,7 @@ function CardForm(props: { invoice: Invoice; contactName: string }) {
           <Input
             mono
             inputMode="numeric"
-            autoComplete="off"
+            autoComplete="cc-csc"
             placeholder="123"
             value={code}
             onChange={(event) => setCode(event.target.value)}
@@ -140,7 +140,7 @@ function CardForm(props: { invoice: Invoice; contactName: string }) {
       </div>
       <Field label="Name on card" error={showErrors && errors.name}>
         <Input
-          autoComplete="off"
+          autoComplete="cc-name"
           value={name}
           onChange={(event) => setName(event.target.value)}
         />

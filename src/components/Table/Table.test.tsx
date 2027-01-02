@@ -194,6 +194,33 @@ test('keeps the header in view when the height is limited', async () => {
   await expectAccessible(screen.container);
 });
 
+test('keeps a focused checkbox clear of the header when moving back', async () => {
+  const screen = await render(
+    <Table
+      label="Accounts"
+      columns={columns}
+      data={accounts}
+      rowKey={rowKey}
+      maxHeight={120}
+      selectedKeys={[]}
+      onSelectionChange={() => {}}
+    />,
+  );
+  const header = screen
+    .getByRole('columnheader', { name: 'Account' })
+    .element();
+  const [, first, , , last] = screen.getByRole('checkbox').elements();
+
+  (last as HTMLElement).focus();
+  for (let index = 0; index < 3; index++) {
+    await userEvent.tab({ shift: true });
+    await expect
+      .poll(() => document.activeElement!.getBoundingClientRect().top)
+      .toBeGreaterThanOrEqual(header.getBoundingClientRect().bottom);
+  }
+  expect(document.activeElement).toBe(first);
+});
+
 test('says so when there are no rows', async () => {
   const screen = await render(
     <Table

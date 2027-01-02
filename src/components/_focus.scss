@@ -7,6 +7,13 @@
   outline: 2px solid transparent;
 }
 
+// The option that the keyboard or the pointer is on, in a menu or a list. The
+// background alone is too pale to see.
+@mixin highlighted-option($line: var(--cl-accent)) {
+  border-radius: 0;
+  box-shadow: inset 2px 0 $line;
+}
+
 // The same look for a control without a border of its own, such as a link.
 @mixin focus-ring-borderless {
   border-radius: var(--cl-radius-control);

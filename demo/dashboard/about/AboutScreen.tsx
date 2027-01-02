@@ -166,7 +166,8 @@ export function AboutScreen() {
               <a href={hrefOf('accounts', 'ACC-3298')}>
                 Linden Pharmaceuticals
               </a>{' '}
-              has gone over its quota since it added cold-room sensors.
+              has gone over its quota since it added cold-room sensors. See who
+              else has in <a href={hrefOf('usage')}>Usage</a>.
             </li>
             <li>
               <a href={hrefOf('accounts', 'ACC-4690')}>Ridgeway Ports</a> signed

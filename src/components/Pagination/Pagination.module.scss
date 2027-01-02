@@ -1,3 +1,4 @@
+@use '../focus' as *;
 @use '../text' as *;
 
 .pagination {
@@ -32,6 +33,10 @@
     border-color: var(--cl-accent);
     color: var(--cl-accent);
     font-weight: 500;
+
+    &:focus-visible {
+      @include focus-ring(var(--cl-focus-ring-strong));
+    }
   }
 }
 

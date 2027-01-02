@@ -39,6 +39,7 @@ function App() {
                 Copy
               </Button>
               <Button onClick={() => setName(saved)}>Discard</Button>
+              <Button variant="primary">Save and close this page</Button>
             </>
           }
         />
@@ -71,10 +72,15 @@ test('stays in view while there are unsaved changes', async () => {
   await expect.element(bar).not.toBeInTheDocument();
 });
 
-test.each([1280, 390])(
-  'covers neither a focused field nor a toast at %ipx',
-  async (width) => {
-    await page.viewport(width, 500);
+// The last one is a window of 1280 by 1024 at 400% zoom.
+test.each([
+  [1280, 500],
+  [390, 500],
+  [320, 256],
+])(
+  'covers neither a focused field nor a toast at %i by %i',
+  async (width, height) => {
+    await page.viewport(width, height);
     const screen = await renderApp();
     await userEvent.fill(screen.getByRole('textbox', { name: 'Name' }), 'Acme');
     const bar = screen.getByRole('group', { name: 'Unsaved changes' });

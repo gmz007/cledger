@@ -90,6 +90,10 @@
     border-radius: 50%;
   }
 
+  .group &[data-checked]:focus-visible {
+    @include focus-ring(var(--cl-focus-ring-strong));
+  }
+
   .group &:disabled {
     border-color: var(--cl-panel-border);
     background: var(--cl-control-disabled);
