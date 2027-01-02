@@ -138,7 +138,7 @@ export function AccountsScreen({ user }: { user: Member }) {
     {
       key: 'status',
       title: 'Status',
-      width: 136,
+      width: 148,
       render: ({ status }) => (
         <Badge status={statusColors[status]}>{status}</Badge>
       ),

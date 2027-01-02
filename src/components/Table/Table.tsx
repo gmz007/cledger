@@ -13,7 +13,6 @@ import { lastPage } from '../Pagination/pages.js';
 import { classNames } from '../classNames.js';
 import { followLink } from '../followLink.js';
 import { isEmpty } from '../isEmpty.js';
-import { showFullText } from '../showFullText.js';
 import { LoadingRows } from './LoadingRows.js';
 import { minTableWidth } from './minTableWidth.js';
 import styles from './Table.module.scss';
@@ -384,7 +383,7 @@ function HeaderCell(props: {
   const { title, hideTitle, width, sortable, direction, onSort } = props;
   if (!sortable) {
     return (
-      <th scope="col" style={{ width }} onMouseEnter={showFullText}>
+      <th scope="col" style={{ width }}>
         {hideTitle ? <span className={styles.srOnly}>{title}</span> : title}
       </th>
     );
@@ -396,9 +395,7 @@ function HeaderCell(props: {
         className={classNames(styles.sort, direction !== null && styles.sorted)}
         onClick={onSort}
       >
-        <span className={styles.sortTitle} onMouseEnter={showFullText}>
-          {title}
-        </span>
+        <span>{title}</span>
         <span className={styles.caret} aria-hidden="true">
           {direction === null ? '↕' : direction === 'ascending' ? '↑' : '↓'}
         </span>
@@ -428,7 +425,6 @@ function BodyCell<Row>({
       <div
         id={valueId}
         className={classNames(styles.value, column.mono && styles.mono)}
-        onMouseEnter={showFullText}
       >
         {empty && !column.hideTitle && <span className={styles.none}>—</span>}
         {!empty && (
@@ -443,7 +439,6 @@ function BodyCell<Row>({
             styles.detail,
             column.detailMono !== false && styles.mono,
           )}
-          onMouseEnter={showFullText}
         >
           {column.detail(row)}
         </div>
@@ -473,7 +468,6 @@ function CellValue<Row>({
         className={styles.link}
         href={href}
         onClick={(event) => followLink(event, href, onNavigate)}
-        onMouseEnter={showFullText}
       >
         {children}
       </a>
@@ -485,7 +479,6 @@ function CellValue<Row>({
         type="button"
         className={styles.link}
         onClick={() => onClick(row)}
-        onMouseEnter={showFullText}
       >
         {children}
       </button>
