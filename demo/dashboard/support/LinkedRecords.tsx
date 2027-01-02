@@ -4,7 +4,7 @@ import { getTickets } from '../api/tickets';
 import { useLoad } from '../../shared/useLoad';
 import { daysOverdue } from '../billing/invoices';
 import { hrefOf, type ScreenId } from '../screens';
-import { LoadingLine } from '../shared/loading';
+import { LoadingLine } from '../../shared/loading';
 import { canOpen, type Member } from '../users/members';
 import type { Ticket } from './tickets';
 

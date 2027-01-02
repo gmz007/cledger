@@ -20,11 +20,12 @@ import {
   type InvoicedAccount,
 } from '../api/writtenInvoices';
 import { customerHref, hrefOf, openScreen, replaceAddress } from '../screens';
-import { addDays, formatDate, formatTime, today } from '../shared/dates';
-import { formatMoney } from '../shared/format';
-import { LoadFailed } from '../shared/loading';
-import { looksLikeEmail } from '../shared/looksLikeEmail';
-import { toOptions } from '../shared/toOptions';
+import { addDays, formatDate, formatTime } from '../../shared/dates';
+import { today } from '../shared/today';
+import { formatMoney } from '../../shared/format';
+import { LoadFailed } from '../shared/LoadFailed';
+import { looksLikeEmail } from '../../shared/looksLikeEmail';
+import { toOptions } from '../../shared/toOptions';
 import { shortName, type Member } from '../users/members';
 import { LoadingWriting, NotEditable } from './InvoiceEditor';
 import { isIssued, type WorkInvoice } from './invoices';

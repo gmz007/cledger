@@ -4,8 +4,8 @@ import { useLoad } from '../../shared/useLoad';
 import { deleteAccount } from '../api/accounts';
 import { useChange } from '../../shared/useChange';
 import { openScreen } from '../screens';
-import { formatDate } from '../shared/dates';
-import { formatCount } from '../shared/format';
+import { formatDate } from '../../shared/dates';
+import { formatCount } from '../../shared/format';
 import type { Account } from './accounts';
 
 export function DeleteAccountDialog(props: {

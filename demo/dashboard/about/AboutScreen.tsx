@@ -10,8 +10,8 @@ import {
 } from '../../shared/connection';
 import { planNames, plans, totalSeats } from '../accounts/accounts';
 import { hrefOf } from '../screens';
-import { formatCount, formatMoney } from '../shared/format';
-import { LoadingTiles } from '../shared/loading';
+import { formatCount, formatMoney } from '../../shared/format';
+import { LoadingTiles } from '../../shared/loading';
 import { overagePrice } from '../usage/usage';
 
 const connectionOptions = [

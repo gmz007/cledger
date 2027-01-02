@@ -36,7 +36,7 @@ A demo has three layers, as in `demo/dashboard/`:
 2. `api/` has async functions that read and change the records, and say what they take and return. Each starts with `simulateLoad` or `simulateSave` from `demo/shared/connection.ts`, which take a moment and can be made to fail.
 3. The components only use the functions of the API, through two hooks in `demo/shared`. `useLoad` loads what is on the screen, and `useChange` saves a change and then loads the screen again.
 
-A long list loads one page at a time, as in `demo/dashboard/shared/useList.tsx`. The API filters and sorts all records, and returns the rows of the page with the total.
+A long list loads one page at a time, as in `demo/shared/useList.tsx`. The API filters and sorts all records, and returns the rows of the page with the total.
 
 ## Merging a pull request
 

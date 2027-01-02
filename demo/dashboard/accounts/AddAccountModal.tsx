@@ -10,8 +10,8 @@ import {
 } from 'cledger';
 import { addAccount } from '../api/accounts';
 import { useChange } from '../../shared/useChange';
-import { formatMoney } from '../shared/format';
-import { toOptions } from '../shared/toOptions';
+import { formatMoney } from '../../shared/format';
+import { toOptions } from '../../shared/toOptions';
 import { planOptions, yearlyRevenue, type Plan } from './accounts';
 
 export function AddAccountModal(props: {

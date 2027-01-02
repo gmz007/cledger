@@ -26,8 +26,8 @@ import {
   type InvoicedAccount,
 } from '../api/writtenInvoices';
 import { openScreen, replaceAddress, hrefOf } from '../screens';
-import { countOf, formatMoney } from '../shared/format';
-import { LoadFailed } from '../shared/loading';
+import { countOf, formatMoney } from '../../shared/format';
+import { LoadFailed } from '../shared/LoadFailed';
 import { UnknownRecord } from '../shared/UnknownRecord';
 import {
   addressOf,

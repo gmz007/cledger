@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Button, Field, Input, Modal, Select, useErrorFocus } from 'cledger';
 import { createApiKey } from '../api/integrations';
 import { fieldError, useChange } from '../../shared/useChange';
-import { formatDate } from '../shared/dates';
-import { toOptions } from '../shared/toOptions';
+import { formatDate } from '../../shared/dates';
+import { toOptions } from '../../shared/toOptions';
 import {
   expiryAfter,
   lifetimeOptions,
@@ -11,7 +11,7 @@ import {
   type CreatedApiKey,
   type Scope,
 } from './apiKeys';
-import { CheckboxList } from '../shared/CheckboxList';
+import { CheckboxList } from '../../shared/CheckboxList';
 
 export function CreateKeyModal(props: {
   onClose: () => void;

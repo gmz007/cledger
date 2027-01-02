@@ -1,5 +1,6 @@
 import { plans, type PaymentMethod, type Plan } from '../accounts/accounts';
-import { daysBetween, formatDate, today } from '../shared/dates';
+import { daysBetween, formatDate } from '../../shared/dates';
+import { today } from '../shared/today';
 
 /** One for three months of a plan, or one that was written for other work. */
 export type Invoice = PlanInvoice | WorkInvoice;

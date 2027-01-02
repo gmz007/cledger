@@ -11,9 +11,9 @@ import {
 import { useLoad } from '../../shared/useLoad';
 import { getAssignmentRules, saveAssignmentRules } from '../api/tickets';
 import { useChange } from '../../shared/useChange';
-import { countOf } from '../shared/format';
-import { LoadingField } from '../shared/loading';
-import { toOptions } from '../shared/toOptions';
+import { countOf } from '../../shared/format';
+import { LoadingField } from '../../shared/loading';
+import { toOptions } from '../../shared/toOptions';
 import type { AssignmentRules } from './tickets';
 
 const ruleLabels: Record<keyof AssignmentRules, string> = {

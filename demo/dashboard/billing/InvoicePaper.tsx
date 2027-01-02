@@ -1,5 +1,5 @@
-import { formatDate } from '../shared/dates';
-import { formatCount, formatMoney } from '../shared/format';
+import { formatDate } from '../../shared/dates';
+import { formatCount, formatMoney } from '../../shared/format';
 import { priceOf, type InvoiceItem } from './invoices';
 import './invoice-paper.scss';
 

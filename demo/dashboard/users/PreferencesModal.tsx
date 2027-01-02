@@ -11,8 +11,8 @@ import {
 import { useLoad } from '../../shared/useLoad';
 import { getPreferences, savePreferences } from '../api/members';
 import { useChange } from '../../shared/useChange';
-import { CheckboxList } from '../shared/CheckboxList';
-import { LoadingField } from '../shared/loading';
+import { CheckboxList } from '../../shared/CheckboxList';
+import { LoadingField } from '../../shared/loading';
 import { screens } from '../screens';
 import { emailTopics, type Member, type Preferences } from './members';
 

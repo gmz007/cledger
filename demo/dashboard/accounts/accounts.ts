@@ -1,4 +1,4 @@
-import { toOptions } from '../shared/toOptions';
+import { toOptions } from '../../shared/toOptions';
 
 export type Plan = 'Standard' | 'Growth' | 'Enterprise';
 export type AccountStatus =

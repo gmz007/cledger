@@ -15,7 +15,8 @@ import {
   type Webhook,
   type WebhookSetup,
 } from '../integrations/webhooks';
-import { addDays, daysBetween, today } from '../shared/dates';
+import { addDays, daysBetween } from '../../shared/dates';
+import { today } from '../shared/today';
 import { shortName } from '../users/members';
 import { rateLimit } from '../integrations/sampleIntegrations';
 import { currentTime, currentUser, db, find, logEvent } from '../data';

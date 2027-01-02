@@ -11,7 +11,7 @@ import {
 } from 'cledger';
 import { revokeApiKey, rotateApiKey } from '../api/integrations';
 import { useChange } from '../../shared/useChange';
-import { formatDate } from '../shared/dates';
+import { formatDate } from '../../shared/dates';
 import {
   keyStatusColors,
   statusOfKey,

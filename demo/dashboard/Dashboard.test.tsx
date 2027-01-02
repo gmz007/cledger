@@ -12,7 +12,7 @@ import { initialEvents } from './audit/sampleEvents';
 import { initialInvoices } from './billing/sampleInvoices';
 import { initialTickets } from './support/sampleTickets';
 import { db, withScreens } from './data';
-import { today } from './shared/dates';
+import { today } from './shared/today';
 import {
   changeAccounts,
   nextAccountId,

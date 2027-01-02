@@ -12,7 +12,8 @@ import {
 } from '../accounts/accounts';
 import { regionOf } from '../accounts/regions';
 import type { AuditEvent, EventCode } from '../audit/events';
-import { addDays, addMonths, today } from '../shared/dates';
+import { addDays, addMonths } from '../../shared/dates';
+import { today } from '../shared/today';
 import { closedMonths } from '../usage/sampleHistory';
 import { db, find, logEvent } from '../data';
 import {
@@ -21,7 +22,7 @@ import {
   type ListRequest,
   type Orders,
   type Page,
-} from './lists';
+} from '../../shared/lists';
 
 export async function getAccounts(): Promise<Account[]> {
   await simulateLoad();

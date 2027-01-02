@@ -1,7 +1,7 @@
 import { Badge, Table, type TableColumn, type TableProps } from 'cledger';
 import { hrefOf } from '../screens';
-import { formatDate } from '../shared/dates';
-import { formatMoney } from '../shared/format';
+import { formatDate } from '../../shared/dates';
+import { formatMoney } from '../../shared/format';
 import { canOpen, type Member } from '../users/members';
 import { daysOverdue, invoiceOrders, statusOf, type Invoice } from './invoices';
 

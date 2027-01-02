@@ -5,7 +5,8 @@ import {
 } from '../../shared/connection';
 import type { Settings } from '../settings/settings';
 import type { AddressKind, Certificate } from '../settings/singleSignOn';
-import { addDays, today } from '../shared/dates';
+import { addDays } from '../../shared/dates';
+import { today } from '../shared/today';
 import { db, find, logEvent, resetDatabase } from '../data';
 
 export async function getSettings(): Promise<Settings> {

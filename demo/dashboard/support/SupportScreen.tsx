@@ -24,16 +24,17 @@ import {
 } from '../api/tickets';
 import { useChange } from '../../shared/useChange';
 import { hrefOf, openScreen } from '../screens';
-import { countOf } from '../shared/format';
-import { LoadFailed, LoadingTiles } from '../shared/loading';
-import { toOptions } from '../shared/toOptions';
+import { countOf } from '../../shared/format';
+import { LoadFailed } from '../shared/LoadFailed';
+import { LoadingTiles } from '../../shared/loading';
+import { toOptions } from '../../shared/toOptions';
 import { UnknownRecord } from '../shared/UnknownRecord';
 import {
   ListFailed,
   SelectionFailed,
   useList,
   useSelectedRows,
-} from '../shared/useList';
+} from '../../shared/useList';
 import { canOpen, namesOfMembersWith, type Member } from '../users/members';
 import { SavedViews } from '../views/SavedViews';
 import { AssignmentRulesModal } from './AssignmentRulesModal';

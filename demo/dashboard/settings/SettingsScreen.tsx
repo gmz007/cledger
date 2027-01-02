@@ -22,7 +22,8 @@ import {
   IntegrationsSection,
 } from '../integrations/IntegrationsSection';
 import { hrefOf, openScreen } from '../screens';
-import { LoadFailed, LoadingField } from '../shared/loading';
+import { LoadFailed } from '../shared/LoadFailed';
+import { LoadingField } from '../../shared/loading';
 import { LoadingAuthentication } from './AuthenticationFields';
 import { DangerZonePanel } from './DangerZonePanel';
 import {

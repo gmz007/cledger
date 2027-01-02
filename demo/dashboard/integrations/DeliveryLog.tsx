@@ -13,7 +13,7 @@ import {
   testWebhook,
 } from '../api/integrations';
 import { useChange } from '../../shared/useChange';
-import { formatTime } from '../shared/dates';
+import { formatTime } from '../../shared/dates';
 import { hasFailed, type Delivery, type Webhook } from './webhooks';
 
 /** The latest events that were sent to a webhook, and what it answered. */

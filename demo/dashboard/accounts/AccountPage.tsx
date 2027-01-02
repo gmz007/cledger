@@ -21,15 +21,17 @@ import { toTimelineItem } from '../audit/toTimelineItem';
 import { daysOverdue, totalAmount, type Invoice } from '../billing/invoices';
 import { InvoiceTable } from '../billing/InvoiceTable';
 import { hrefOf, replaceAddress } from '../screens';
-import { daysBetween, formatDate, today } from '../shared/dates';
+import { daysBetween, formatDate } from '../../shared/dates';
+import { today } from '../shared/today';
 import {
   countOf,
   formatCount,
   formatMillions,
   formatMoney,
   formatStorage,
-} from '../shared/format';
-import { LoadFailed, LoadingLine } from '../shared/loading';
+} from '../../shared/format';
+import { LoadFailed } from '../shared/LoadFailed';
+import { LoadingLine } from '../../shared/loading';
 import type { Ticket } from '../support/tickets';
 import { TicketTable } from '../support/TicketTable';
 import type { Member } from '../users/members';

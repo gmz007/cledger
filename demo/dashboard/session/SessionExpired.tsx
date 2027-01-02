@@ -1,7 +1,7 @@
 import { Button } from 'cledger';
 import { signOut } from '../api/session';
 import { useChange } from '../../shared/useChange';
-import { countOf } from '../shared/format';
+import { countOf } from '../../shared/format';
 import type { Member } from '../users/members';
 import { MessagePage } from './MessagePage';
 

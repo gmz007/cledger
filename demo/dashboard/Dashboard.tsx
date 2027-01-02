@@ -30,20 +30,21 @@ import { SessionExpired } from './session/SessionExpired';
 import { SignIn } from './session/SignIn';
 import { sections, type Settings } from './settings/settings';
 import { SettingsScreen } from './settings/SettingsScreen';
-import { useWarnBeforeLeaving } from './shared/useWarnBeforeLeaving';
+import { useWarnBeforeLeaving } from '../shared/useWarnBeforeLeaving';
 import {
   focusLinkAfterChange,
   focusPageIfLost,
   useKeepFocus,
   useOnChange,
-} from './shared/pageFocus';
-import { LoadFailed } from './shared/loading';
+} from '../shared/pageFocus';
+import { LoadFailed } from './shared/LoadFailed';
 import { SupportScreen } from './support/SupportScreen';
 import { UsageScreen } from './usage/UsageScreen';
 import { canOpen, shortName, type Member } from './users/members';
 import { PreferencesModal } from './users/PreferencesModal';
 import { ProfileModal } from './users/ProfileModal';
 import { UsersScreen } from './users/UsersScreen';
+import '../shared/screens.scss';
 import './dashboard.scss';
 
 const toItem = (id: ScreenId) => ({ ...screens[id], href: hrefOf(id) });

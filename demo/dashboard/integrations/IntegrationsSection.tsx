@@ -6,9 +6,9 @@ import {
   getRateLimit,
 } from '../api/integrations';
 import { useLoad } from '../../shared/useLoad';
-import { formatDate } from '../shared/dates';
-import { formatCount, formatMillions } from '../shared/format';
-import { LoadingLine } from '../shared/loading';
+import { formatDate } from '../../shared/dates';
+import { formatCount, formatMillions } from '../../shared/format';
+import { LoadingLine } from '../../shared/loading';
 import { ApiKeysPanel } from './ApiKeysPanel';
 import { IntegrationsPanel } from './IntegrationsPanel';
 import { WebhooksPanel } from './WebhooksPanel';
