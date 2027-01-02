@@ -13,22 +13,21 @@
   --cl-disabled: #a9b0ba;
 
   // Interactive
-  // For text, lines and focus.
   --cl-accent: #4a6f99;
-  // For areas: main buttons, ticked boxes, chosen days.
-  --cl-accent-solid: #4a6f99;
   --cl-accent-hover: #3f5f83;
-  --cl-accent-pressed: #35506e;
-  // Links under the pointer.
   --cl-accent-active: #35506e;
   --cl-on-accent: #ffffff;
+  // The main button. An app's brand changes it, see _brand.scss.
+  --cl-primary: #4a6f99;
+  --cl-primary-hover: #3f5f83;
+  --cl-primary-active: #35506e;
+  --cl-on-primary: #ffffff;
 
   // Status. The ink colours are for text on the tint.
   --cl-success: #4a7c59;
   --cl-success-tint: #f2f7f3;
   --cl-success-border: #cfe0d4;
   --cl-success-ink: #3c6349;
-  --cl-info: #4a6f99;
   --cl-info-tint: #f4f7fa;
   --cl-info-border: #cfdae6;
   --cl-info-ink: #3f5f83;
@@ -46,14 +45,20 @@
 
   // Surfaces
   --cl-chrome: #2a2d33;
-  --cl-sidebar: #2a2d33;
   --cl-chrome-tint: rgb(255 255 255 / 7%);
   --cl-chrome-tint-strong: rgb(255 255 255 / 12%);
-  --cl-on-chrome: #ffffff;
   --cl-on-chrome-secondary: rgb(255 255 255 / 72%);
   // Lighter than the design's 45%, which is too faint for small text.
   --cl-on-chrome-muted: rgb(255 255 255 / 60%);
   --cl-on-chrome-link: #a9bdd8;
+  // The sidebar. An app's brand changes it too.
+  --cl-sidebar: #2a2d33;
+  --cl-sidebar-tint: rgb(255 255 255 / 7%);
+  --cl-sidebar-tint-strong: rgb(255 255 255 / 12%);
+  --cl-sidebar-line: rgb(255 255 255 / 16%);
+  --cl-on-sidebar: #ffffff;
+  --cl-on-sidebar-secondary: rgb(255 255 255 / 72%);
+  --cl-on-sidebar-muted: rgb(255 255 255 / 60%);
   --cl-page: #fbfbfc;
   --cl-surface: #ffffff;
   --cl-subdued: #f7f8fa;
@@ -81,7 +86,7 @@
 
   // Scroll bars. See-through, so that they show on the page and on a scrim.
   --cl-scrollbar: rgb(31 39 51 / 35%);
-  --cl-scrollbar-on-chrome: rgb(255 255 255 / 30%);
+  --cl-scrollbar-on-sidebar: rgb(255 255 255 / 30%);
 
   // Type
   --cl-font-sans: var(--cl-brand-font, 'Libre Franklin'), system-ui, sans-serif;

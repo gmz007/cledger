@@ -38,7 +38,7 @@ test('has a solid ring around a focused control that is already blue', async () 
     await expect
       .poll(() => getComputedStyle(document.activeElement!).boxShadow)
       .toBe(
-        'rgb(255, 255, 255) 0px 0px 0px 1px, color(xyz-d65 0.142573 0.151232 0.323016) 0px 0px 0px 3px',
+        'rgb(255, 255, 255) 0px 0px 0px 1px, rgb(74, 111, 153) 0px 0px 0px 3px',
       );
   }
 });

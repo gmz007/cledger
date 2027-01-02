@@ -9,7 +9,7 @@
   border: 1px solid transparent;
   border-radius: var(--cl-radius-control);
   background: var(--cl-ink);
-  color: var(--cl-on-chrome);
+  color: var(--cl-on-accent);
   @include note-text;
   overflow-wrap: anywhere;
 }

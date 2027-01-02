@@ -1,10 +1,12 @@
-// An app's brand. The app sets up to three values on <html>, and every colour that
-// belongs to the brand follows:
+// An app's brand. The app sets up to three values on <html>:
 //
-//   --cl-brand-color    links, main buttons, focus and what is chosen
+//   --cl-brand-color    the main button
 //   --cl-brand-sidebar  the sidebar
 //   --cl-brand-font     the typeface for words
 //
+// Both colours show exactly as they are set. Only the text on them adapts.
+// Everything else, such as links, focus and ticked boxes, keeps our colours.
+
 // Registered as colours, so that a value that isn't one falls back to ours.
 @property --cl-brand-color {
   syntax: '<color>';
@@ -18,62 +20,67 @@
   initial-value: #2a2d33;
 }
 
+// White, or black on a colour too bright for white. y is how bright a colour
+// is, and at 0.1833 both have a contrast of 4.5:1.
+@function text-on($color, $alpha: 1) {
+  $white: clamp(0, (0.1833 - y) * 9999, 1);
+
+  @return color(
+    from #{$color} xyz-d65 calc(0.9505 * #{$white}) #{$white}
+      calc(1.089 * #{$white}) / #{$alpha}
+  );
+}
+
+// See-through text, less so the closer the colour is to that middle.
+@function faint-alpha($least) {
+  @return clamp(#{$least}, 1.02 - 2.7 * max(y - 0.1833, 0.1833 - y), 1);
+}
+
+// Lies under text on the sidebar. It is the colour of the text, as that stands
+// out most, unless the sidebar is too close to the middle for that.
+@function sidebar-tint($alpha) {
+  $white: calc(
+    clamp(0, (0.078 - y) * 9999, 1) + clamp(0, (y - 0.1833) * 9999, 1) *
+      clamp(0, (0.3 - y) * 9999, 1)
+  );
+
+  @return color(
+    from var(--cl-sidebar) xyz-d65 calc(0.9505 * #{$white}) #{$white}
+      calc(1.089 * #{$white}) / #{$alpha}
+  );
+}
+
 // Older browsers can't work out a colour from another, and keep the Ledger
 // colours in _tokens.scss.
 @supports (color: color(from red xyz-d65 x y z / 1)) {
   :root {
-    --cl-accent-solid: rgb(from var(--cl-brand-color) r g b / 1);
-    // The same colour, darkened if it is too light for text. y is how bright it
-    // is. Below this limit, text has a contrast of at least 4.5:1 on white, grey
-    // areas and selected rows.
-    --cl-accent: color(
-      from var(--cl-brand-color) xyz-d65 calc(x * min(1, 0.1515 / y))
-        calc(y * min(1, 0.1515 / y)) calc(z * min(1, 0.1515 / y)) / 1
-    );
-    // White, or black on a colour too bright for white.
-    // One of the two always has a contrast of at least 4.5:1.
-    --cl-on-accent: color(
-      from var(--cl-accent-solid) xyz-d65
-        calc(0.9505 * clamp(0, (0.1833 - y) * 9999, 1))
-        clamp(0, (0.1833 - y) * 9999, 1)
-        calc(1.089 * clamp(0, (0.1833 - y) * 9999, 1))
-    );
+    --cl-primary: rgb(from var(--cl-brand-color) r g b / 1);
+    --cl-on-primary: #{text-on(var(--cl-primary))};
     // Away from the text on it, so that the text stays as easy to read.
-    --cl-accent-hover: color-mix(
+    --brand-away-from-text: rgb(
+      from var(--cl-on-primary) calc(255 - r) calc(255 - g) calc(255 - b)
+    );
+    --cl-primary-hover: color-mix(
       in srgb,
-      var(--cl-accent-solid),
+      var(--cl-primary),
       var(--brand-away-from-text) 14.5%
     );
-    --cl-accent-pressed: color-mix(
+    --cl-primary-active: color-mix(
       in srgb,
-      var(--cl-accent-solid),
+      var(--cl-primary),
       var(--brand-away-from-text) 28%
     );
-    --brand-away-from-text: rgb(
-      from var(--cl-on-accent) calc(255 - r) calc(255 - g) calc(255 - b)
-    );
-    --cl-accent-active: color-mix(in srgb, var(--cl-accent), #000000 28%);
-    --cl-focus-ring: 0 0 0 2px rgb(from var(--cl-accent) r g b / 22%);
-    --cl-row-hover: oklch(
-      from var(--cl-accent-solid) 0.9815 min(c * 0.057, 0.008) h
-    );
-    --cl-row-selected: oklch(
-      from var(--cl-accent-solid) 0.963 min(c * 0.15, 0.02) h
-    );
-    --cl-on-chrome-link: oklch(
-      from var(--cl-accent-solid) 0.79 calc(c * 0.56) h
-    );
 
-    // y is how bright a colour is. Above the limit, the sidebar is darkened until
-    // the white text on it can be read.
-    --cl-sidebar: color(
-      from var(--cl-brand-sidebar) xyz-d65 calc(x * min(1, 0.078 / y))
-        calc(y * min(1, 0.078 / y)) calc(z * min(1, 0.078 / y)) / 1
-    );
-    // White, less see-through on a brighter sidebar.
-    --cl-on-chrome-muted: color(
-      from var(--cl-sidebar) xyz-d65 0.9505 1 1.089 /
-        clamp(0.6, 0.6 + (y - 0.03) * 2.8, 0.73)
-    );
+    --cl-sidebar: rgb(from var(--cl-brand-sidebar) r g b / 1);
+    --cl-on-sidebar: #{text-on(var(--cl-sidebar))};
+    --cl-on-sidebar-secondary: #{text-on(var(--cl-sidebar), faint-alpha(0.72))};
+    --cl-on-sidebar-muted: #{text-on(
+        var(--cl-sidebar),
+        faint-alpha(calc(0.7 - 0.1 * clamp(0, (0.1833 - y) * 9999, 1)))
+      )};
+    --cl-sidebar-tint: #{sidebar-tint(0.07)};
+    --cl-sidebar-tint-strong: #{sidebar-tint(0.12)};
+    --cl-sidebar-line: #{text-on(var(--cl-sidebar), 0.16)};
+    --cl-scrollbar-on-sidebar: #{text-on(var(--cl-sidebar), 0.3)};
   }
 }

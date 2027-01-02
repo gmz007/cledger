@@ -26,18 +26,18 @@
 }
 
 .primary {
-  border-color: var(--cl-accent-solid);
-  background: var(--cl-accent-solid);
-  color: var(--cl-on-accent);
+  border-color: var(--cl-primary);
+  background: var(--cl-primary);
+  color: var(--cl-on-primary);
 
   &:hover {
-    border-color: var(--cl-accent-hover);
-    background: var(--cl-accent-hover);
+    border-color: var(--cl-primary-hover);
+    background: var(--cl-primary-hover);
   }
 
   &:active {
-    border-color: var(--cl-accent-pressed);
-    background: var(--cl-accent-pressed);
+    border-color: var(--cl-primary-active);
+    background: var(--cl-primary-active);
   }
 }
 

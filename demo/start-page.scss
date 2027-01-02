@@ -2,13 +2,13 @@
   header {
     padding-block: 56px;
     background: var(--cl-sidebar);
-    color: var(--cl-on-chrome-secondary);
+    color: var(--cl-on-sidebar-secondary);
     font-size: 14px;
   }
 
   h1 {
     margin: 16px 0 12px;
-    color: var(--cl-on-chrome);
+    color: var(--cl-on-sidebar);
     font-size: 32px;
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -32,7 +32,7 @@
 }
 
 .start-page-name {
-  color: var(--cl-on-chrome);
+  color: var(--cl-on-sidebar);
   font-weight: 600;
 }
 
@@ -47,31 +47,31 @@
     align-items: center;
     gap: 8px;
     padding: 6px 14px;
-    border: 1px solid rgb(255 255 255 / 40%);
+    border: 1px solid var(--cl-on-sidebar-muted);
     border-radius: var(--cl-radius-control);
-    color: var(--cl-on-chrome);
+    color: var(--cl-on-sidebar);
     font-size: 13px;
     font-weight: 500;
     text-decoration: none;
     transition: background-color var(--cl-transition);
 
     &:hover {
-      background: var(--cl-chrome-tint-strong);
+      background: var(--cl-sidebar-tint-strong);
     }
 
     &:focus-visible {
-      outline-color: var(--cl-on-chrome);
+      outline-color: var(--cl-on-sidebar);
     }
   }
 
   // The first step for someone new.
   a:first-child {
-    border-color: var(--cl-on-chrome);
-    background: var(--cl-on-chrome);
+    border-color: var(--cl-on-sidebar);
+    background: var(--cl-on-sidebar);
     color: var(--cl-sidebar);
 
     &:hover {
-      background: rgb(255 255 255 / 88%);
+      background: var(--cl-on-sidebar-secondary);
     }
   }
 }

@@ -46,19 +46,19 @@
     overflow-y: auto;
     // Keeps the page still when the sidebar reaches its end.
     overscroll-behavior: contain;
-    scrollbar-color: var(--cl-scrollbar-on-chrome) transparent;
+    scrollbar-color: var(--cl-scrollbar-on-sidebar) transparent;
   }
 
   a {
-    color: var(--cl-on-chrome-secondary);
+    color: var(--cl-on-sidebar-secondary);
     text-decoration: none;
 
     &:hover {
-      color: #fff;
+      color: var(--cl-on-sidebar);
     }
 
     &:focus-visible {
-      outline-color: #fff;
+      outline-color: var(--cl-on-sidebar);
     }
   }
 
@@ -70,7 +70,7 @@
 .sidebar .wordmark {
   display: inline-block;
   margin: var(--cl-space-20) 20px var(--cl-space-18);
-  color: #fff;
+  color: var(--cl-on-sidebar);
   font-size: 14px;
   font-weight: 600;
 }
@@ -82,18 +82,18 @@
   transition: background-color var(--cl-transition);
 
   &:hover {
-    background: var(--cl-chrome-tint);
+    background: var(--cl-sidebar-tint);
   }
 
   &[aria-current] {
-    background: var(--cl-chrome-tint-strong);
-    box-shadow: inset 2px 0 0 #fff;
+    background: var(--cl-sidebar-tint-strong);
+    box-shadow: inset 2px 0 0 var(--cl-on-sidebar);
     font-weight: 500;
   }
 }
 
 .sidebar .nav-link[aria-current] {
-  color: #fff;
+  color: var(--cl-on-sidebar);
 }
 
 .nav-group {
@@ -102,7 +102,7 @@
 
 .nav-group-name {
   padding: 0 8px var(--cl-space-6);
-  color: var(--cl-on-chrome-muted);
+  color: var(--cl-on-sidebar-muted);
   font: 600 10.5px var(--cl-font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
