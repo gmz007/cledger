@@ -269,6 +269,8 @@ The current item in a set of links or tabs has a 2px `accent` line: below it in 
 
 A 216px sidebar, or 56px when collapsed, then a top bar at least 52px tall, then the content. A page starts with its title and a one-line description at the left, and its buttons at the right.
 
+On paper there is no sidebar and no space at the sides, as the paper has margins. The columns of a table share the width, with 8px at the sides of a cell, and long values and links wrap.
+
 ### Behaviour
 
 - Use plain HTML where the browser already does the job, as for a button or checkbox. Use Base UI for focus handling, positioning and arrow keys.
