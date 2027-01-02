@@ -15,7 +15,7 @@ A React component library for dense, data-heavy interfaces such as admin dashboa
 - One stylesheet to import, with fonts included
 - TypeScript type definitions
 
-Available components: App shell, Badge, Banner, Breadcrumb, Button, Checkbox, Collapsible, Combobox, Confirm dialog, Date picker, Description list, Drawer, Dropdown menu, Empty state, Error state, Field, File upload, Input, Modal, Pagination, Panel, Progress bar, Radio group, Save bar, Select, Skeleton, Stat tiles, Sub-nav, Switch, Table, Tabs, Textarea, Toast and Tooltip.
+Available components: App shell, Badge, Banner, Breadcrumb, Button, Checkbox, Collapsible, Combobox, Confirm dialog, Date picker, Description list, Drawer, Dropdown menu, Empty state, Error state, Field, Field rows, File upload, Input, Modal, Pagination, Panel, Progress bar, Radio group, Save bar, Select, Skeleton, Stat tiles, Sub-nav, Switch, Table, Tabs, Textarea, Toast and Tooltip.
 
 ## Getting started
 

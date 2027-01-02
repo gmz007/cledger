@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { FieldPage } from './pages/field/FieldPage';
+import { FieldRowsPage } from './pages/field-rows/FieldRowsPage';
 import { InputPage } from './pages/input/InputPage';
 import { SelectPage } from './pages/select/SelectPage';
 import { ComboboxPage } from './pages/combobox/ComboboxPage';
@@ -111,6 +112,11 @@ export const catalog: CatalogGroup[] = [
         name: 'Switch',
         summary: 'Turns a setting on or off.',
         page: { path: '/components/switch', component: SwitchPage },
+      },
+      {
+        name: 'Field rows',
+        summary: 'A short list that people build inside a form.',
+        page: { path: '/components/field-rows', component: FieldRowsPage },
       },
       {
         name: 'File upload',
