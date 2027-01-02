@@ -15,6 +15,8 @@
   // Interactive
   --cl-accent: #4a6f99;
   --cl-accent-hover: #3f5f83;
+  --cl-accent-pressed: #35506e;
+  // Links under the pointer.
   --cl-accent-active: #35506e;
   --cl-on-accent: #ffffff;
 
@@ -44,6 +46,7 @@
   --cl-sidebar: #2a2d33;
   --cl-chrome-tint: rgb(255 255 255 / 7%);
   --cl-chrome-tint-strong: rgb(255 255 255 / 12%);
+  --cl-on-chrome: #ffffff;
   --cl-on-chrome-secondary: rgb(255 255 255 / 72%);
   // Lighter than the design's 45%, which is too faint for small text.
   --cl-on-chrome-muted: rgb(255 255 255 / 60%);

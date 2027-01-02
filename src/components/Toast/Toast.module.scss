@@ -153,7 +153,7 @@
   background: var(--cl-chrome);
 
   .title {
-    color: var(--cl-on-accent);
+    color: var(--cl-on-chrome);
   }
 
   .meta,
@@ -173,7 +173,7 @@
 
   // Inside the toast, as white around it may not show on the page.
   &:focus-visible {
-    outline-color: var(--cl-on-accent);
+    outline-color: var(--cl-on-chrome);
     outline-offset: -5px;
   }
 
@@ -182,7 +182,7 @@
   .close:focus-visible {
     @include focus-ring(
       $ring: 0 0 0 2px rgb(255 255 255 / 30%),
-      $border: var(--cl-on-accent)
+      $border: var(--cl-on-chrome)
     );
   }
 }

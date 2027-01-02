@@ -22,13 +22,29 @@
 // colours in _tokens.scss.
 @supports (color: color(from red xyz-d65 x y z / 1)) {
   :root {
-    // y is how bright a colour is. Above the limit, the colour is darkened until
-    // it can be read on white and on a selected row, and white can be read on it.
-    --cl-accent: color(
-      from var(--cl-brand-color) xyz-d65 calc(x * min(1, 0.1515 / y))
-        calc(y * min(1, 0.1515 / y)) calc(z * min(1, 0.1515 / y)) / 1
+    --cl-accent: rgb(from var(--cl-brand-color) r g b / 1);
+    // White, or black on a colour too bright for white. y is how bright it is.
+    // One of the two always has a contrast of at least 4.5:1.
+    --cl-on-accent: color(
+      from var(--cl-accent) xyz-d65
+        calc(0.9505 * clamp(0, (0.1833 - y) * 9999, 1))
+        clamp(0, (0.1833 - y) * 9999, 1)
+        calc(1.089 * clamp(0, (0.1833 - y) * 9999, 1))
     );
-    --cl-accent-hover: color-mix(in srgb, var(--cl-accent), #000000 14.5%);
+    // Away from the text on it, so that the text stays as easy to read.
+    --cl-accent-hover: color-mix(
+      in srgb,
+      var(--cl-accent),
+      var(--brand-away-from-text) 14.5%
+    );
+    --cl-accent-pressed: color-mix(
+      in srgb,
+      var(--cl-accent),
+      var(--brand-away-from-text) 28%
+    );
+    --brand-away-from-text: rgb(
+      from var(--cl-on-accent) calc(255 - r) calc(255 - g) calc(255 - b)
+    );
     --cl-accent-active: color-mix(in srgb, var(--cl-accent), #000000 28%);
     --cl-focus-ring: 0 0 0 2px rgb(from var(--cl-accent) r g b / 22%);
     --cl-focus-ring-strong: 0 0 0 2px rgb(from var(--cl-accent) r g b / 30%);
@@ -36,7 +52,8 @@
     --cl-row-selected: oklch(from var(--cl-accent) 0.963 min(c * 0.15, 0.02) h);
     --cl-on-chrome-link: oklch(from var(--cl-accent) 0.79 calc(c * 0.56) h);
 
-    // The same, for the white text on the sidebar.
+    // y is how bright a colour is. Above the limit, the sidebar is darkened until
+    // the white text on it can be read.
     --cl-sidebar: color(
       from var(--cl-brand-sidebar) xyz-d65 calc(x * min(1, 0.078 / y))
         calc(y * min(1, 0.078 / y)) calc(z * min(1, 0.078 / y)) / 1

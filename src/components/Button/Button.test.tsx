@@ -44,7 +44,7 @@ test('shows the focus border even under the pointer', async () => {
       () => getComputedStyle(screen.getByRole('button').element()).borderColor,
     )
     // rgb(74, 111, 153), as the browser writes a colour it works out.
-    .toBe('color(xyz-d65 0.142573 0.151232 0.323016)');
+    .toBe('color(srgb 0.290196 0.435294 0.6)');
 });
 
 test('ignores clicks while disabled', async () => {

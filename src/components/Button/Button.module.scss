@@ -36,8 +36,8 @@
   }
 
   &:active {
-    border-color: var(--cl-accent-active);
-    background: var(--cl-accent-active);
+    border-color: var(--cl-accent-pressed);
+    background: var(--cl-accent-pressed);
   }
 }
 
