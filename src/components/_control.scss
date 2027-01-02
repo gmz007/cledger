@@ -8,6 +8,8 @@
   margin: 0;
   padding: 0 var(--cl-space-10);
   border: 1px solid var(--cl-control-border);
+  // One dark line is enough to show a field, and keeps forms light.
+  border-bottom-color: var(--cl-field-border);
   border-radius: var(--cl-radius-control);
   background: var(--cl-surface);
   color: var(--cl-ink);
@@ -19,6 +21,7 @@
 
   &:hover {
     border-color: var(--cl-faint);
+    border-bottom-color: var(--cl-secondary);
   }
 }
 
